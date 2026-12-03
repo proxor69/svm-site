@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Панель управления — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832; --red:#ff6b6b; --green:#5bd06f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;}
+  .wrap{max-width:980px;margin:0 auto;padding:26px 18px;}
+  h1{font-size:1.4rem;margin:0 0 6px;}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:22px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px;}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 6px;}
+  input[type=text],input[type=password],textarea,select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:10px 12px;font-size:.95rem;margin-bottom:12px;}
+  textarea{min-height:180px;font-family:inherit;resize:vertical;}
+  .btn{background:var(--panel2);border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem;}
+  .btn:hover{background:rgba(242,200,50,.1);}
+  .btn.primary{background:var(--gold);color:#111;border-color:var(--gold);}
+  .btn.primary:hover{background:#ffd94a;}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;}
+  .msg{margin-top:12px;font-size:.9rem;display:none;}
+  .msg.ok{display:block;color:var(--green);}
+  .msg.err{display:block;color:var(--red);}
+  .list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+  .rowp{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 14px;cursor:pointer;}
+  .rowp:hover{border-color:var(--gold);}
+  .rowp .num{color:var(--gold);font-weight:700;flex:0 0 34px;}
+  .rowp .tt{flex:1;}
+  .rowp .cat{color:var(--muted);font-size:.8rem;}
+  .rowp.active{border-color:var(--gold);background:rgba(242,200,50,.06);}
+  .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+  .toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:7px 11px;cursor:pointer;font-size:.9rem;}
+  .toolbar button:hover{border-color:var(--gold);}
+  .img-upload{display:inline-block;}
+  .note{font-size:.8rem;color:var(--muted);margin-top:6px;}
+  .hidden{display:none;}
+  .status{color:var(--muted);font-size:.85rem;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚙️ Панель управления СВМ</h1>
+  <p class="sub">Только для владельца. Здесь можно изменить заголовок, категорию и текст статьи, вставить картинку и опубликовать правки навсегда.</p>
+
+  <!-- Вход -->
+  <div class="card" id="loginCard">
+    <label for="pass">Пароль владельца</label>
+    <input type="password" id="pass" placeholder="Введите пароль" autocomplete="off">
+    <label for="token">GitHub-токен для публикации (прав <b>contents</b>)</label>
+    <input type="password" id="token" placeholder="ghp_... (хранится только в этом браузере)" autocomplete="off">
+    <button class="btn primary" id="btnLogin">Войти в панель</button>
+    <div class="note">Токен нужен, чтобы панель могла публиковать правки в GitHub. Сохраняется только в этом браузере, в код сайта не попадает.</div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- Редактор -->
+  <div id="editor" class="hidden">
+    <div class="status" id="statusBar"></div>
+    <div class="card">
+      <label>Выберите статью</label>
+      <div class="list" id="postList"></div>
+    </div>
+
+    <div class="card" id="editCard">
+      <label for="f_title">Заголовок</label>
+      <input type="text" id="f_title">
+      <label for="f_cat">Категория</label>
+      <input type="text" id="f_cat">
+      <label>Текст статьи (HTML)</label>
+      <div class="toolbar">
+        <button type="button" data-wrap="b">Жирный</button>
+        <button type="button" data-wrap="i">Курсив</button>
+        <button type="button" data-wrap="u">Подчёркнут</button>
+        <button type="button" data-tag="h2">Заголовок</button>
+        <button type="button" data-tag="p">Абзац</button>
+        <button type="button" data-list="ul">Список</button>
+      </div>
+      <span class="img-upload">
+        <button type="button" class="btn" id="btnImg">🖼 Вставить картинку</button>
+        <input type="file" id="fileImg" accept="image/*" class="hidden">
+      </span>
+      <textarea id="f_body" spellcheck="false"></textarea>
+      <div class="msg" id="editMsg"></div>
+      <button class="btn primary" id="btnSave">💾 Сохранить и опубликовать</button>
+    </div>
+  </div>
+
+  <!-- Выход -->
+  <p class="note" id="logoutWrap" style="margin-top:14px"><a href="#" id="btnLogout" style="color:var(--muted)">Выйти</a></p>
+</div>
+
+<script>
+var REPO="proxor69/svm-site";
+var OWNER="proxor69";
+var BRANCH="master";
+var ADMIN_HASH = "0f7e28dceca967dbff87129c85b405fe4e94aeb57cfb6ce2b0cfe7a129e183ef";
+var token = null;
+var posts=[];
+
+function sha256(str){
+  var buffer=new TextEncoder().encode(str);
+  return crypto.subtle.digest("SHA-256", buffer).then(function(h){
+    return Array.from(new Uint8Array(h)).map(function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+  });
+}
+
+function $(id){return document.getElementById(id);}
+
+var loginCard=$("loginCard"), editor=$("editor");
+
+// Сериализация body и полей в корректный JS-текст для data.js
+function q(s){ return JSON.stringify(String(s)); }
+function serializePosts(){
+  var lines = posts.map(function(p){
+    return "    {id:"+p.id+", num:"+q(p.num)+", title:"+q(p.title)+", cat:"+q(p.cat)+",\n"+
+           "     body:"+q(p.body)+"}";
+  });
+  return "var POSTS=[\n"+lines.join(",\n")+",\n  ];";
+}
+
+function show(elm, text, ok){
+  elm.textContent=text;
+  elm.className="msg "+(ok?"ok":"err");
+}
+
+async function ghFetch(path, method, body){
+  var r=await fetch("https://api.github.com/repos/"+REPO+path, {
+    method:method || "GET",
+    headers:{
+      "Authorization":"Bearer "+token,
+      "Accept":"application/vnd.github+json"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(!r.ok){
+    var t="";
+    try{ t=(await r.json()).message; }catch(e){}
+    throw new Error("GitHub API "+r.status+": "+(t||("status "+r.status)));
+  }
+  return r.status===204 ? null : r.json();
+}
+
+async function loadPosts(){
+  // Получаем текущий data.js (с ветки master) и выполняем его в этом контексте
+  var r=await ghFetch("/contents/data.js?ref="+BRANCH);
+  var src=base64ToUtf8(r.content);
+  // Извлекаем массив POSTS (срезаем BOM, если есть)
+  var m=src.replace(/^\uFEFF/,"").replace(/^var POSTS=/,"").trim();
+  m=m.replace(/;\s*$/,"");
+  window.POSTS=undefined;
+  (0,eval)("window.POSTS = "+m+";");
+  posts=window.POSTS||[];
+  window.POSTS=null;
+}
+function base64ToUtf8(b64){
+  var bin=atob(b64);
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++){ bytes[i]=bin.charCodeAt(i) & 0xff; }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function renderPostList(){
+  var box=$("postList");
+  box.innerHTML="";
+  posts.forEach(function(p){
+    var el=document.createElement("div");
+    el.className="rowp";
+    el.innerHTML='<span class="num">'+p.id+'</span><span class="tt">'+esc(p.title)+'</span><span class="cat">'+esc(p.cat)+'</span>';
+    el.addEventListener("click",function(){ selectPost(p.id); });
+    box.appendChild(el);
+  });
+}
+function esc(s){ s=String(s==null?"":s); return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+var current=null;
+function selectPost(id){
+  current=posts.find(function(p){return p.id===id;});
+  if(!current)return;
+  var rows=document.querySelectorAll(".rowp");
+  rows.forEach(function(r,i){ r.classList.toggle("active", posts[i].id===id); });
+  $("f_title").value=current.title;
+  $("f_cat").value=current.cat;
+  $("f_body").value=current.body;
+  $("editMsg").className="msg";
+}
+function getSelectedFromEditor(){
+  current.title=$("f_title").value.trim()||current.title;
+  current.cat=$("f_cat").value.trim()||current.cat;
+  current.body=$("f_body").value;
+}
+
+// Тулбар: обёртка тегами вокруг выделения
+document.querySelectorAll(".toolbar [data-wrap]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var tag=b.getAttribute("data-wrap"); wrap("<"+tag+">","</"+tag+">");
+  });
+});
+document.querySelectorAll(".toolbar [data-tag]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var tag=b.getAttribute("data-tag");
+    if(tag==="h2"){ insert("\n<h2>Заголовок</h2>\n"); }
+    else if(tag==="p"){ insert("\n<p>Абзац</p>\n"); }
+  });
+});
+document.querySelectorAll(".toolbar [data-list]").forEach(function(b){
+  b.addEventListener("click",function(){
+    insert("\n<ul><li>Пункт</li></ul>\n");
+  });
+});
+function insert(txt){
+  var ta=$("f_body"), s=ta.selectionStart, e=ta.selectionEnd;
+  ta.value=ta.value.slice(0,s)+txt+ta.value.slice(e);
+  ta.selectionStart=ta.selectionEnd=s+txt.length;
+  ta.focus();
+}
+function wrap(a,b){
+  var ta=$("f_body"), s=ta.selectionStart, e=ta.selectionEnd, sel=ta.value.slice(s,e);
+  ta.value=ta.value.slice(0,s)+a+sel+b+ta.value.slice(e);
+  var ns=s+a.length+sel.length+b.length;
+  ta.selectionStart=ta.selectionEnd=ns;
+  ta.focus();
+}
+
+// Вставка картинки: загрузить файл в репозиторий img/ и вставить <img>
+$("btnImg").addEventListener("click",function(){$("fileImg").click();});
+$("fileImg").addEventListener("change",async function(){
+  var file=this.files[0];
+  if(!file){return;}
+  if(!current){ show($("editMsg"),"Сначала выберите статью.",false); return; }
+  var m=(current.id)+"-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
+  show($("editMsg"),"Загружаю картинку…",true);
+  $("btnSave").disabled=true;
+  try{
+    var data=await file.arrayBuffer();
+    var b64=uint8ToB64(new Uint8Array(data));
+    var path="img/"+m;
+    // проверим на существование
+    var sha=null;
+    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
+    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
+      message:"Добавлено изображение "+m, content:b64, branch:BRANCH, sha:sha||undefined
+    });
+    var imgTag="<img src=\"img/"+m+"\" alt=\"\">";
+    // вставим в начало тела или под заголовок
+    current.body="<p>"+imgTag+"</p>\n"+current.body;
+    $("f_body").value=current.body;
+    show($("editMsg"),"Картинка загружена и вставлена. Нажмите «Сохранить и опубликовать».",true);
+  }catch(err){
+    show($("editMsg"),"Ошибка загрузки картинки: "+err.message,false);
+  }finally{
+    $("btnSave").disabled=false;
+    this.value="";
+  }
+});
+function uint8ToB64(u8){
+  var CHUNK=0x8000, chunks=[];
+  for(var i=0;i<u8.length;i+=CHUNK){ chunks.push(String.fromCharCode.apply(null,u8.subarray(i,i+CHUNK))); }
+  return btoa(chunks.join(""));
+}
+
+// Вход по паролю
+$("btnLogin").addEventListener("click",login);
+$("pass").addEventListener("keydown",function(e){ if(e.key==="Enter")login(); });
+async function login(){
+  var pw=$("pass").value;
+  if(!pw){ show($("loginMsg"),"Введите пароль.",false); return; }
+  token=$("token").value.trim();
+  if(!token){ show($("loginMsg"),"Введите GitHub-токен для публикации.",false); return; }
+  show($("loginMsg"),"Проверяю…",true);
+  try{
+    var hash=await sha256(pw);
+    if(hash!==ADMIN_HASH){
+      show($("loginMsg"),"Неверный пароль.",false);
+      return;
+    }
+    // проверим токен
+    var me=await fetch("https://api.github.com/user",{headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"}});
+    if(!me.ok){ show($("loginMsg"),"Токен недействителен (ошибка "+me.status+"). Проверьте правильность.",false); return; }
+    sessionStorage.setItem("svm_admin","1");
+    await boot(true);
+  }catch(err){
+    show($("loginMsg"),"Ошибка: "+err.message,false);
+  }
+}
+$("btnLogout").addEventListener("click",function(e){
+  e.preventDefault();
+  sessionStorage.removeItem("svm_admin");
+  token=null; loginCard.classList.remove("hidden"); editor.classList.add("hidden");
+  $("pass").value=""; $("token").value="";
+});
+
+async function boot(auto){
+  loginCard.classList.add("hidden");
+  editor.classList.remove("hidden");
+  $("statusBar").textContent="Загружаю статьи…";
+  if(auto){
+    try{
+      await loadPosts();
+      renderPostList();
+      $("statusBar").textContent="Готово. Статей: "+posts.length+". Выберите статью.";
+      if(posts.length) selectPost(posts[0].id);
+    }catch(err){
+      $("statusBar").textContent="";
+      loginCard.classList.remove("hidden");
+      editor.classList.add("hidden");
+      show($("loginMsg"),"Не удалось загрузить статьи: "+err.message,false);
+    }
+  }
+}
+
+// Сохранение и публикация
+$("btnSave").addEventListener("click",async function(){
+  if(!current){ show($("editMsg"),"Выберите статью.",false); return; }
+  getSelectedFromEditor();
+  if(!current.body.trim()){ show($("editMsg"),"Текст не может быть пустым.",false); return; }
+  $("btnSave").disabled=true;
+  show($("editMsg"),"Сохраняю и публикую…",true);
+  try{
+    // читаем текущий data.js для sha (с ветки master)
+    var cur=await ghFetch("/contents/data.js?ref="+BRANCH);
+    var newSrc=serializePosts();
+    var b64=btoa(unescape(encodeURIComponent(newSrc)));
+    await ghFetch("/contents/data.js", "PUT", {
+      message:"Обновлена статья #"+current.id, content:b64, branch:BRANCH, sha:cur.sha
+    });
+    show($("editMsg"),"Сохранено и опубликовано! Сайт обновится через 1–2 минуты.",true);
+    $("statusBar").textContent="Правка #"+current.id+" опубликована.";
+  }catch(err){
+    show($("editMsg"),"Ошибка сохранения: "+err.message,false);
+  }finally{
+    $("btnSave").disabled=false;
+  }
+});
+
+// Автовход
+(function(){
+  if(sessionStorage.getItem("svm_admin")==="1"){ boot(true); }
+})();
+</script>
+</body>
+</html>
