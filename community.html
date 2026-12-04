@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сообщество — СВМ</title>
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 18px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px;}
+  .card h2{margin:0 0 6px;font-size:1.2rem;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 18px;}
+  a{color:var(--steel);text-decoration:none} a:hover{color:#fff}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px;}
+  input,textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.95rem;margin-bottom:12px;}
+  textarea{min-height:110px;resize:vertical;font-family:inherit;}
+  .btn{background:var(--panel2);border:1px solid var(--steel);color:var(--ink);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem;}
+  .btn:hover{border-color:var(--gold);color:#fff;}
+  .btn.gold{background:var(--gold);color:#111;border-color:var(--gold);}
+  .btn.green{background:transparent;border-color:var(--green);color:var(--green);}
+  .btn.red{background:transparent;border-color:var(--red);color:var(--red);}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;}
+  .msg{font-size:.9rem;margin-top:10px;min-height:1.2em;}
+  .ok{color:var(--green);}.err{color:var(--red);}
+  .hidden{display:none !important;}
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:14px;}
+  .brand{font-weight:800;}.brand .sub{display:block;font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 16px;cursor:pointer;font-size:.92rem;font-weight:600;}
+  .tab.active{color:var(--gold);border-color:var(--gold);}
+  .item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;}
+  .item h3{margin:0 0 4px;font-size:1rem;}
+  .item .meta{color:var(--muted);font-size:.8rem;margin-bottom:8px;}
+  .item .body{font-size:.92rem;color:var(--steel);margin-bottom:12px;white-space:pre-wrap;}
+  .pill{display:inline-block;font-size:.72rem;padding:3px 9px;border-radius:999px;font-weight:700;}
+  .pill.pending{background:rgba(91,155,208,.15);color:var(--blue);border:1px solid var(--blue);}
+  .pill.approved{background:rgba(91,208,111,.15);color:var(--green);border:1px solid var(--green);}
+  .user-chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--steel);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+  .notready{background:rgba(242,200,50,.07);border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:.9rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div><a href="index.html">← На главную</a></div>
+    <div class="brand">СВМ<span class="sub">Сообщество</span></div>
+    <span id="userChip"></span>
+  </div>
+
+  <!-- Уведомление, что не настроено -->
+  <div class="notready hidden" id="notReady">
+    Сообщество ещё не подключено к серверу. Владельцу нужно вписать ключи проекта Supabase в файл <b>config.js</b>, чтобы включить регистрацию.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="auth">Вход</button>
+    <button class="tab" data-v="submit">Предложить</button>
+    <button class="tab" data-v="mod">Модерация</button>
+    <button class="tab" data-v="pub">Опубликовано</button>
+  </div>
+
+  <div class="card" id="v-auth">
+    <h2>Регистрация и вход</h2>
+    <p class="sub">Войдите по e-mail, чтобы предлагать материалы движению.</p>
+    <div class="grid2">
+      <div>
+        <label>Имя (ник)</label><input id="regName" type="text" placeholder="Иван">
+        <label>E-mail</label><input id="regEmail" type="email" placeholder="ivan@example.com">
+        <label>Пароль</label><input id="regPass" type="password" placeholder="минимум 6 символов">
+        <button class="btn gold" id="btnReg">Зарегистрироваться</button>
+        <div class="msg" id="regMsg"></div>
+      </div>
+      <div>
+        <label>E-mail</label><input id="logEmail" type="email" placeholder="ivan@example.com">
+        <label>Пароль</label><input id="logPass" type="password" placeholder="пароль">
+        <button class="btn gold" id="btnLogin">Войти</button>
+        <div class="msg" id="logMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="v-submit">
+    <h2>Предложить статью или идею</h2>
+    <p class="sub">Материал уйдёт на модерацию владельцу и появится после одобрения.</p>
+    <div id="subNeed" class="msg err">Войдите, чтобы предлагать материалы.</div>
+    <div id="subForm" class="hidden">
+      <label>Заголовок</label><input id="subTitle" type="text" placeholder="О чём материал">
+      <label>Категория</label>
+      <select id="subCat"><option>Философия</option><option>Энциклопедия</option><option>Тренировка</option><option>Знание</option><option>Идея движения</option></select>
+      <label>Текст</label><textarea id="subBody" placeholder="Ваш текст, идея, план…"></textarea>
+      <button class="btn gold" id="btnSub">Отправить на модерацию</button>
+      <div class="msg" id="subMsg"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="v-mod">
+    <h2>Модерация</h2>
+    <p class="sub">Видно только владельцу. Одобренные появляются на сайте.</p>
+    <div id="modNeed" class="msg err">Доступ только для владельца.</div>
+    <div id="modList"></div>
+  </div>
+
+  <div class="card hidden" id="v-pub">
+    <h2>Опубликованные предложения</h2>
+    <p class="sub">Материалы читателей, одобренные владельцем.</p>
+    <div id="pubList"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+// Загружаем Supabase клиент, если настроены ключи
+var sb=null;
+function isConfigured(){ return !!(window.SUPABASE_URL && window.SUPABASE_ANON); }
+function loadSupabase(){ return new Promise(function(res,rej){
+  if(!isConfigured()){ res(null); return; }
+  function mk(){ var C=window.supabaseCreateClient||(window.supabase&&window.supabase.createClient); return C?C(window.SUPABASE_URL,window.SUPABASE_ANON):null; }
+  var c=mk(); if(c){ res(c); return; }
+  var s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onload=function(){ var v=mk(); if(v) res(v); else rej(new Error("supabase client not found")); };
+  s.onerror=rej; document.head.appendChild(s);
+});}
+
+var session=null, userEmail=null, dbKey="svm_members", isRealUser=false;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function setMsg(el,t,ok){ el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+
+// Демо-хранилище для режима без сервера
+function dLoad(){try{return JSON.parse(localStorage.getItem(dbKey))||[["proxor69@svm","admin","Владелец","owner"],["user@svm","user","Иван","user"]];}catch(e){return[["proxor69@svm","admin","Владелец","owner"],["user@svm","user","Иван","user"]];} }
+function dSave(a){localStorage.setItem(dbKey,JSON.stringify(a));}
+var members=dLoad();
+if(!members.some(function(x){return x[0]==="proxor69@svm";})){members.push(["proxor69@svm","admin","Владелец","owner"]); dSave(members);}
+
+var subs=[]; function subsLoad(){try{return JSON.parse(localStorage.getItem("svm_subs"))||[];}catch(e){return[];} } function subsSave(a){localStorage.setItem("svm_subs",JSON.stringify(a));} subs=subsLoad();
+
+function switchTab(v){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active"); if(x.getAttribute("data-v")===v)x.classList.add("active");});
+  document.querySelectorAll("[id^=v-]").forEach(function(x){x.classList.add("hidden");});
+  $("v-"+v).classList.remove("hidden");
+}
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){var v=t.getAttribute("data-v");switchTab(v);if(v==="pub")loadPublished();else if(v==="mod")renderModeration();});});
+
+function renderUser(){
+  var chip=$("userChip");
+  if(userEmail){
+    var nm=userEmail;
+    var m=members.find(function(x){return x[0]===userEmail;});
+    if(m) nm=m[2]; else if(session && session.user && session.user.user_metadata && session.user.user_metadata.name) nm=session.user.user_metadata.name;
+    chip.innerHTML='<span class="user-chip">'+esc(nm)+' · <a href="#" id="logout" style="color:var(--muted)">выйти</a></span>';
+    $("logout").onclick=function(e){e.preventDefault(); if(sb&&isRealUser){sb.auth.signOut().then(function(){userEmail=null;session=null;isRealUser=false;renderUser();renderAllViews();});} else {userEmail=null;renderUser();renderAllViews();}};
+  }
+  else chip.innerHTML='<span class="user-chip">гость</span>';
+}
+
+function renderAuthState(){
+  var logged=!!userEmail;
+  $("subNeed").classList.toggle("hidden",logged);
+  $("subForm").classList.toggle("hidden",!logged);
+  $("modNeed").classList.toggle("hidden",isOwner());
+  renderModeration();
+}
+
+function isOwner(){
+  if(!userEmail) return false;
+  if(sb&&isRealUser) return userEmail==="proxor69@svm";
+  return (members.find(function(x){return x[0]===userEmail;})||{})[3]==="owner";
+}
+
+function renderModeration(){
+  var list=$("modList");
+  if(!isOwner()){ list.innerHTML=""; return; }
+  list.innerHTML='<div class="msg" style="color:var(--muted)">Загрузка…</div>';
+  withServer(function(st){
+    if(st==="no-server"){
+      var pend=subs.filter(function(s){return s.status==="pending";});
+      list.innerHTML="";
+      if(!pend.length){ list.innerHTML='<div class="msg" style="color:var(--muted)">Новых предложений нет.</div>'; return; }
+      pend.forEach(function(s){ list.appendChild(modItem(s)); });
+      return;
+    }
+    sb.from("proposals").select("*").eq("status","pending").order("created_at",{ascending:false}).then(function(r){
+      list.innerHTML="";
+      if(r.error){ list.innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+      if(!r.data.length){ list.innerHTML='<div class="msg" style="color:var(--muted)">Новых предложений нет.</div>'; return; }
+      r.data.forEach(function(s){ list.appendChild(modItem(s)); });
+    });
+  });
+}
+
+function modItem(s){
+  var el=document.createElement("div"); el.className="item";
+  el.innerHTML='<div class="meta">От '+esc(s.name)+' · <span class="pill pending">На модерации</span></div><h3>'+esc(s.title)+'</h3><div class="meta">'+esc(s.cat)+'</div><div class="body">'+esc(s.body)+'</div>';
+  var a=document.createElement("button"); a.className="btn green"; a.textContent="✔ Одобрить";
+  var rr=document.createElement("button"); rr.className="btn red"; rr.textContent="✖ Отклонить";
+  a.onclick=function(){ setStatus(s,"approved",el); };
+  rr.onclick=function(){ setStatus(s,"rejected",el); };
+  var row=document.createElement("div"); row.style.cssText="display:flex;gap:8px"; row.appendChild(a);row.appendChild(rr);
+  el.appendChild(row); return el;
+}
+
+function setStatus(s,st,el){
+  withServer(function(sv){
+    if(sv==="no-server"){ s.status=st; subsSave(subs); renderModeration(); renderPublished(); return; }
+    sb.from("proposals").update({status:st}).eq("id",s.id).then(function(r){
+      if(r.error){ window.alert("Ошибка: "+r.error.message); return; }
+      renderModeration(); renderPublished();
+    });
+  });
+}
+
+function renderPublished(){
+  var box=$("pubList");
+  var pub=subs.filter(function(s){return s.status==="approved";});
+  if(!pub.length){ box.innerHTML='<div class="msg" style="color:var(--muted)">Одобренных материалов пока нет.</div>'; return; }
+  box.innerHTML=""; pub.forEach(function(s){
+    var el=document.createElement("div"); el.className="item";
+    el.innerHTML='<div class="meta">От '+esc(s.name)+' · <span class="pill approved">Опубликовано</span></div><h3>'+esc(s.title)+'</h3><div class="meta">'+esc(s.cat)+'</div><div class="body">'+esc(s.body)+'</div>';
+    box.appendChild(el);
+  });
+}
+
+function loadPublished(){
+  var box=$("pubList");
+  box.innerHTML='<div class="msg" style="color:var(--muted)">Загрузка…</div>';
+  withServer(function(st){
+    if(st==="no-server"){ renderPublished(); return; }
+    sb.from("proposals").select("title,cat,body,name").eq("status","approved").order("created_at",{ascending:false}).then(function(r){
+      if(r.error){ box.innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+      box.innerHTML=""; if(!r.data.length){ box.innerHTML='<div class="msg" style="color:var(--muted)">Одобренных материалов пока нет.</div>'; return; }
+      r.data.forEach(function(s){
+        var el=document.createElement("div"); el.className="item";
+        el.innerHTML='<div class="meta">От '+esc(s.name)+' · <span class="pill approved">Опубликовано</span></div><h3>'+esc(s.title)+'</h3><div class="meta">'+esc(s.cat)+'</div><div class="body">'+esc(s.body)+'</div>';
+        box.appendChild(el);
+      });
+    });
+  });
+}
+
+async function withServer(fn){
+  if(!isConfigured()){ fn("no-server"); return; }
+  if(!sb){ try{ sb=await loadSupabase(); }catch(e){ fn("load-error"); return; } }
+  fn(null);
+}
+
+// ---- регистрация / вход ----
+function doRegister(){
+  var name=$("regName").value.trim(), em=$("regEmail").value.trim().toLowerCase(), pw=$("regPass").value;
+  if(!name||!em||!pw){ setMsg($("regMsg"),"Заполните все поля.",false); return; }
+  if(!em.includes("@")){ setMsg($("regMsg"),"Некорректный e-mail.",false); return; }
+  if(pw.length<6){ setMsg($("regMsg"),"Пароль минимум 6 символов.",false); return; }
+  withServer(function(status){
+    if(status==="no-server"){
+      // демо-режим
+      if(members.some(function(x){return x[0]===em;})){ setMsg($("regMsg"),"Такой e-mail уже есть.",false); return; }
+      members.push([em,pw,name,"user"]); dSave(members); userEmail=em;
+      setMsg($("regMsg"),"Зарегистрировано (демо-режим, без сервера).",true); renderAllViews();
+    } else {
+      sb.auth.signUp({email:em,password:pw,options:{data:{name:name,role:"user"}}}).then(function(r){
+        if(r.error){ setMsg($("regMsg"),r.error.message,false); return; }
+        if(r.data && r.data.session){ userEmail=em; session=r.data.session; isRealUser=true; setMsg($("regMsg"),"Зарегистрировано и вы вошли.",true); renderAllViews(); }
+        else setMsg($("regMsg"),"Проверьте e-mail для подтверждения, затем войдите.",true);
+      });
+    }
+  });
+}
+function doLogin(){
+  var em=$("logEmail").value.trim().toLowerCase(), pw=$("logPass").value;
+  withServer(function(status){
+    if(status==="no-server"){
+      var u=members.find(function(x){return x[0]===em && x[1]===pw;});
+      if(!u){ setMsg($("logMsg"),"Неверный e-mail или пароль.",false); return; }
+      userEmail=em; setMsg($("logMsg"),"Вход выполнен (демо-режим).",true); renderAllViews();
+    } else {
+      sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+        if(r.error){ setMsg($("logMsg"),r.error.message,false); return; }
+        userEmail=em; session=r.data.session; isRealUser=true; setMsg($("logMsg"),"Вы вошли.",true); renderAllViews();
+      });
+    }
+  });
+}
+function doSubmit(){
+  if(!userEmail){ setMsg($("subMsg"),"Войдите, чтобы предложить.",false); return; }
+  var title=$("subTitle").value.trim(), cat=$("subCat").value, body=$("subBody").value.trim();
+  if(!title||!body){ setMsg($("subMsg"),"Заполните заголовок и текст.",false); return; }
+  var m=members.find(function(x){return x[0]===userEmail;})||{};
+  var rec={title:title,cat:cat,body:body,name:(m[2]||userEmail),status:"pending",email:userEmail};
+  withServer(function(st){
+    if(st==="no-server"){ subs.push(rec); subsSave(subs); setMsg($("subMsg"),"Отправлено на модерацию (демо).",true); renderModeration(); }
+    else{
+      sb.from("proposals").insert([rec]).then(function(r){ if(r.error){setMsg($("subMsg"),r.error.message,false);return;} setMsg($("subMsg"),"Отправлено на модерацию.",true); });
+    }
+  });
+  $("subTitle").value=""; $("subBody").value="";
+}
+
+$("btnReg").addEventListener("click",doRegister);
+$("btnLogin").addEventListener("click",doLogin);
+$("btnSub").addEventListener("click",doSubmit);
+function renderAllViews(){ renderUser(); renderAuthState(); loadPublished(); }
+
+function initSession(){
+  withServer(function(st){
+    if(st==="no-server"){ renderAllViews(); return; }
+    var sess=sb.auth.getSession();
+    if(sess && sess.data && sess.data.session){
+      session=sess.data.session; isRealUser=true;
+      userEmail=sess.data.session.user.email;
+    } else {
+      sb.auth.onAuthStateChange(function(ev,ses){ if(ev==="SIGNED_IN"&&ses){session=ses;isRealUser=true;userEmail=ses.user.email;renderAllViews();} });
+    }
+    renderAllViews();
+  });
+}
+
+// Показываем заглушку, если сервер не настроен
+if(!isConfigured()){ $("notReady").classList.remove("hidden"); }
+initSession();
+</script>
+</body>
+</html>

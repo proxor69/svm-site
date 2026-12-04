@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СВМ — прототип: регистрация и предложения</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832; --green:#5bd06f; --red:#ff6b6b; --blue:#5b9bd0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;}
+  .wrapper{max-width:920px;margin:0 auto;padding:24px 18px;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;}
+  .brand{font-weight:800;font-size:1.15rem;}
+  .brand .sub{display:block;font-size:.7rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+  .badge{font-size:.72rem;padding:4px 10px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;letter-spacing:.05em;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 16px;cursor:pointer;font-size:.92rem;font-weight:600;}
+  .tab.active{color:var(--gold);border-color:var(--gold);}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;}
+  .card h2{margin:0 0 6px;font-size:1.2rem;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 18px;}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px;}
+  input[type=text],input[type=email],input[type=password],textarea,select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:10px 12px;font-size:.95rem;margin-bottom:12px;}
+  textarea{min-height:110px;resize:vertical;font-family:inherit;}
+  .btn{background:var(--panel2);border:1px solid var(--steel);color:var(--ink);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem;}
+  .btn:hover{border-color:var(--gold);color:#fff;}
+  .btn.gold{background:var(--gold);color:#111;border-color:var(--gold);}
+  .btn.gold:hover{background:#ffd94a;}
+  .btn.green{background:transparent;border-color:var(--green);color:var(--green);}
+  .btn.red{background:transparent;border-color:var(--red);color:var(--red);}
+  .msg{font-size:.9rem;margin-top:10px;min-height:1.2em;}
+  .ok{color:var(--green);} .err{color:var(--red);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+  .submit-item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;}
+  .submit-item h3{margin:0 0 4px;font-size:1rem;}
+  .submit-item .meta{color:var(--muted);font-size:.8rem;margin-bottom:8px;}
+  .submit-item .body{font-size:.92rem;color:var(--steel);margin-bottom:12px;white-space:pre-wrap;}
+  .pill{display:inline-block;font-size:.72rem;padding:3px 9px;border-radius:999px;font-weight:700;}
+  .pill.pending{background:rgba(91,155,208,.15);color:var(--blue);border:1px solid var(--blue);}
+  .pill.approved{background:rgba(91,208,111,.15);color:var(--green);border:1px solid var(--green);}
+  .atoz{font-size:.78rem;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-top:16px;}
+  .hidden{display:none !important;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .user-chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--steel);}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="brand">СВМ<span class="sub">Связь Старого и Нового</span></div>
+    <span class="badge">ПРОТОТИП · демо</span>
+  </header>
+
+  <!-- Панель пользователя -->
+  <div id="userBar" style="margin-bottom:16px"></div>
+
+  <!-- Вкладки -->
+  <div class="tabs">
+    <button class="tab active" data-view="auth">🚪 Вход / регистрация</button>
+    <button class="tab" data-view="submit">✍️ Предложить статью</button>
+    <button class="tab" data-view="moderate">🛡 Модерация (владелец)</button>
+    <button class="tab" data-view="list">📄 Предложенные</button>
+  </div>
+
+  <!-- ВХОД -->
+  <div class="card" id="view-auth">
+    <h2>Регистрация и вход</h2>
+    <p class="sub">Демонстрация без сервера. В реальной версии так же по e-mail, но данные хранятся в облаке (Supabase), а не в вашем браузере.</p>
+    <div class="grid2">
+      <div>
+        <label>Имя (ник)</label>
+        <input type="text" id="regName" placeholder="Например, Иван">
+        <label>E-mail</label>
+        <input type="email" id="regEmail" placeholder="ivan@example.com">
+        <label>Пароль</label>
+        <input type="password" id="regPass" placeholder="Минимум 6 символов">
+        <button class="btn gold" id="btnReg">Зарегистрироваться</button>
+        <div class="msg" id="regMsg"></div>
+      </div>
+      <div>
+        <label>E-mail</label>
+        <input type="email" id="logEmail" placeholder="ivan@example.com">
+        <label>Пароль</label>
+        <input type="password" id="logPass" placeholder="Пароль">
+        <button class="btn gold" id="btnLogin">Войти</button>
+        <div class="msg" id="logMsg"></div>
+      </div>
+    </div>
+    <div class="atoz">💡 Демо-данные уже есть: владелец <b>proxor69@svm</b> (пароль <b>admin</b>) и пользователь <b>user@svm</b> (пароль <b>user</b>). Регистрируйтесь новым e-mail, чтобы протестировать от чистого лица.</div>
+  </div>
+
+  <!-- ПРЕДЛОЖИТЬ -->
+  <div class="card hidden" id="view-submit">
+    <h2>Предложить статью или идею</h2>
+    <p class="sub">Напишите материал — он попадёт в модерацию владельцу. Опубликуется только после одобрения.</p>
+    <div id="submitNeedLogin" class="msg err">Чтобы предлагать материалы, войдите в аккаунт.</div>
+    <div id="submitForm">
+      <label>Заголовок</label>
+      <input type="text" id="subTitle" placeholder="О чём материал">
+      <label>Категория</label>
+      <select id="subCat">
+        <option>Философия</option><option>Энциклопедия</option><option>Тренировка</option><option>Знание</option><option>Идея движения</option>
+      </select>
+      <label>Текст</label>
+      <textarea id="subBody" placeholder="Ваш текст, идея или план тренировки…"></textarea>
+      <button class="btn gold" id="btnSub">Отправить на модерацию</button>
+      <div class="msg" id="subMsg"></div>
+    </div>
+  </div>
+
+  <!-- МОДЕРАЦИЯ -->
+  <div class="card hidden" id="view-moderate">
+    <h2>🛡 Модерация предложений</h2>
+    <p class="sub">Этот экран видит только владелец. Здесь одобряете или отклоняете материалы пользователей.</p>
+    <div id="modNeedLogin" class="msg err">Только владелец имеет доступ к модерации.</div>
+    <div id="modList"></div>
+  </div>
+
+  <!-- СПИСОК -->
+  <div class="card hidden" id="view-list">
+    <h2>Опубликованные предложения читателей</h2>
+    <p class="sub">Здесь видны только одобренные владельцем материалы.</p>
+    <div id="pubList"><div class="msg" style="color:var(--muted)">Одобренных материалов пока нет.</div></div>
+  </div>
+</div>
+
+<script>
+// === ДЕМО-ХРАНИЛИЩЕ (в реальной версии — Supabase) ===
+var KEY="svm_proto_v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+var db=load();
+if(!db.users){ db.users={}; }
+if(!db.subs){ db.subs=[]; }
+// демо-пользователи
+if(!db.users["proxor69@svm"]){ db.users["proxor69@svm"]={name:"Владелец", pass:"admin", role:"owner"}; }
+if(!db.users["user@svm"]){ db.users["user@svm"]={name:"Иван", pass:"user", role:"user"}; }
+save(db);
+
+var session=null;
+try{ session=JSON.parse(sessionStorage.getItem("svm_proto_sess"))||null; }catch(e){ session=null; }
+
+function $id(x){ return document.getElementById(x); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function setMsg(elm,text,ok){ elm.textContent=text; elm.className="msg "+(ok?"ok":"err"); }
+function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h<<5)-h+s.charCodeAt(i)|0; } return "h"+(h>>>0); }
+
+function renderAll(){
+  renderUserBar(); renderModeration(); renderPublished();
+}
+
+function renderUserBar(){
+  var el=$id("userBar");
+  if(session){
+    var u=db.users[session.email];
+    el.innerHTML='<div class="card" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'+
+      '<span class="user-chip">👤 '+esc(u.name)+' ('+esc(session.email)+')'+(u.role==="owner"?' · 🛡 владелец':'')+'</span>'+
+      '<button class="btn" id="btnOut">Выйти</button></div>';
+    $id("btnOut").addEventListener("click",function(){ session=null; sessionStorage.removeItem("svm_proto_sess"); renderAll(); });
+  } else {
+    el.innerHTML='<div class="card" style="padding:12px 16px"><span style="color:var(--muted)">Вы не вошли. Зарегистрируйтесь или войдите.</span></div>';
+  }
+  // переключение формы предложения
+  var logged = !!session;
+  $id("submitNeedLogin").classList.toggle("hidden", logged);
+  $id("submitForm").classList.toggle("hidden", !logged);
+}
+
+// Вкладки
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    document.querySelectorAll("[id^=view-]").forEach(function(v){v.classList.add("hidden");});
+    $id("view-"+t.getAttribute("data-view")).classList.remove("hidden");
+    renderPublished();
+  });
+});
+
+// Регистрация
+$id("btnReg").addEventListener("click",function(){
+  var name=$id("regName").value.trim(), em=$id("regEmail").value.trim().toLowerCase(), pw=$id("regPass").value;
+  if(!name||!em||!pw){ setMsg($id("regMsg"),"Заполните все поля.",false); return; }
+  if(!em.includes("@")){ setMsg($id("regMsg"),"Некорректный e-mail.",false); return; }
+  if(pw.length<6){ setMsg($id("regMsg"),"Пароль минимум 6 символов.",false); return; }
+  if(db.users[em]){ setMsg($id("regMsg"),"Такой e-mail уже зарегистрирован.",false); return; }
+  db.users[em]={name:name, pass:pw, role:"user"};
+  save(db);
+  session={email:em};
+  sessionStorage.setItem("svm_proto_sess",JSON.stringify(session));
+  setMsg($id("regMsg"),"Вы зарегистрированы и вошли. Теперь можно предлагать материалы.",true);
+  renderAll();
+  switchTo("submit");
+});
+// Вход
+$id("btnLogin").addEventListener("click",function(){
+  var em=$id("logEmail").value.trim().toLowerCase(), pw=$id("logPass").value;
+  var u=db.users[em];
+  if(!u){ setMsg($id("logMsg"),"Пользователь не найден.",false); return; }
+  if(u.pass!==pw){ setMsg($id("logMsg"),"Неверный пароль.",false); return; }
+  session={email:em};
+  sessionStorage.setItem("svm_proto_sess",JSON.stringify(session));
+  setMsg($id("logMsg"),"Вход выполнен. Добро пожаловать!",true);
+  renderAll();
+  switchTo("submit");
+});
+function switchTo(view){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active"); if(x.getAttribute("data-view")===view)x.classList.add("active");});
+  document.querySelectorAll("[id^=view-]").forEach(function(v){v.classList.add("hidden");});
+  $id("view-"+view).classList.remove("hidden");
+}
+
+// Предложить
+$id("btnSub").addEventListener("click",function(){
+  if(!session){ setMsg($id("subMsg"),"Войдите, чтобы предложить.",false); return; }
+  var title=$id("subTitle").value.trim(), cat=$id("subCat").value, body=$id("subBody").value.trim();
+  if(!title||!body){ setMsg($id("subMsg"),"Заполните заголовок и текст.",false); return; }
+  db.subs.push({id:Date.now(), email:session.email, name:db.users[session.email].name, title:title, cat:cat, body:body, status:"pending"});
+  save(db);
+  $id("subTitle").value=""; $id("subBody").value="";
+  setMsg($id("subMsg"),"Готово! Материал отправлен на модерацию владельцу.",true);
+  renderModeration();
+});
+
+// Модерация (владелец)
+function renderModeration(){
+  var list=$id("modList");
+  var isOwner = session && db.users[session.email] && db.users[session.email].role==="owner";
+  $id("modNeedLogin").classList.toggle("hidden", isOwner);
+  list.innerHTML="";
+  var pend=db.subs.filter(function(s){return s.status==="pending";});
+  if(!isOwner){ return; }
+  if(!pend.length){ list.innerHTML='<div class="msg" style="color:var(--muted)">Новых предложений нет.</div>'; return; }
+  pend.forEach(function(s){
+    var el=document.createElement("div");
+    el.className="submit-item";
+    el.innerHTML='<div class="meta">От '+esc(s.name)+' · <span class="pill pending">На модерации</span></div>'+
+      '<h3>'+esc(s.title)+'</h3>'+
+      '<div class="meta">'+esc(s.cat)+'</div>'+
+      '<div class="body">'+esc(s.body)+'</div>'+
+      '<div class="row"><button class="btn green" data-a="1">✔ Одобрить</button><button class="btn red" data-a="0">✖ Отклонить</button></div>';
+    el.querySelector('[data-a="1"]').addEventListener("click",function(){ s.status="approved"; save(db); renderModeration(); renderPublished(); });
+    el.querySelector('[data-a="0"]').addEventListener("click",function(){ s.status="rejected"; save(db); renderModeration(); });
+    list.appendChild(el);
+  });
+}
+
+// Опубликованные (все видят)
+function renderPublished(){
+  var box=$id("pubList");
+  var pub=db.subs.filter(function(s){return s.status==="approved";});
+  if(!pub.length){ box.innerHTML='<div class="msg" style="color:var(--muted)">Одобренных материалов пока нет.</div>'; return; }
+  box.innerHTML="";
+  pub.forEach(function(s){
+    var el=document.createElement("div");
+    el.className="submit-item";
+    el.innerHTML='<div class="meta">От '+esc(s.name)+' · <span class="pill approved">Опубликовано</span></div>'+
+      '<h3>'+esc(s.title)+'</h3>'+
+      '<div class="meta">'+esc(s.cat)+'</div>'+
+      '<div class="body">'+esc(s.body)+'</div>';
+    box.appendChild(el);
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
