@@ -86,6 +86,8 @@
       <span class="img-upload">
         <button type="button" class="btn" id="btnImg">🖼 Вставить картинку</button>
         <input type="file" id="fileImg" accept="image/*" class="hidden">
+        <button type="button" class="btn" id="btnVid">▶ Вставить видео</button>
+        <input type="file" id="fileVid" accept="video/mp4,video/webm,video/quicktime" class="hidden">
       </span>
       <textarea id="f_body" spellcheck="false"></textarea>
       <div class="msg" id="editMsg"></div>
@@ -265,6 +267,39 @@ function uint8ToB64(u8){
   for(var i=0;i<u8.length;i+=CHUNK){ chunks.push(String.fromCharCode.apply(null,u8.subarray(i,i+CHUNK))); }
   return btoa(chunks.join(""));
 }
+
+// Вставка видео: загрузить mp4 в репозиторий и вставить <video>
+$("btnVid").addEventListener("click",function(){$("fileVid").click();});
+$("fileVid").addEventListener("change",async function(){
+  var file=this.files[0];
+  if(!file){return;}
+  if(!current){ show($("editMsg"),"Сначала выберите статью.",false); return; }
+  var SIZE_LIMIT=90*1024*1024; // 90 МБ — запас под base64 (+33%) под лимит GitHub ~100 МБ
+  if(file.size>SIZE_LIMIT){ show($("editMsg"),"Файл слишком большой (более 90 МБ). Уменьшите видео.",false); this.value=""; return; }
+  var m=(current.id)+"-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
+  show($("editMsg"),"Загружаю видео… это может занять время.",true);
+  $("btnSave").disabled=true;
+  try{
+    var data=await file.arrayBuffer();
+    var b64=uint8ToB64(new Uint8Array(data));
+    var path="video/"+m;
+    var sha=null;
+    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
+    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
+      message:"Добавлено видео "+m, content:b64, branch:BRANCH, sha:sha||undefined
+    });
+    var vidTag="<video controls preload=\"none\" poster=\"\" style=\"max-width:100%;height:auto;border-radius:10px;display:block;margin:14px 0;\">"+
+      "<source src=\"video/"+m+"\" type=\"video/mp4\">Ваш браузер не поддерживает видео.</video>";
+    current.body="<p>"+vidTag+"</p>\n"+current.body;
+    $("f_body").value=current.body;
+    show($("editMsg"),"Видео загружено и вставлено. Нажмите «Сохранить и опубликовать».",true);
+  }catch(err){
+    show($("editMsg"),"Ошибка загрузки видео: "+err.message,false);
+  }finally{
+    $("btnSave").disabled=false;
+    this.value="";
+  }
+});
 
 // Вход по паролю
 $("btnLogin").addEventListener("click",login);
