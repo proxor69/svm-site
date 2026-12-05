@@ -36,6 +36,9 @@
 
   .rooms{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;}
   .rooms h3{margin:0 0 10px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+  .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;}
+  .mode-btn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 6px;cursor:pointer;font-size:.8rem;font-weight:700;}
+  .mode-btn.active{color:var(--gold);border-color:var(--gold);}
   .room{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
     border-radius:8px;padding:9px 12px;margin-bottom:7px;cursor:pointer;font-size:.9rem;font-weight:600;}
   .room:hover{border-color:var(--steel);}
@@ -89,13 +92,17 @@
 </header>
 
 <main class="wrap">
-  <h1>Чат движмя</h1>
+  <h1>Чат движения</h1>
   <p class="lead">Фирменная беседка СВМ. Пишут только свои — те, кто вошёл. Читать может каждый.</p>
 
   <div class="banner hidden" id="notReady">Чат ещё не подключён к серверу — владельцу нужно создать таблицы в Supabase (SQL-скрипт) и сохранить ключи в config.js.</div>
 
   <div class="chat-layout">
     <aside class="rooms">
+      <div class="mode" id="modeSwitch">
+        <button class="mode-btn active" data-mode="rooms">Комнаты</button>
+        <button class="mode-btn" data-mode="author">Для автора</button>
+      </div>
       <h3>Комнаты</h3>
       <div id="roomList"></div>
     </aside>
@@ -153,6 +160,24 @@ function fmtTime(ts){
   return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes());
 }
 
+var mode="rooms";
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".mode-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-mode")===m); });
+  if(mode==="rooms"){
+    $("roomTitle").childNodes[0].nodeValue=currentRoom?currentRoom.name:"—";
+    $("roomDesc").textContent=currentRoom?"Комната "+currentRoom.name:"Выберите комнату";
+    if(currentRoom) loadMessages(currentRoom.id);
+  } else {
+    $("roomTitle").childNodes[0].nodeValue="Для автора СВМ";
+    $("roomDesc").textContent="Идеи и предложения — только вам как автору движения";
+    loadAuthorBox();
+  }
+}
+document.querySelectorAll(".mode-btn").forEach(function(b){
+  b.addEventListener("click",function(){ setMode(b.getAttribute("data-mode")); });
+});
+
 function renderRooms(){
   var box=$("roomList"); box.innerHTML="";
   rooms.forEach(function(r){
@@ -184,6 +209,24 @@ function renderMessages(list, mineEmail){
   box.scrollTop=box.scrollHeight;
 }
 
+async function loadAuthorBox(){
+  var box=$("msgs"); box.innerHTML='<div class="empty">Загрузка…</div>';
+  $("roomTitle").childNodes[0].nodeValue="Для автора СВМ";
+  $("roomDesc").textContent="Идеи и предложения — только вам как автору движения";
+  // Сначала сообщение-инфо для гостей/не-автора
+  if(!user){
+    box.innerHTML='<div class="empty">Войдите, чтобы предложить идею автору → <a href="community.html">Сообщество</a></div>';
+    return;
+  }
+  var r=await sb.from("author_box").select("*").order("created_at",{ascending:true}).limit(200);
+  if(r.error){
+    // не-автор видит пусто (политика RLS отдаёт только автору), ошибки нет
+    box.innerHTML='<div class="empty">Поле ввода ниже — предложите идею автору движения. Ответит лично он.</div>';
+    return;
+  }
+  renderMessages(r.data||[], user.email);
+}
+
 async function loadMessages(roomId){
   var box=$("msgs"); box.innerHTML='<div class="empty">Загрузка…</div>';
   var r=await sb.from("chat_messages").select("*").eq("room_id",roomId).order("created_at",{ascending:true}).limit(200);
@@ -208,20 +251,35 @@ async function boot(){
   setAuthChip();
   if(rooms.length) selectRoom(rooms[0]);
   // автообновление каждые 5 сек
-  pollTimer=setInterval(function(){ if(currentRoom && user) loadMessages(currentRoom.id); },5000);
+  // автообновление каждые 5 сек
+  pollTimer=setInterval(function(){
+    if(!user) return;
+    if(mode==="rooms"){ if(currentRoom) loadMessages(currentRoom.id); }
+    else { loadAuthorBox(); }
+  },5000);
 }
 
 $("btnSend").addEventListener("click",sendMsg);
 $("msgInput").addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsg(); });
 async function sendMsg(){
   var text=$("msgInput").value.trim();
-  if(!user || !currentRoom || !text) return;
-  var r=await sb.from("chat_messages").insert([{
-    room_id:currentRoom.id, user_email:user.email, user_name:user.name, body:text
-  }]);
-  if(r.error){ alert("Ошибка: "+r.error.message); return; }
-  $("msgInput").value="";
-  loadMessages(currentRoom.id);
+  if(!user || !text) return;
+  if(mode==="rooms"){
+    if(!currentRoom) return;
+    var r=await sb.from("chat_messages").insert([{
+      room_id:currentRoom.id, user_email:user.email, user_name:user.name, body:text
+    }]);
+    if(r.error){ alert("Ошибка: "+r.error.message); return; }
+    $("msgInput").value="";
+    loadMessages(currentRoom.id);
+  } else {
+    var ra=await sb.from("author_box").insert([{
+      user_email:user.email, user_name:user.name, body:text
+    }]);
+    if(ra.error){ alert("Ошибка: "+ra.error.message); return; }
+    $("msgInput").value="";
+    loadAuthorBox();
+  }
 }
 
 boot();
