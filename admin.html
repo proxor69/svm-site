@@ -93,6 +93,29 @@
       <div class="msg" id="editMsg"></div>
       <button class="btn primary" id="btnSave">💾 Сохранить и опубликовать</button>
     </div>
+
+    <div class="card" id="videoCard">
+      <h3 style="margin:0 0 10px;color:#fff">Видеоальбом</h3>
+      <p class="sub" style="margin:0 0 14px;color:var(--muted);font-size:.85rem">Добавьте ролик в ленту видео (страница «Видео»). Сначала загрузите файл кнопкой, затем заполните и нажмите сохранить.</p>
+      <label for="v_file">Видеофайл (mp4)</label>
+      <div>
+        <button type="button" class="btn" id="btnVidUp">⬆ Загрузить видеофайл</button>
+        <input type="file" id="fileVidUp" accept="video/mp4,video/webm,video/quicktime" class="hidden">
+        <span id="vFileState" class="muted" style="color:var(--muted);font-size:.85rem">файл не выбран</span>
+      </div>
+      <div style="height:10px"></div>
+      <label for="v_title">Название</label>
+      <input type="text" id="v_title" placeholder="Название ролика">
+      <label for="v_cat">Категория</label>
+      <input type="text" id="v_cat" placeholder="Тренировка / Техника / Идея…">
+      <label for="v_desc">Описание (необязательно)</label>
+      <textarea id="v_desc" placeholder="Короткое описание"></textarea>
+      <div class="msg" id="vMsg"></div>
+      <button class="btn primary" id="btnVidSave">➕ Добавить в ленту</button>
+      <div style="height:14px"></div>
+      <label>Уже в ленте</label>
+      <div class="list" id="vList"></div>
+    </div>
   </div>
 
   <!-- Выход -->
@@ -301,6 +324,92 @@ $("fileVid").addEventListener("change",async function(){
   }
 });
 
+// ---- Видеоальбом: загрузка файла и запись в videos.js ----
+var vids=[], uploadedVidPath=null;
+
+function serializeVideos(){
+  var lines=vids.map(function(v){
+    return "    {id:"+v.id+", title:"+q(v.title)+", file:"+q(v.file)+", cat:"+q(v.cat)+", desc:"+q(v.desc||"")+"}";
+  });
+  return "var VIDEOS=[\n"+lines.join(",\n")+"\n  ];";
+}
+
+async function loadVideos(){
+  var r=await ghFetch("/contents/videos.js?ref="+BRANCH);
+  var src=base64ToUtf8(r.content).replace(/^\uFEFF/,"");
+  var m=src.replace(/^var VIDEOS=/,"").trim().replace(/;\s*$/,"");
+  window.__vids=undefined; (0,eval)("window.__vids="+m+";");
+  vids=window.__vids||[]; window.__vids=null;
+}
+
+function renderVidList(){
+  var box=$("vList"); if(!box) return;
+  box.innerHTML="";
+  if(!vids.length){ box.innerHTML='<div style="color:var(--muted);font-size:.85rem">Пока нет роликов.</div>'; return; }
+  vids.forEach(function(v){
+    var el=document.createElement("div");
+    el.style.cssText="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;justify-content:space-between;margin-bottom:6px";
+    el.innerHTML='<span>'+esc(v.title)+'</span>';
+    var del=document.createElement("button");
+    del.className="btn"; del.style.cssText="padding:4px 10px;font-size:.8rem;color:#ff6b6b;border-color:#ff6b6b";
+    del.textContent="Удалить";
+    del.onclick=function(){ vids=vids.filter(function(x){return x.id!==v.id;}); renderVidList(); };
+    el.appendChild(del); box.appendChild(el);
+  });
+}
+
+$("btnVidUp").addEventListener("click",function(){$("fileVidUp").click();});
+$("fileVidUp").addEventListener("change",async function(){
+  var file=this.files[0]; if(!file) return;
+  var SIZE_LIMIT=90*1024*1024;
+  if(file.size>SIZE_LIMIT){ show($("vMsg"),"Файл слишком большой (более 90 МБ).",false); this.value=""; return; }
+  var m="v"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
+  show($("vMsg"),"Загружаю видеофайл…",true); $("btnVidSave").disabled=true;
+  try{
+    var data=await file.arrayBuffer();
+    var b64=uint8ToB64(new Uint8Array(data));
+    var path="video/"+m;
+    var sha=null;
+    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
+    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
+      message:"Добавлено видео (альбом) "+m, content:b64, branch:BRANCH, sha:sha||undefined
+    });
+    uploadedVidPath="video/"+m;
+    $("vFileState").textContent="✓ файл загружен";
+    show($("vMsg"),"Видеофайл загружен. Заполните название и нажмите «Добавить в ленту».",true);
+  }catch(err){
+    show($("vMsg"),"Ошибка загрузки: "+err.message,false);
+  }finally{
+    $("btnVidSave").disabled=false; this.value="";
+  }
+});
+
+$("btnVidSave").addEventListener("click",async function(){
+  var title=$("v_title").value.trim(), cat=$("v_cat").value.trim(), desc=$("v_desc").value.trim();
+  if(!uploadedVidPath){ show($("vMsg"),"Сначала загрузите видеофайл.",false); return; }
+  if(!title){ show($("vMsg"),"Введите название.",false); return; }
+  $("btnVidSave").disabled=true; show($("vMsg"),"Сохраняю в ленту…",true);
+  try{
+    var cur=await ghFetch("/contents/videos.js?ref="+BRANCH);
+    await loadVideos();
+    var newId=(vids.length?vids[vids.length-1].id:0)+1;
+    vids.push({id:newId,title:title,file:uploadedVidPath,cat:cat||"Видео",desc:desc});
+    var newSrc=serializeVideos();
+    var b64=btoa(unescape(encodeURIComponent(newSrc)));
+    await ghFetch("/contents/videos.js","PUT",{
+      message:"Добавлено видео в альбом: "+title, content:b64, branch:BRANCH, sha:cur.sha
+    });
+    uploadedVidPath=null; $("vFileState").textContent="файл не выбран";
+    $("v_title").value=""; $("v_cat").value=""; $("v_desc").value="";
+    renderVidList();
+    show($("vMsg"),"Видео добавлено в ленту! Обновится через 1–2 минуты.",true);
+  }catch(err){
+    show($("vMsg"),"Ошибка сохранения: "+err.message,false);
+  }finally{
+    $("btnVidSave").disabled=false;
+  }
+});
+
 // Вход по паролю
 $("btnLogin").addEventListener("click",login);
 $("pass").addEventListener("keydown",function(e){ if(e.key==="Enter")login(); });
@@ -340,6 +449,7 @@ async function boot(auto){
     try{
       await loadPosts();
       renderPostList();
+      try{ await loadVideos(); renderVidList(); }catch(e){ /* видео не критично */ }
       $("statusBar").textContent="Готово. Статей: "+posts.length+". Выберите статью.";
       if(posts.length) selectPost(posts[0].id);
     }catch(err){
