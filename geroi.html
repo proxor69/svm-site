@@ -30,24 +30,25 @@
   h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 6px;text-align:center;}
   .lead{color:var(--steel);text-align:center;max-width:620px;margin:0 auto 30px;}
 
-  /* Настоящая 3D-карусель: вращающееся кольцо героев */
-  .scene{height:520px;margin:10px auto 40px;perspective:1400px;position:relative;-webkit-perspective:1400px;}
-  .carousel{width:260px;height:360px;position:absolute;left:50%;top:50%;margin-left:-130px;margin-top:-180px;
-    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
-    transition:transform .15s ease-out;}
-  .carousel figure{width:250px;height:350px;position:absolute;left:0;top:0;margin:0;border-radius:14px;overflow:hidden;
-    border:1px solid var(--line);background:var(--panel);backface-visibility:hidden;-webkit-backface-visibility:hidden;
-    box-shadow:0 12px 34px rgba(0,0,0,.5);}
+  /* Cover-flow: центральная карточка в фокусе, соседние уходят вглубь */
+  .scene{height:560px;margin:10px auto 30px;position:relative;overflow:hidden;}
+  .carousel{position:relative;width:100%;height:100%;}
+  .carousel figure{position:absolute;left:50%;top:50%;width:250px;height:350px;margin:-175px 0 0 -125px;
+    border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel);
+    box-shadow:0 12px 34px rgba(0,0,0,.55);
+    transition:transform .55s cubic-bezier(.22,.61,.36,1),opacity .55s,filter .55s;
+    will-change:transform,opacity;}
   .carousel figure img{width:100%;height:100%;object-fit:cover;display:block;}
-  .carousel figure .info{position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(6,8,12,.95));}
+  .carousel figure .info{position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(6,8,12,.96));}
   .carousel figure .name{font-size:1.15rem;font-weight:900;color:#fff;font-family:"Arial Black","Impact",sans-serif;text-transform:uppercase;line-height:1.05;text-shadow:0 2px 8px rgba(0,0,0,.6);}
   .carousel figure .nick{color:var(--gold);font-size:.78rem;font-weight:700;margin:2px 0 5px;}
   .carousel figure .feat{color:var(--steel);font-size:.74rem;line-height:1.3;}
   .carousel figure .badge{position:absolute;top:10px;left:10px;font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:999px;
     border:1px solid var(--gold);color:var(--gold);background:rgba(6,8,12,.6);backdrop-filter:blur(2px);}
-  .carousel figure.front{box-shadow:0 20px 60px rgba(242,200,50,.25),0 0 30px rgba(242,200,50,.06);border-color:rgba(242,200,50,.55);}
+  /* центральная карточка подсвечена */
+  .carousel figure.front{border-color:rgba(242,200,50,.6);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 40px rgba(242,200,50,.18);z-index:5;}
   .carousel figure.front .name{color:var(--gold);}
-  .hint{text-align:center;color:var(--muted);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;margin:-8px 0 10px;}
+  .hint{text-align:center;color:var(--muted);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;margin:-4px 0 6px;}
   /* Музыка: кнопка-проигрыватель с вращающейся меткой под бит */
   .music{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 26px;}
   #musicBtn{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:rgba(6,8,12,.6);
@@ -111,6 +112,7 @@ var HEROES=[
   {img:"g-yurkovets.webp",name:"Никита Юрковец",nick:"Бобруйский Папай",feat:"CoC 3.5 обеими руками, мировые рекорды по хвату.",medals:["Мировой рекорд"]},
   {img:"g-akimbo.webp",name:"Максим Битаров",nick:"Акимбо",feat:"Звезда армрестлинга и силового контента.",medals:["Армрестлинг"]},
   {img:"g-denys.webp",name:"Денис Цыпленков",nick:"Машина",feat:"Легенда армрестлинга, многократный чемпион мира.",medals:["ЧМ"]},
+  {img:"g-goga.webp",name:"Гога Тупурия",nick:"Король хвата",feat:"Силач и популяризатор силы хвата, один из сильнейших в своём деле.",medals:["Сила хвата"]},
   // --- Иностранные рекордсмены (world records) ---
   {img:"r-lasha.webp",name:"Лаша Талахадзе",nick:"Грузинский гигант",feat:"Тяжёлая атлетика: рекорды мира — рывок 225 кг, толчок 267 кг, сумма 492 кг, 3× ОИ.",medals:["Рекорды мира"]},
   {img:"r-levan.webp",name:"Леван Сагинашвили",nick:"Грузинская акула",feat:"Армрестлинг: лидер супертяжёлого дивизиона, побеждает соперников 4:0.",medals:["Армрестлинг"]},
@@ -131,12 +133,10 @@ var HEROES=[
 
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-// --- Настоящая 3D-карусель (кольцо) ---
+// --- Cover-flow карусель (лента с центральным фокусом) ---
 var carousel=document.getElementById("carousel");
 var N=HEROES.length;
-// радиус кольца подстраивается под число карточек, чтобы 20+ влезли без наложений
-var radius=Math.max(380, N*26);
-var angleStep=360/N;
+var current=0; // индекс центральной карточки
 
 HEROES.forEach(function(h,i){
   var figure=document.createElement("figure");
@@ -148,59 +148,63 @@ HEROES.forEach(function(h,i){
   carousel.appendChild(figure);
 });
 
-var curAngle=0, target=0, dragging=false, startX=0, startAngle=0;
 var figures=carousel.children;
-
-function update(){
-  carousel.style.transform="translateZ(-"+radius+"px) rotateY("+curAngle+"deg)";
-  var plane=Math.round(((360-((curAngle%360)+360)%360))%360/angleStep)%N;
-  for(var i=0;i<N;i++){
-    var isFront=(i===N-1-plane);
-    figures[i].classList.toggle("front", isFront);
-  }
-}
-
-function tick(){
-  if(!dragging){
-    curAngle+=(target-curAngle)*0.04;
-    if(Math.abs(target-curAngle)<0.05) curAngle=target;
-  }
-  update();
-  requestAnimationFrame(tick);
-}
-
-// расстановка карточек по кольцу
-for(var i=0;i<N;i++){
-  figures[i].style.transform="rotateY("+(i*angleStep)+"deg) translateZ("+radius+"px)";
-}
-
-// автовращение к следующему
-var autoTimer=setInterval(function(){ if(!dragging) target-=angleStep; },2600);
-
-// мышиное перетаскивание
 var scene=document.getElementById("scene");
+
+function layout(){
+  for(var i=0;i<N;i++){
+    var f=figures[i];
+    // смещение от центра (по индексам, с учётом замыкания кольца)
+    var off=i-current;
+    if(off<-N/2) off+=N;
+    if(off>N/2) off-=N;
+    var step=190; // шаг в px между карточками
+    var tx=off*step;
+    var scale=1-Math.min(Math.abs(off)*0.12,0.45);
+    var z=-(Math.abs(off)*30);
+    var opacity=1-Math.min(Math.abs(off)*0.22,0.75);
+    f.style.transform="translateX("+tx+"px) translateZ("+z+"px) scale("+scale+")";
+    f.style.opacity=opacity;
+    f.style.zIndex=10-Math.abs(off);
+    f.classList.toggle("front", i===current);
+  }
+}
+
+function goTo(n){
+  current=((n%N)+N)%N;
+  layout();
+}
+
+// автовращение (медленное): каждые 3.2 c следующая карточка
+var autoTimer=setInterval(function(){ if(!dragging) goTo(current+1); },3200);
+
+// перетаскивание: сдвиг на карточку за полупротяжку
+var dragging=false,startX=0,startCur=0,lastDragDx=0;
 scene.addEventListener("pointerdown",function(e){
-  dragging=true; startX=e.clientX; startAngle=target; scene.setPointerCapture(e.pointerId);
+  dragging=true; startX=e.clientX; startCur=current; lastDragDx=0; scene.setPointerCapture(e.pointerId);
 });
 scene.addEventListener("pointermove",function(e){
   if(!dragging) return;
   var dx=e.clientX-startX;
-  target=startAngle + dx*0.4; // скорость перетаскивания
-});
-scene.addEventListener("pointerup",function(){ dragging=false; });
-scene.addEventListener("pointercancel",function(){ dragging=false; });
-scene.addEventListener("click",function(e){
-  var front=carousel.querySelector("figure.front");
-  if(front && front.contains(e.target)){
-    var name=front.querySelector(".name").textContent;
-    // лёгкий эффект: показываем подпись
-    front.style.boxShadow="0 0 40px rgba(242,200,50,.6)";
-    setTimeout(function(){ front.style.boxShadow=""; },400);
+  lastDragDx=dx;
+  // лёгкое следование карточек за пальцем/мышью
+  for(var i=0;i<N;i++){
+    var f=figures[i];
+    var off=i-startCur;
+    if(off<-N/2) off+=N;
+    if(off>N/2) off-=N;
+    f.style.transform="translateX("+(off*190+dx*0.4)+"px) translateZ(-"+(Math.abs(off)*30)+"px) scale("+(1-Math.min(Math.abs(off)*0.12,0.45))+")";
   }
 });
+scene.addEventListener("pointerup",function(){
+  if(!dragging) return;
+  dragging=false;
+  var steps=Math.round(-(lastDragDx/190));
+  goTo(startCur+steps);
+});
+scene.addEventListener("pointercancel",function(){ dragging=false; });
 
-update();
-tick();
+layout();
 
 // --- Музыка: карусель крутится под бит MOUSTACHE ---
 var bgm=document.getElementById("bgm");
@@ -228,14 +232,13 @@ musicBtn.addEventListener("click",function(){
 });
 
 // вращение карусели под музыку: под каждый бит сдвигаем кольцо на одну карточку
-var lastBeat=0;
 function beatTick(){
   if(playing){
     var now=performance.now();
     var since=now-lastBeat;
     if(!lastBeat||since>=beatMs){
       lastBeat=now;
-      if(!dragging) target-=angleStep; // шаг = одна карточка вперёд под бит
+      if(!dragging) goTo(current+1); // карточка вперёд под бит
     }
   } else {
     lastBeat=0;
