@@ -67,6 +67,30 @@
   .rules li{display:flex; align-items:flex-start; gap:16px; padding:12px 6px; border-bottom:1px dashed var(--line);}
   .rules li:last-child{border-bottom:none;}
   .rules .rn{font-size:1.5rem; font-weight:900; color:var(--gold); opacity:.85; line-height:1; font-variant-numeric:tabular-nums; min-width:44px;}
+
+  .streak{margin:26px 0 8px; padding:26px; border:1px solid var(--line); border-radius:14px;
+    background:linear-gradient(120deg, rgba(242,200,50,.10), rgba(29,34,43,.5));
+    display:flex; gap:26px; align-items:center; flex-wrap:wrap;}
+  .streak-left{text-align:center;}
+  .streak-kicker{font-size:.7rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--gold);}
+  .streak-num{font-size:3.2rem; font-weight:900; line-height:1; color:#fff; font-variant-numeric:tabular-nums;
+    font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;}
+  .streak-lab{color:var(--muted); font-size:.85rem; margin-top:4px;}
+  .streak-right{flex:1 1 320px; min-width:0;}
+  .streak-right p{color:var(--steel); margin:0 0 12px; font-size:.95rem;}
+  .btn-gold{background:var(--gold); color:#111; border:1px solid var(--gold); border-radius:9px; padding:11px 20px;
+    font-weight:800; font-size:.9rem; cursor:pointer; text-transform:uppercase; letter-spacing:.05em;}
+  .btn-gold:hover{filter:brightness(1.05);}
+  .btn-gold.done{background:transparent; color:var(--gold); border-color:var(--gold);}
+  .streak-hint{color:var(--gold); font-size:.85rem; margin-top:10px; font-style:italic;}
+
+  .qotd{margin:18px 0 8px; padding:24px 28px; border:1px solid var(--line); border-left:4px solid var(--gold);
+    background:var(--panel); border-radius:0 12px 12px 0; display:flex; gap:18px; align-items:flex-start; position:relative;}
+  .qotd-mark{font-size:3rem; line-height:1; color:var(--gold); font-family:Georgia,serif; height:2.6rem;}
+  .qotd-body{flex:1 1 auto;}
+  .qotd-text{margin:0 0 8px; font-size:1.1rem; color:#fff; font-style:italic; line-height:1.4;}
+  .qotd-author{color:var(--gold); font-weight:700; font-size:.85rem; letter-spacing:.05em; text-transform:uppercase;}
+  .qotd-day{position:absolute; top:12px; right:16px; color:var(--muted); font-size:.75rem; letter-spacing:.1em; text-transform:uppercase;}
   .hero p{margin:0; max-width:620px; color:var(--steel); font-size:1.02rem;}
   .hero-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
   .hero .tag{display:inline-block; padding:11px 22px; border:1px solid var(--gold); color:var(--gold); border-radius:9px; font-size:.82rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; cursor:pointer;}
@@ -168,6 +192,7 @@
       <a href="#articles">Статьи</a>
       <a href="normativy.html">Нормативы</a>
       <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
       <a href="admin.html">Панель</a>
     </nav>
   </div>
@@ -198,6 +223,28 @@
       <li><span class="rn">03</span><div><b>Дело, а не слова.</b> Каждый смысл подкреплён практикой.</div></li>
       <li><span class="rn">04</span><div><b>Постоянство и сообщность.</b> Один за всех — и все за одного, каждый день.</div></li>
     </ol>
+  </section>
+
+  <section class="streak" id="streak">
+    <div class="streak-left">
+      <span class="streak-kicker">Дисциплина</span>
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-lab">дней подряд</div>
+    </div>
+    <div class="streak-right">
+      <p>Серия дней — твой стержень. Отмечай каждый день, когда встал и сделал дело. Сорвался — серия обнуляется, и это тоже честно.</p>
+      <button class="btn btn-gold" id="streakBtn">Я сегодня в деле</button>
+      <p class="streak-hint" id="streakHint">Начни сегодня — день первый.</p>
+    </div>
+  </section>
+
+  <section class="qotd" id="qotd">
+    <span class="qotd-mark">“</span>
+    <div class="qotd-body">
+      <p class="qotd-text" id="qotdText">Сила — это умение вставать каждый день.</p>
+      <span class="qotd-author" id="qotdAuthor">СВМ</span>
+    </div>
+    <span class="qotd-day" id="qotdDay"></span>
   </section>
 
   <div class="section-title" id="articles">
@@ -367,6 +414,49 @@ function close(){ reader.classList.remove("open"); reader.setAttribute("aria-hid
   });
 
   renderList();
+
+  // Серия дней дисциплины (localStorage)
+  function todayStr(){ var d=new Date(); var p=function(n){return n<10?"0"+n:""+n;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+  function yesterdayStr(){ var d=new Date(Date.now()-86400000); var p=function(n){return n<10?"0"+n:""+n;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+  var streak={last:null,count:0};
+  try{ streak=JSON.parse(localStorage.getItem("svm_streak"))||{last:null,count:0}; }catch(e){}
+  if(streak.last && streak.last!==todayStr() && streak.last!==yesterdayStr()){ streak={last:null,count:0}; }
+  var streakBtn=document.getElementById("streakBtn");
+  var streakNum=document.getElementById("streakNum");
+  var streakHint=document.getElementById("streakHint");
+  function renderStreak(){
+    streakNum.textContent=streak.count;
+    if(streak.last===todayStr()){ streakBtn.textContent="✓ Сегодня уже в деле"; streakBtn.classList.add("done"); streakHint.textContent="Серия держится. Завтра снова."; }
+    else if(streak.last===yesterdayStr()){ streakBtn.textContent="Я сегодня в деле"; streakBtn.classList.remove("done"); streakHint.textContent="Серия в "+(streak.count)+" — не сорвись!"; }
+    else { streakBtn.textContent="Я сегодня в деле"; streakBtn.classList.remove("done"); streakHint.textContent="Начни сегодня — '"+(streak.count?streak.count+1:1)+"' день будет первый."; }
+  }
+  streakBtn.addEventListener("click",function(){
+    if(streak.last===todayStr()) return;
+    if(streak.last===yesterdayStr()){ streak.count+=1; }
+    else { streak.count=1; }
+    streak.last=todayStr();
+    try{ localStorage.setItem("svm_streak",JSON.stringify(streak)); }catch(e){}
+    renderStreak();
+  });
+  renderStreak();
+
+  // Цитата дня: выбор по дате (одна и та же весь день)
+  var QUOTES=[
+    "Сила — это умение вставать каждый день.",
+    "Гиря не спрашивает, ты готов или нет. Она просто ждёт.",
+    "После слов о дисциплине иди и сделай подход.",
+    "Старая школа учит терпению. Новая — методике. Мы берём обе.",
+    "Мышцы растут в покое, характер — в повторениях.",
+    "Когда тяжело держать — это и есть рост хвата на жизнь.",
+    "Сначала фундамент. Потом всё остальное.",
+    "Один день — не программа. Сто дней — уже характер.",
+    "Связь старого и нового — это когда ты уважаешь корни, но идёшь вперёд.",
+    "Без догм: пробуй, проверяй, оставляй то, что работает."
+  ];
+  var dayIndex=function(){ var d=new Date(); return Math.floor(d.getTime()/86400000) % QUOTES.length; }();
+  document.getElementById("qotdText").textContent="«"+QUOTES[dayIndex]+"»";
+  document.getElementById("qotdAuthor").textContent="Правило СВМ";
+  document.getElementById("qotdDay").textContent=(dayIndex+1)+" / "+QUOTES.length;
 })();
 </script>
 </body>
