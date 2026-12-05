@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нормативы — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.5rem,3vw,2rem);margin:28px 0 6px;}
+  .lead{color:var(--steel);max-width:780px;margin:0 0 26px;}
+  .note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#fff;margin:0 0 26px;}
+  .note b{color:var(--gold);}
+
+  .view{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;}
+  .view button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px 15px;cursor:pointer;font-size:.9rem;font-weight:600;}
+  .view button.active{color:var(--gold);border-color:var(--gold);}
+
+  section.sport{display:none;margin-bottom:30px;}
+  section.sport.active{display:block;}
+  section.sport h2{margin:0 0 6px;font-size:1.35rem;border-left:3px solid var(--gold);padding-left:12px;}
+  .sdesc{color:var(--steel);font-size:.9rem;margin:6px 0 16px;max-width:800px;}
+  .switch{display:flex;gap:6px;margin:12px 0;}
+  .switch button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:.85rem;font-weight:600;}
+  .switch button.active{color:var(--gold);border-color:var(--gold);}
+
+  .tbl-scroll{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--panel);}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:center;}
+  th{background:var(--panel2);color:#fff;font-weight:600;}
+  td:first-child{font-weight:700;color:#fff;}
+  tr:hover td{background:rgba(242,200,50,.05);}
+  .rank{color:var(--gold);font-weight:700;font-size:.78rem;letter-spacing:.02em;}
+  .ms-table{display:none;}
+  .ms-table.active{display:table;}
+
+  .legacy{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:.9rem;color:var(--steel);}
+  .legacy ul{margin:6px 0 0;padding-left:20px;}
+  .sources{color:var(--muted);font-size:.8rem;margin-top:20px;line-height:1.6;}
+  .sources a{color:var(--gold);}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media (max-width:640px){ nav{margin-left:0;width:100%} th,td{padding:6px 7px;font-size:.82rem;} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html" class="now">Нормативы</a>
+      <a href="community.html">Сообщество</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Разрядные нормативы</h1>
+  <p class="lead">Справочник официальных разрядных требований по силовым видам спорта (ЕВСК / федерации). Таблицы для ориентира — точные условия присвоения сверяйте с действующими правилами федераций.</p>
+
+  <div class="note"><b>Дисклеймер:</b> числа приведены по актуальным редакциям ЕВСК на 2026–2029 гг. Разряды присваивают не по «общей таблице», а в зависимости от дисциплины, возраста и статуса соревнований. Перед присвоением сверьтесь с первоисточником (ссылки внизу).</div>
+
+  <div class="view" id="viewSwitch">
+    <button data-v="pl" class="active">Пауэрлифтинг</button>
+    <button data-v="gir">Гиревой спорт</button>
+    <button data-v="ta">Тяжёлая атлетика</button>
+    <button data-v="arm">Армрестлинг</button>
+  </div>
+
+  <!-- ПАУЭРЛИФТИНГ -->
+  <section class="sport active" id="s-pl">
+    <h2>Пауэрлифтинг — классическое троеборье (без экипировки)</h2>
+    <p class="sdesc">Приседание + жим лёжа + становая тяга, сумма в кг. ЕВСК 2026–2029 (приказ Минспорта № 299 от 09.04.2026, действует с 09.06.2026). Возраст: МСМК с 17, МС с 16, КМС с 14, I–III и юношеские с 12 лет.</p>
+    <div class="switch">
+      <button id="plM" class="active">Мужчины</button>
+      <button id="plW">Женщины</button>
+    </div>
+    <div class="tbl-scroll"><table id="plTable"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- ГИРЕВОЙ СПОРТ -->
+  <section class="sport" id="s-gir">
+    <h2>Гиревой спорт — рывок</h2>
+    <p class="sdesc">Количество подъёмов гири за 10 минут. ЕВСК 2026–2029 (приказ № 299). Звания — гиря 32 кг (муж.), разряды — 24 кг, юношеские — 16 кг; у женщин звания — 24 кг, разряды и юношеские — 16 кг. В редакции 2026 двоеборье не является классифицируемой дисциплиной — рывок идёт отдельно.</p>
+    <div class="switch">
+      <button id="girM" class="active">Мужчины</button>
+      <button id="girW">Женщины</button>
+    </div>
+    <div class="tbl-scroll"><table id="girTable"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- ТЯЖЁЛАЯ АТЛЕТИКА -->
+  <section class="sport" id="s-ta">
+    <h2>Тяжёлая атлетика — сумма двоеборья</h2>
+    <p class="sdesc">Рывок + толчок, сумма в кг. ЕВСК 2026 (приказ Минспорта № 201 от 10.03.2026, Приложение № 38). Возраст: МСМК с 15, МС с 14, КМС с 13, I–III с 12, юношеские с 10 лет.</p>
+    <div class="switch">
+      <button id="taM" class="active">Мужчины</button>
+      <button id="taW">Женщины</button>
+    </div>
+    <div class="tbl-scroll"><table id="taTable"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- АРМРЕСТЛИНГ -->
+  <section class="sport" id="s-arm">
+    <h2>Армрестлинг</h2>
+    <p class="sdesc">В армрестлинге разряды присваиваются не по килограммам, а по месту/числу побед на соревнованиях соответствующего статуса (ЕВСК).</p>
+    <div class="legacy">
+      <ul>
+        <li><b>МСМК</b> — 1–3 место на чемпионате мира или 1–2 место на чемпионате Европы.</li>
+        <li><b>МС</b> — 1–6 место на чемпионате России (не менее 8 участников, 3 судьи всероссийской категории).</li>
+        <li><b>КМС</b> — 1–3 место на чемпионате федерального округа.</li>
+        <li><b>I / II / III разряд</b> — соответствующие места на соревнованиях ниже уровня (регион, город).</li>
+        <li><b>Юношеские разряды</b> — победы над неразрядниками за год (например, III юношеский — 8 побед).</li>
+      </ul>
+      <div style="margin-top:10px;color:var(--muted)">Возраст: МСМК с 17, МС с 16, КМС с 14, остальные с 13 лет. Весовые категории влияют на распределение участников, но сам норматив — по месту и числу побед.</div>
+    </div>
+  </section>
+
+  <p class="sources">
+    Источники: пауэрлифтинг и гиревой спорт — ЕВСК приказ Минспорта № 299 (2026), федерации ФПР и ВФГС; тяжёлая атлетика — приказ № 201, Приложение № 38 (2026), ФТАР; армрестлинг — ЕВСК ФАР.
+    <br>Русский жим, становая тяга, подъём на бицепс и стритлифтинг — <b>государственных разрядов ЕВСК нет</b>; это нормы частных федераций (WRPF, WSF), отдельные таблицы по ним на сайте не вынесены.
+    <br>Подробнее: <a href="https://fpr-info.tech/ru/standards" target="_blank" rel="noopener">ФПР</a> · <a href="https://vfgs.ru/docs/razryadnye-trebovaniya" target="_blank" rel="noopener">ВФГС</a> · <a href="https://sportsranks.ru/evsk/weightlifting" target="_blank" rel="noopener">Тяжёлая атлетика</a> · <a href="https://armwrestling-ru.ru" target="_blank" rel="noopener">ФАР</a>.
+  </p>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · © 2026 proxor69.<br>
+    Нормативы носят справочный характер и не заменяют официальные правила федераций.</div>
+</footer>
+
+<script>
+(function(){
+  var RANK={"МСМК":1,"МС":2,"КМС":3,"I":4,"II":5,"III":6,"1юн":7,"2юн":8,"3юн":9};
+  var RANKSTR=["МСМК","МС","КМС","I","II","III","1 юн","2 юн","3 юн"];
+
+  function titles(keys){ return '<tr><th>Вес, кг</th>'+keys.map(function(k){return '<th>'+k+'</th>';}).join("")+'</tr>'; }
+
+  function buildTable(tbl, data, keys){
+    tbl.querySelector("thead").innerHTML=titles(keys);
+    tbl.querySelector("tbody").innerHTML=data.map(function(row){
+      return '<tr><td>'+row[0]+'</td>'+keys.map(function(k){
+        var v=row[RANK[k]]; return '<td>'+(v==null?"—":v)+'</td>';
+      }).join("")+'</tr>';
+    }).join("");
+  }
+
+  // ПАУЭРЛИФТИНГ (по строкам: [ВК, МСМК, МС, КМС, I, II, III, 1юн, 2юн, 3юн])
+  var plM=[
+    [53,340,300,265,240,215,200,185,null,null],
+    [59,550,472.5,390,350,300,275,245,225,205],
+    [66,640,545,435,390,335,305,270,245,215],
+    [74,705,600,475,425,365,325,295,260,230],
+    [83,770,665,515,465,400,350,320,290,255],
+    [93,810,710,550,490,430,385,345,315,275],
+    [105,850,740,600,515,460,415,370,330,300],
+    ["120+",880,775,640,560,505,455,395,355,325],
+    ["120+",930,820,690,590,525,485,425,370,345]
+  ];
+  var plW=[
+    [43,180,150,125,115,105,97.5,90,null,null],
+    [47,350,280,220,175,145,125,115,105,97.5],
+    [52,385,315,255,200,170,145,125,115,105],
+    [57,410,340,285,215,185,165,145,125,115],
+    [63,440,365,315,240,200,180,160,140,125],
+    [69,460,380,330,260,222.5,190,170,150,137.5],
+    [76,480,395,345,285,242.5,210,190,170,150],
+    [84,500,405,355,300,255,220,200,180,160],
+    ["84+",550,420,375,320,285,250,220,200,180]
+  ];
+  var plKeys=["МСМК","МС","КМС","I","II","III","1юн","2юн","3юн"];
+  buildTable(document.getElementById("plTable"), plM, plKeys);
+  document.getElementById("plM").addEventListener("click",function(){this.classList.add("active");document.getElementById("plW").classList.remove("active");buildTable(document.getElementById("plTable"),plM,plKeys);});
+  document.getElementById("plW").addEventListener("click",function(){this.classList.add("active");document.getElementById("plM").classList.remove("active");buildTable(document.getElementById("plTable"),plW,plKeys);});
+
+  // ГИРИ (рывок, подъёмов/10мин) [ВК, МСМК32, МС32, КМС32, I24, II24, III24, 1ю16, 2ю16, 3ю16]
+  var girM=[
+    [58,null,null,null,100,80,60,120,90,70],
+    [63,140,115,80,110,90,70,130,100,80],
+    [68,155,130,90,120,100,90,140,110,90],
+    [73,170,145,100,130,110,90,150,120,100],
+    [78,180,150,105,150,120,105,null,null,null],
+    [85,185,160,110,160,130,110,null,null,null],
+    [95,190,165,115,180,150,120,null,null,null],
+    ["95+",195,170,120,190,155,130,null,null,null]
+  ];
+  // Женщины, рывок: 24кг звания, 16кг разряды [ВК, МСМК, МС, КМС]
+  var girW=[
+    [58,146,120,66],
+    [63,159,126,73],
+    [68,167,135,79],
+    [68,181,146,86]
+  ];
+  var girKeys=["МСМК","МС","КМС","I","II","III","1юн","2юн","3юн"];
+  buildTable(document.getElementById("girTable"), girM, girKeys);
+  document.getElementById("girM").addEventListener("click",function(){this.classList.add("active");document.getElementById("girW").classList.remove("active");buildTable(document.getElementById("girTable"),girM,girKeys);});
+  document.getElementById("girW").addEventListener("click",function(){this.classList.add("active");document.getElementById("girM").classList.remove("active");
+    // девичий заголовок иной: только звания по 24кг, разряды по 16кг — приведём компактно
+    var t=document.getElementById("girTable");
+    t.querySelector("thead").innerHTML='<tr><th>Вес, кг</th><th>МСМК (24)</th><th>МС (24)</th><th>КМС (24)</th><th>I (16)</th><th>II (16)</th><th>III (16)</th></tr>';
+    t.querySelector("tbody").innerHTML=girW.map(function(r){
+      return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td colspan="3"><span style="color:var(--muted)">разряды по гире 16 кг уточняйте у федерации</span></td></tr>';
+    }).join("");
+  });
+
+  // ТЯЖЁЛАЯ АТЛЕТИКА [ВК, МСМК, МС, КМС, I, II, III, 1юн, 2юн, 3юн]
+  var taM=[
+    [55,260,200,155,135,120,105,90,75,60],
+    [60,275,230,180,165,145,125,105,85,70],
+    [65,300,250,195,175,155,135,115,95,75],
+    [70,315,265,210,190,165,140,120,100,80],
+    [75,335,285,225,200,175,155,130,105,85],
+    [85,355,305,235,215,190,165,140,115,90],
+    [95,370,315,250,230,200,175,150,125,100],
+    [110,400,340,275,245,225,200,null,null,null],
+    ["110+",410,350,280,255,230,205,null,null,null]
+  ];
+  var taW=[
+    [45,155,120,100,90,80,70,60,50,45],
+    [49,170,130,105,100,87,77,70,60,50],
+    [53,185,145,115,105,95,85,75,65,55],
+    [57,195,155,120,110,100,90,80,70,60],
+    [61,210,160,130,120,110,95,85,75,65],
+    [69,225,170,140,130,115,105,95,80,70],
+    [77,230,185,150,140,125,115,100,88,75],
+    [86,240,195,165,150,135,125,null,null,null],
+    ["86+",250,200,175,160,140,130,null,null,null]
+  ];
+  var taKeys=["МСМК","МС","КМС","I","II","III","1юн","2юн","3юн"];
+  buildTable(document.getElementById("taTable"), taM, taKeys);
+  document.getElementById("taM").addEventListener("click",function(){this.classList.add("active");document.getElementById("taW").classList.remove("active");buildTable(document.getElementById("taTable"),taM,taKeys);});
+  document.getElementById("taW").addEventListener("click",function(){this.classList.add("active");document.getElementById("taM").classList.remove("active");buildTable(document.getElementById("taTable"),taW,taKeys);});
+
+  // Переключение видов
+  document.getElementById("viewSwitch").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#viewSwitch button").forEach(function(x){x.classList.remove("active");});
+    b.classList.add("active");
+    var v=b.getAttribute("data-v");
+    document.querySelectorAll("section.sport").forEach(function(s){s.classList.toggle("active", s.id==="s-"+v);});
+  });
+})();
+</script>
+</body>
+</html>
