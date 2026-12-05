@@ -48,6 +48,17 @@
   .carousel figure.front{box-shadow:0 20px 60px rgba(242,200,50,.25),0 0 30px rgba(242,200,50,.06);border-color:rgba(242,200,50,.55);}
   .carousel figure.front .name{color:var(--gold);}
   .hint{text-align:center;color:var(--muted);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;margin:-8px 0 10px;}
+  /* Музыка: кнопка-проигрыватель с вращающейся меткой под бит */
+  .music{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 26px;}
+  #musicBtn{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:rgba(6,8,12,.6);
+    color:var(--gold);cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+    transition:transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
+  #musicBtn:hover{box-shadow:0 0 18px rgba(242,200,50,.35);}
+  #musicBtn.playing{box-shadow:0 0 22px rgba(242,200,50,.5);animation:pulse 1.2s ease-in-out infinite;}
+  #musicBtn.playing::before{content:"⏸";}
+  #musicBtn:not(.playing)::before{content:"▶";}
+  @keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(242,200,50,.35)}50%{box-shadow:0 0 26px rgba(242,200,50,.6)}}
+  .music-label{color:var(--muted);font-size:.8rem;letter-spacing:.05em;}
   @keyframes spinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
   @media(max-width:640px){ nav{margin-left:0;width:100%} .lecture{transform:scale(.82);} }
 </style>
@@ -79,6 +90,11 @@
     <div class="carousel" id="carousel"></div>
   </div>
   <p class="hint">↔ Тяни, чтобы вращать · наведи на карточку, чтобы увидеть</p>
+  <div class="music">
+    <button id="musicBtn" aria-label="Включить музыку"></button>
+    <span class="music-label" id="musicLabel">Включить MOUSTACHE · крутится под бит</span>
+  </div>
+  <audio id="bgm" preload="metadata" loop src="moustache.m4a"></audio>
 </main>
 
 <footer>
@@ -94,7 +110,23 @@ var HEROES=[
   {img:"g-blud.webp",name:"Виктор Блуд",nick:"Сила хвата",feat:"Популяризатор силы хвата: гнул гвозди и ключи, делился методиками.",medals:["Сила хвата"]},
   {img:"g-yurkovets.webp",name:"Никита Юрковец",nick:"Бобруйский Папай",feat:"CoC 3.5 обеими руками, мировые рекорды по хвату.",medals:["Мировой рекорд"]},
   {img:"g-akimbo.webp",name:"Максим Битаров",nick:"Акимбо",feat:"Звезда армрестлинга и силового контента.",medals:["Армрестлинг"]},
-  {img:"g-denys.webp",name:"Денис Цыпленков",nick:"Машина",feat:"Легенда армрестлинга, многократный чемпион мира.",medals:["ЧМ"]}
+  {img:"g-denys.webp",name:"Денис Цыпленков",nick:"Машина",feat:"Легенда армрестлинга, многократный чемпион мира.",medals:["ЧМ"]},
+  // --- Иностранные рекордсмены (world records) ---
+  {img:"r-lasha.webp",name:"Лаша Талахадзе",nick:"Грузинский гигант",feat:"Тяжёлая атлетика: рекорды мира — рывок 225 кг, толчок 267 кг, сумма 492 кг, 3× ОИ.",medals:["Рекорды мира"]},
+  {img:"r-levan.webp",name:"Леван Сагинашвили",nick:"Грузинская акула",feat:"Армрестлинг: лидер супертяжёлого дивизиона, побеждает соперников 4:0.",medals:["Армрестлинг"]},
+  {img:"r-john.webp",name:"Джон Бженк",nick:"Король рук",feat:"Армрестлинг: величайший борец на руках в истории, чемпион на протяжении 20+ лет.",medals:["Легенда"]},
+  {img:"r-hafthor.webp",name:"Хафтор Бьёрнссон",nick:"Гора",feat:"Стронгмен: мировой рекорд по становой тяге — 505 кг.",medals:["Рекорд тяги"]},
+  {img:"r-eddie.webp",name:"Эдди Холл",nick:"Зверь",feat:"Стронгмен: первый человек, потянувший 500 кг в становой.",medals:["500 кг"]},
+  {img:"r-mariusz.webp",name:"Мариуш Пудзяновски",nick:"Доминик",feat:"Стронгмен: рекорд — 5× World's Strongest Man.",medals:["5× WSM"]},
+  {img:"r-mark.webp",name:"Марк Феликс",nick:"Сила хвата",feat:"Стронгмен и хват: мировые рекорды в соревнованиях по хвату.",medals:["Сила хвата"]},
+  {img:"r-david.webp",name:"Дэвид Хорн",nick:"Мастер хвата",feat:"Сила хвата: чемпион World's Strongest Hands, держатель рекордов.",medals:["Сила хвата"]},
+  {img:"r-jedd.webp",name:"Джедд Джонсон",nick:"Rolla bar",feat:"Сила хвата: многократный рекордсмен мира.",medals:["Сила хвата"]},
+  {img:"r-ray.webp",name:"Рэй Уильямс",nick:"Присёд",feat:"Пауэрлифтинг: присед 490 кг без экипировки (рекорд).",medals:["Присед 490"]},
+  {img:"r-hood.webp",name:"Джордж Худ",nick:"Планка",feat:"Статика: планка 8 часов 15 минут (мировой рекорд).",medals:["Планка"]},
+  {img:"r-jordan.webp",name:"Джордан Барроуз",nick:"Барроуз",feat:"Борьба: вольная борьба, шестикратный чемпион мира.",medals:["6× ЧМ"]},
+  {img:"r-charles.webp",name:"Чарльз Сервицио",nick:"Отжимания",feat:"46 001 отжимание за 24 часа (мировой рекорд).",medals:["Рекорд"]},
+  {img:"r-stephen.webp",name:"Стивен Хайленд",nick:"Подтягивания",feat:"Рекорды по подтягиваниям: 30 мин, 1/6/12/24 часа.",medals:["Рекорд"]},
+  {img:"r-paul.webp",name:"Пол Андерсон",nick:"Легенда",feat:"Силач и штангист 1950-х, феноменальные силовые подвиги.",medals:["Легенда"]}
 ];
 
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -102,13 +134,14 @@ function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,
 // --- Настоящая 3D-карусель (кольцо) ---
 var carousel=document.getElementById("carousel");
 var N=HEROES.length;
-var radius=420; // радиус кольца
+// радиус кольца подстраивается под число карточек, чтобы 20+ влезли без наложений
+var radius=Math.max(380, N*26);
 var angleStep=360/N;
 
 HEROES.forEach(function(h,i){
   var figure=document.createElement("figure");
   figure.innerHTML=
-    '<img src="'+h.img+'" alt="'+esc(h.name)+'" loading="lazy" draggable="false">'+
+    '<img src="'+h.img+'" alt="'+esc(h.name)+'" draggable="false">'+
     '<span class="badge">'+esc(h.medals[0])+'</span>'+
     '<div class="info"><div class="name">'+esc(h.name)+'</div><div class="nick">'+esc(h.nick)+'</div>'+
     (h.feat?'<div class="feat">'+esc(h.feat)+'</div>':'')+'</div>';
@@ -168,6 +201,48 @@ scene.addEventListener("click",function(e){
 
 update();
 tick();
+
+// --- Музыка: карусель крутится под бит MOUSTACHE ---
+var bgm=document.getElementById("bgm");
+var musicBtn=document.getElementById("musicBtn");
+var musicLabel=document.getElementById("musicLabel");
+var bpm=160; // темп MOUSTACHE (~160 BPM); поправка при желании
+var beatMs=60000/bpm; // длительность одного бита, мс
+var lastBeat=0, spinBoost=0;
+var playing=false;
+
+musicBtn.addEventListener("click",function(){
+  if(playing){
+    bgm.pause(); playing=false;
+    musicBtn.classList.remove("playing");
+    musicLabel.textContent="Включить MOUSTACHE · крутится под бит";
+  }else{
+    bgm.play().then(function(){
+      playing=true;
+      musicBtn.classList.add("playing");
+      musicLabel.textContent="MOUSTACHE · играет — карусель под бит";
+    }).catch(function(err){
+      musicLabel.textContent="Нажми ещё раз, чтобы включить звук";
+    });
+  }
+});
+
+// вращение карусели под музыку: под каждый бит сдвигаем кольцо на одну карточку
+var lastBeat=0;
+function beatTick(){
+  if(playing){
+    var now=performance.now();
+    var since=now-lastBeat;
+    if(!lastBeat||since>=beatMs){
+      lastBeat=now;
+      if(!dragging) target-=angleStep; // шаг = одна карточка вперёд под бит
+    }
+  } else {
+    lastBeat=0;
+  }
+  requestAnimationFrame(beatTick);
+}
+beatTick();
 </script>
 </body>
 </html>
