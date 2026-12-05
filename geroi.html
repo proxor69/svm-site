@@ -30,47 +30,26 @@
   h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 6px;text-align:center;}
   .lead{color:var(--steel);text-align:center;max-width:620px;margin:0 auto 30px;}
 
-  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px;perspective:1400px;}
-  .hero-card{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;
-    transform-style:preserve-3d;transition:transform .18s ease, box-shadow .25s ease, border-color .25s;
-    border:1px solid var(--line);background:var(--panel);will-change:transform;}
-  .hero-card:hover{box-shadow:0 25px 60px rgba(242,200,50,.28), 0 0 40px rgba(242,200,50,.08);border-color:rgba(242,200,50,.5);z-index:5;}
-  .hero-card .img-box{position:relative;aspect-ratio:3/4;overflow:hidden;transform-style:preserve-3d;}
-  .hero-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1), filter .45s;will-change:transform;}
-  .hero-card:hover img{transform:scale(1.12) translateZ(20px);filter:brightness(1.1) saturate(1.1);}
-  .hero-card .shine{position:absolute;inset:0;background:radial-gradient(600px 400px at var(--mx,50%) var(--my,20%), rgba(242,200,50,.35), transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none;}
-  .hero-card:hover .shine{opacity:1;}
-  .hero-card .gold-line{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s;}
-  .hero-card:hover .gold-line{opacity:1;animation:goldPulse 1.6s ease-in-out infinite;}
-  @keyframes goldPulse{0%,100%{box-shadow:0 0 6px rgba(242,200,50,.4);}50%{box-shadow:0 0 18px rgba(242,200,50,.9);}}
-  /* Искры при наведении */
-  .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold);
-    box-shadow:0 0 8px var(--gold),0 0 16px var(--gold);opacity:0;pointer-events:none;}
-  .hero-card.sparking .spark{animation:sparkFly 0.7s ease-out forwards;}
-  @keyframes sparkFly{
-    0%{opacity:1;transform:translate(0,0) scale(1);}
-    100%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.2);}
-  }
-  /* Лёгкое парение карточек */
-  .hero-card{animation:floatCard 5s ease-in-out infinite;}
-  .hero-card:nth-child(2n){animation-delay:-2.5s;}
-  .hero-card:nth-child(3n){animation-delay:-1.2s;}
-  @keyframes floatCard{0%,100%{margin-top:0;}50%{margin-top:-8px;}}
-  .hero-info{position:absolute;bottom:0;left:0;right:0;padding:16px 16px 18px;background:linear-gradient(transparent, rgba(6,8,12,.95));transform:translateZ(40px);}
-  .hero-info .name{font-size:1.5rem;font-weight:900;color:#fff;font-family:"Arial Black","Impact",sans-serif;text-transform:uppercase;line-height:1.05;
-    text-shadow:0 2px 10px rgba(0,0,0,.6);}
-  .hero-card:hover .hero-info .name{color:var(--gold);transition:color .2s;}
-  .hero-info .nick{color:var(--gold);font-size:.9rem;font-weight:700;margin:3px 0 8px;letter-spacing:.04em;}
-  .hero-info .feat{color:var(--steel);font-size:.86rem;line-height:1.4;}
-  .medals{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
-  .medal{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);transform:translateZ(20px);}
-  .medal.gold{background:rgba(242,200,50,.15);}
-  .medal.silver{border-color:#c0c0c0;color:#c0c0c0;}
-  .medal.bronze{border-color:#cd7f32;color:#cd7f32;}
-  .hero-card:hover .medal{animation:medalPulse 1.4s ease-in-out infinite;}
-  @keyframes medalPulse{0%,100%{transform:translateZ(20px) scale(1);}50%{transform:translateZ(28px) scale(1.12);}}
-
-  @media(max-width:640px){ nav{margin-left:0;width:100%} }
+  /* Настоящая 3D-карусель: вращающееся кольцо героев */
+  .scene{height:520px;margin:10px auto 40px;perspective:1400px;position:relative;-webkit-perspective:1400px;}
+  .carousel{width:260px;height:360px;position:absolute;left:50%;top:50%;margin-left:-130px;margin-top:-180px;
+    transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+    transition:transform .15s ease-out;}
+  .carousel figure{width:250px;height:350px;position:absolute;left:0;top:0;margin:0;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    box-shadow:0 12px 34px rgba(0,0,0,.5);}
+  .carousel figure img{width:100%;height:100%;object-fit:cover;display:block;}
+  .carousel figure .info{position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(6,8,12,.95));}
+  .carousel figure .name{font-size:1.15rem;font-weight:900;color:#fff;font-family:"Arial Black","Impact",sans-serif;text-transform:uppercase;line-height:1.05;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+  .carousel figure .nick{color:var(--gold);font-size:.78rem;font-weight:700;margin:2px 0 5px;}
+  .carousel figure .feat{color:var(--steel);font-size:.74rem;line-height:1.3;}
+  .carousel figure .badge{position:absolute;top:10px;left:10px;font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--gold);color:var(--gold);background:rgba(6,8,12,.6);backdrop-filter:blur(2px);}
+  .carousel figure.front{box-shadow:0 20px 60px rgba(242,200,50,.25),0 0 30px rgba(242,200,50,.06);border-color:rgba(242,200,50,.55);}
+  .carousel figure.front .name{color:var(--gold);}
+  .hint{text-align:center;color:var(--muted);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;margin:-8px 0 10px;}
+  @keyframes spinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+  @media(max-width:640px){ nav{margin-left:0;width:100%} .lecture{transform:scale(.82);} }
 </style>
 </head>
 <body>
@@ -95,8 +74,11 @@
 
 <main class="wrap">
   <h1>Герои силы</h1>
-  <p class="lead">Те, кто построил «связь старого и нового». Наведи на карточку — она оживёт.</p>
-  <div class="gallery" id="gallery"></div>
+  <p class="lead">Кольцо тех, кто построил «связь старого и нового». Тяни и вращай.</p>
+  <div class="scene" id="scene">
+    <div class="carousel" id="carousel"></div>
+  </div>
+  <p class="hint">↔ Тяни, чтобы вращать · наведи на карточку, чтобы увидеть</p>
 </main>
 
 <footer>
@@ -115,54 +97,77 @@ var HEROES=[
   {img:"g-denys.webp",name:"Денис Цыпленков",nick:"Машина",feat:"Легенда армрестлинга, многократный чемпион мира.",medals:["ЧМ"]}
 ];
 
-var gallery=document.getElementById("gallery");
-HEROES.forEach(function(h){
-  var el=document.createElement("div");
-  el.className="hero-card";
-  el.innerHTML=
-    '<div class="img-box"><img src="'+h.img+'" alt="'+esc(h.name)+'" loading="lazy">'+
-    '<div class="shine"></div><div class="gold-line"></div></div>'+
-    '<div class="hero-info"><div class="name">'+esc(h.name)+'</div><div class="nick">'+esc(h.nick)+'</div>'+
-    '<div class="feat">'+esc(h.feat)+'</div><div class="medals">'+h.medals.map(function(m){return '<span class="medal">'+esc(m)+'</span>';}).join("")+'</div></div>';
-  gallery.appendChild(el);
-});
-
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-// 3D-эффект: сильный наклон карточки за курсором + глубина
-function makeSpark(card, e){
-  var r=card.getBoundingClientRect();
-  var n=6;
-  for(var i=0;i<n;i++){
-    var sp=document.createElement("span");
-    sp.className="spark";
-    var ang=Math.random()*Math.PI*2, dist=30+Math.random()*70;
-    sp.style.setProperty("--fx",Math.cos(ang)*dist+"px");
-    sp.style.setProperty("--fy",Math.sin(ang)*dist+"px");
-    var sx=e.clientX-r.left, sy=e.clientY-r.top;
-    sp.style.left=sx+"px"; sp.style.top=sy+"px";
-    card.appendChild(sp);
-    setTimeout(function(el){ if(el&&el.remove) el.remove(); },700);
+// --- Настоящая 3D-карусель (кольцо) ---
+var carousel=document.getElementById("carousel");
+var N=HEROES.length;
+var radius=420; // радиус кольца
+var angleStep=360/N;
+
+HEROES.forEach(function(h,i){
+  var figure=document.createElement("figure");
+  figure.innerHTML=
+    '<img src="'+h.img+'" alt="'+esc(h.name)+'" loading="lazy" draggable="false">'+
+    '<span class="badge">'+esc(h.medals[0])+'</span>'+
+    '<div class="info"><div class="name">'+esc(h.name)+'</div><div class="nick">'+esc(h.nick)+'</div>'+
+    (h.feat?'<div class="feat">'+esc(h.feat)+'</div>':'')+'</div>';
+  carousel.appendChild(figure);
+});
+
+var curAngle=0, target=0, dragging=false, startX=0, startAngle=0;
+var figures=carousel.children;
+
+function update(){
+  carousel.style.transform="translateZ(-"+radius+"px) rotateY("+curAngle+"deg)";
+  var plane=Math.round(((360-((curAngle%360)+360)%360))%360/angleStep)%N;
+  for(var i=0;i<N;i++){
+    var isFront=(i===N-1-plane);
+    figures[i].classList.toggle("front", isFront);
   }
 }
-document.querySelectorAll(".hero-card").forEach(function(card){
-  card.addEventListener("mousemove",function(e){
-    var r=card.getBoundingClientRect();
-    var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-    var rx=(0.5-y)*22, ry=(x-0.5)*22;
-    card.style.transform="perspective(1000px) rotateX("+rx+"deg) rotateY("+ry+"deg) rotateZ("+((x-0.5)*2)+"deg) scale(1.04) translateY(-4px)";
-    card.style.setProperty("--mx",(x*100)+"%");
-    card.style.setProperty("--my",(y*100)+"%");
-  });
-  card.addEventListener("mouseenter",function(e){
-    card.classList.add("sparking");
-    makeSpark(card, e);
-    setTimeout(function(){ card.classList.remove("sparking"); },800);
-  });
-  card.addEventListener("mouseleave",function(){
-    card.style.transform="perspective(1000px) rotateX(0) rotateY(0) rotateZ(0) scale(1) translateY(0)";
-  });
+
+function tick(){
+  if(!dragging){
+    curAngle+=(target-curAngle)*0.04;
+    if(Math.abs(target-curAngle)<0.05) curAngle=target;
+  }
+  update();
+  requestAnimationFrame(tick);
+}
+
+// расстановка карточек по кольцу
+for(var i=0;i<N;i++){
+  figures[i].style.transform="rotateY("+(i*angleStep)+"deg) translateZ("+radius+"px)";
+}
+
+// автовращение к следующему
+var autoTimer=setInterval(function(){ if(!dragging) target-=angleStep; },2600);
+
+// мышиное перетаскивание
+var scene=document.getElementById("scene");
+scene.addEventListener("pointerdown",function(e){
+  dragging=true; startX=e.clientX; startAngle=target; scene.setPointerCapture(e.pointerId);
 });
+scene.addEventListener("pointermove",function(e){
+  if(!dragging) return;
+  var dx=e.clientX-startX;
+  target=startAngle + dx*0.4; // скорость перетаскивания
+});
+scene.addEventListener("pointerup",function(){ dragging=false; });
+scene.addEventListener("pointercancel",function(){ dragging=false; });
+scene.addEventListener("click",function(e){
+  var front=carousel.querySelector("figure.front");
+  if(front && front.contains(e.target)){
+    var name=front.querySelector(".name").textContent;
+    // лёгкий эффект: показываем подпись
+    front.style.boxShadow="0 0 40px rgba(242,200,50,.6)";
+    setTimeout(function(){ front.style.boxShadow=""; },400);
+  }
+});
+
+update();
+tick();
 </script>
 </body>
 </html>
