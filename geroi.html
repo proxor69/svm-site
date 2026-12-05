@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Герои силы — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;overflow-x:hidden;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 6px;text-align:center;}
+  .lead{color:var(--steel);text-align:center;max-width:620px;margin:0 auto 30px;}
+
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;perspective:1200px;}
+  .hero-card{position:relative;border-radius:16px;overflow:hidden;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .25s ease, box-shadow .25s ease;
+    border:1px solid var(--line);background:var(--panel);}
+  .hero-card:hover{box-shadow:0 20px 50px rgba(242,200,50,.15);}
+  .hero-card .img-box{position:relative;aspect-ratio:3/4;overflow:hidden;transform-style:preserve-3d;}
+  .hero-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;will-change:transform;}
+  .hero-card:hover img{transform:scale(1.06);}
+  .hero-card .shine{position:absolute;inset:0;background:radial-gradient(600px 400px at var(--mx,50%) var(--my,20%), rgba(242,200,50,.25), transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none;}
+  .hero-card:hover .shine{opacity:1;}
+  .hero-card .gold-line{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s;}
+  .hero-card:hover .gold-line{opacity:1;}
+  .hero-info{position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(transparent, rgba(6,8,12,.92));transform:translateZ(30px);}
+  .hero-info .name{font-size:1.5rem;font-weight:900;color:#fff;font-family:"Arial Black","Impact",sans-serif;text-transform:uppercase;line-height:1.1;}
+  .hero-info .nick{color:var(--gold);font-size:.9rem;font-weight:700;margin:2px 0 8px;}
+  .hero-info .feat{color:var(--steel);font-size:.86rem;line-height:1.4;}
+  .medals{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .medal{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);}
+  .medal.gold{background:rgba(242,200,50,.15);}
+  .medal.silver{border-color:#c0c0c0;color:#c0c0c0;}
+  .medal.bronze{border-color:#cd7f32;color:#cd7f32;}
+
+  @media(max-width:640px){ nav{margin-left:0;width:100%} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="community.html">Сообщество</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Герои силы</h1>
+  <p class="lead">Те, кто построил «связь старого и нового». Наведи на карточку — она оживёт.</p>
+  <div class="gallery" id="gallery"></div>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · © 2026 proxor69</div>
+</footer>
+
+<script>
+var HEROES=[
+  {img:"g-karelin.webp",name:"Александр Карелин",nick:"Русский медведь",feat:"3× олимпийский чемпион по греко-римской борьбе, 9× чемпион мира.",medals:["3× ОИ","9× ЧМ"]},
+  {img:"g-zass.webp",name:"Александр Засс",nick:"Железный Самсон",feat:"Легендарный силач, построивший силу на изометрии. Удерживал 500 кг.",medals:["Силач","Изометрия"]},
+  {img:"g-sarychev.webp",name:"Кирилл Сарычев",nick:"Король жима",feat:"Мировой рекордсмен по жиму лёжа — 335 кг без экипировки.",medals:["Мировой рекорд"]},
+  {img:"g-malanichev.webp",name:"Андрей Маланичев",nick:"Король тяги",feat:"Тяжеловес-рекордсмен по становой тяге, заслуженный мастер спорта.",medals:["ЗМС","Рекорды"]},
+  {img:"g-blud.webp",name:"Виктор Блуд",nick:"Сила хвата",feat:"Популяризатор силы хвата: гнул гвозди и ключи, делился методиками.",medals:["Сила хвата"]},
+  {img:"g-yurkovets.webp",name:"Никита Юрковец",nick:"Бобруйский Папай",feat:"CoC 3.5 обеими руками, мировые рекорды по хвату.",medals:["Мировой рекорд"]},
+  {img:"g-akimbo.webp",name:"Максим Битаров",nick:"Акимбо",feat:"Звезда армрестлинга и силового контента.",medals:["Армрестлинг"]},
+  {img:"g-denys.webp",name:"Денис Цыпленков",nick:"Машина",feat:"Легенда армрестлинга, многократный чемпион мира.",medals:["ЧМ"]}
+];
+
+var gallery=document.getElementById("gallery");
+HEROES.forEach(function(h){
+  var el=document.createElement("div");
+  el.className="hero-card";
+  el.innerHTML=
+    '<div class="img-box"><img src="'+h.img+'" alt="'+esc(h.name)+'" loading="lazy">'+
+    '<div class="shine"></div><div class="gold-line"></div></div>'+
+    '<div class="hero-info"><div class="name">'+esc(h.name)+'</div><div class="nick">'+esc(h.nick)+'</div>'+
+    '<div class="feat">'+esc(h.feat)+'</div><div class="medals">'+h.medals.map(function(m){return '<span class="medal">'+esc(m)+'</span>';}).join("")+'</div></div>';
+  gallery.appendChild(el);
+});
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+// 3D-эффект: наклон карточки за курсором
+document.querySelectorAll(".hero-card").forEach(function(card){
+  card.addEventListener("mousemove",function(e){
+    var r=card.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    var rx=(0.5-y)*14, ry=(x-0.5)*14;
+    card.style.transform="perspective(900px) rotateX("+rx+"deg) rotateY("+ry+"deg) scale(1.02)";
+    card.style.setProperty("--mx",(x*100)+"%");
+    card.style.setProperty("--my",(y*100)+"%");
+  });
+  card.addEventListener("mouseleave",function(){
+    card.style.transform="perspective(900px) rotateX(0) rotateY(0) scale(1)";
+  });
+});
+</script>
+</body>
+</html>

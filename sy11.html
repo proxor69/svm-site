@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рейтинг силы — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+    --green:#5bd06f; --red:#ff6b6b; --blue:#5b9bd0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.5rem,3vw,2rem);margin:26px 0 4px;}
+  .lead{color:var(--steel);max-width:700px;margin:0 0 22px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;}
+  .card h2{margin:0 0 14px;font-size:1.15rem;}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px;}
+  input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;margin-bottom:14px;}
+  .btn{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:11px 20px;font-weight:800;font-size:.92rem;cursor:pointer;width:100%;}
+  .btn:hover{filter:brightness(1.06);}
+  .msg{font-size:.88rem;margin-top:10px;min-height:1.2em;}
+  .ok{color:var(--green);}.err{color:var(--red);}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.9rem;font-weight:700;}
+  .tab.active{color:var(--gold);border-color:var(--gold);}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:center;}
+  th{background:var(--panel2);color:#fff;font-weight:600;}
+  td:first-child{font-weight:800;color:var(--gold);width:44px;}
+  tr.top td{background:rgba(242,200,50,.08);}
+  .my-row td{outline:2px solid var(--gold);outline-offset:-2px;}
+  .empty{color:var(--muted);text-align:center;padding:26px;font-size:.9rem;}
+  .banner{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#fff;margin:0 0 18px;}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="community.html">Сообщество</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Рейтинг силы</h1>
+  <p class="lead">Вбей свой результат и попади в общий рейтинг. Сравни себя с другими и со спортсменами. Кто тут слабый — видно сразу.</p>
+
+  <div class="banner hidden" id="notReady">Рейтинг ещё не подключён — владельцу нужно создать таблицу records в Supabase (SQL-скрипт).</div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Записать рекорд</h2>
+      <label>Как тебя зовут</label>
+      <input id="rName" type="text" placeholder="Твой ник" maxlength="30">
+      <label>Упражнение</label>
+      <select id="rExercise">
+        <option>Подтягивания (раз)</option>
+        <option>Отжимания (раз)</option>
+        <option>Становая тяга (кг)</option>
+        <option>Жим лёжа (кг)</option>
+        <option>Гиря — рывок (раз)</option>
+        <option>Приседания со штангой (кг)</option>
+      </select>
+      <label>Результат</label>
+      <input id="rValue" type="number" step="any" placeholder="Например: 15" min="0">
+      <button class="btn" id="btnRec">Записать в рейтинг</button>
+      <div class="msg" id="recMsg"></div>
+
+      <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+        <h2 style="margin:0 0 12px">Дуэль со спортсменом</h2>
+        <label>Упражнение</label>
+        <select id="dExercise">
+          <option>Подтягивания (раз)</option>
+          <option>Отжимания (раз)</option>
+          <option>Становая тяга (кг)</option>
+          <option>Жим лёжа (кг)</option>
+          <option>Гиря — рывок (раз)</option>
+        </select>
+        <label>Твой результат</label>
+        <input id="dValue" type="number" step="any" placeholder="Введи свой результат" min="0">
+        <button class="btn" id="btnDuel">Сравнить</button>
+        <div class="msg" id="duelMsg"></div>
+        <div id="duelResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Рейтинг</h2>
+      <div class="tabs" id="rankTabs"></div>
+      <div id="rankTable"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · © 2026 proxor69</div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+var sb=null;
+function $ (id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function isConfigured(){ return !!(window.SUPABASE_URL && window.SUPABASE_ANON); }
+
+function loadSupabase(){ return new Promise(function(res,rej){
+  if(!isConfigured()){ res(null); return; }
+  function mk(){ var C=window.supabaseCreateClient||(window.supabase&&window.supabase.createClient); return C?C(window.SUPABASE_URL,window.SUPABASE_ANON):null; }
+  var c=mk(); if(c){ res(c); return; }
+  var s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onload=function(){ var v=mk(); if(v) res(v); else rej(new Error("supabase client not found")); };
+  s.onerror=rej; document.head.appendChild(s);
+});}
+
+var exercises=null;
+function getExercises(){ return Array.from($("rExercise").options).map(function(o){return o.text;}); }
+
+function exKey(txt){ return { "Подтягивания (раз)":"pullups","Отжимания (раз)":"pushups","Становая тяга (кг)":"deadlift","Жим лёжа (кг)":"bench","Гиря — рывок (раз)":"kettlebell","Приседания со штангой (кг)":"squat" }[txt]||txt; }
+
+function renderTabs(active){
+  var box=$("rankTabs"); box.innerHTML="";
+  exercises=getExercises();
+  exercises.forEach(function(ex){
+    var b=document.createElement("button");
+    b.className="tab"+(ex===active?" active":"");
+    b.textContent=ex.split(" (")[0];
+    b.onclick=function(){ renderRank(ex); };
+    box.appendChild(b);
+  });
+}
+
+async function loadSessionEmail(){ return null; }
+
+async function renderRank(ex){
+  var active=ex||exercises[0];
+  renderTabs(active);
+  var box=$("rankTable");
+  box.innerHTML='<div class="empty">Загрузка…</div>';
+  var r=await sb.from("records").select("*").order("value",{ascending:false}).limit(30);
+  if(r.error){ box.innerHTML='<div class="empty">'+esc(r.error.message)+'</div>'; return; }
+  var list=(r.data||[]).filter(function(x){ return x.exercise===active; }).sort(function(a,b){ return b.value-a.value; });
+  if(!list.length){ box.innerHTML='<div class="empty">Пока нет записей по «'+esc(active)+'». Будь первым!</div>'; return; }
+  var sess=sb.auth.getSession();
+  var myEmail=(sess&&sess.data&&sess.data.session)?sess.data.session.user.email:null;
+  var html='<table><tr><th>#</th><th>Имя</th><th>Результат</th><th>Дата</th></tr>';
+  list.forEach(function(x,i){
+    var place=i+1;
+    html+='<tr class="'+(place<=3||x.user_email===myEmail?"top ":"")+''+(x.user_email===myEmail?"my-row":"")+'"><td>'+place+'</td><td>'+esc(x.name)+'</td><td>'+x.value+(x.unit?" "+esc(x.unit):"")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ru-RU")+'</td></tr>';
+  });
+  html+='</table>';
+  box.innerHTML=html;
+}
+
+$("btnRec").addEventListener("click",async function(){
+  var name=$("rName").value.trim(), val=parseFloat($("rValue").value), ex=$("rExercise").value;
+  if(!name){ setMsg($("recMsg"),"Введи имя (ник).",false); return; }
+  if(!(val>=0) ){ setMsg($("recMsg"),"Введи результат числом.",false); return; }
+  if(!isConfigured()){ setMsg($("recMsg"),"Рейтинг не подключён — нет ключей Supabase.",false); return; }
+  if(!sb){ try{ sb=await loadSupabase(); }catch(e){ setMsg($("recMsg"),"Ошибка: "+e.message,false); return; } }
+  var sess=sb.auth.getSession();
+  var email=(sess&&sess.data&&sess.data.session)?sess.data.session.user.email:null;
+  var unit=/кг/.test(ex)?"кг":"раз";
+  var r=await sb.from("records").insert([{name:name,email:null,user_email:email,exercise:ex,value:val,unit:unit}]);
+  if(r.error){ setMsg($("recMsg"),"Ошибка: "+r.error.message,false); return; }
+  setMsg($("recMsg"),"Записано! Ты в рейтинге по «"+ex.split(" (")[0]+"».",true);
+  $("rValue").value="";
+  renderRank(ex);
+});
+
+function setMsg(el,t,ok){ el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+
+// Дуэль: рекорды спортсменов (приблизительные, из статей/открытых данных)
+var ATHLETE_RECORDS={
+  "Подтягивания (раз)":{ath:"Мировой стандарт воркаута",val:50,unit:"раз"},
+  "Отжимания (раз)":{ath:"Рекорд воркаута",val:100,unit:"раз"},
+  "Становая тяга (кг)":{ath:"Андрей Маланичев",val:400,unit:"кг"},
+  "Жим лёжа (кг)":{ath:"Кирилл Сарычев",val:335,unit:"кг"},
+  "Гиря — рывок (раз)":{ath:"Рекорд гиревого спорта",val:200,unit:"раз"}
+};
+$("btnDuel").addEventListener("click",function(){
+  var ex=$("dExercise").value, val=parseFloat($("dValue").value);
+  var box=$("duelResult");
+  if(!(val>=0)){ setMsg($("duelMsg"),"Введи результат числом.",false); box.innerHTML=""; return; }
+  var rec=ATHLETE_RECORDS[ex];
+  if(!rec){ setMsg($("duelMsg"),"Нет данных по «"+ex+"».",false); box.innerHTML=""; return; }
+  setMsg($("duelMsg"),"",true);
+  var diff=rec.val-val;
+  var pct=rec.val>0?Math.round(val/rec.val*100):0;
+  var html='<div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:4px">';
+  html+='<div style="font-size:.85rem;color:var(--muted)">Против: <b style="color:var(--gold)">'+esc(rec.ath)+'</b> ('+rec.val+' '+rec.unit+')</div>';
+  html+='<div style="font-size:1.5rem;font-weight:900;margin:8px 0;color:#fff">Ты: '+val+' '+rec.unit+' — '+pct+'% от рекорда</div>';
+  if(diff<=0){ html+='<div style="color:var(--green);font-weight:800">Ты БЬЁШЬ рекорд! Легенда.</div>'; }
+  else if(pct>=90){ html+='<div style="color:var(--green)">До рекорда — '+diff+' '+rec.unit+'. Это уровень мастера!</div>'; }
+  else if(pct>=60){ html+='<div style="color:var(--gold)">До рекорда — '+diff+' '+rec.unit+'. Серьёзно, продолжаешь?</div>'; }
+  else { html+='<div style="color:var(--steel)">До рекорда — '+diff+' '+rec.unit+'. Есть куда расти.</div>'; }
+  html+='<div style="font-size:.72rem;color:var(--muted);margin-top:8px">Рекорд — ориентир из открытых данных, не официальный норматив.</div>';
+  html+='</div>';
+  box.innerHTML=html;
+});
+
+async function boot(){
+  if(!isConfigured()){ $("notReady").classList.remove("hidden"); return; }
+  try{ sb=await loadSupabase(); }catch(e){ $("notReady").classList.remove("hidden"); $("notReady").textContent="Ошибка Supabase: "+e.message; return; }
+  exercises=getExercises();
+  renderRank(exercises[0]);
+}
+boot();
+</script>
+</body>
+</html>
