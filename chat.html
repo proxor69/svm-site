@@ -167,7 +167,7 @@ function renderRooms(){
 function selectRoom(r){
   currentRoom=r;
   renderRooms();
-  $("roomTitle").textContent=r.name;
+  $("roomTitle").childNodes[0].nodeValue=r.name;
   $("roomDesc").textContent="Комната "+r.name;
   loadMessages(r.id);
 }
