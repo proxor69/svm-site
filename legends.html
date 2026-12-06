@@ -122,7 +122,9 @@
   /* Полноэкранная арена */
   .duel-overlay{position:fixed;inset:0;z-index:100;background:rgba(4,6,10,.95);display:none;align-items:center;justify-content:center;}
   .duel-overlay.show{display:flex;animation:fadeUp .3s;}
-  .arena-inner{width:min(960px,94vw);height:min(620px,88vh);display:flex;flex-direction:column;border:1px solid var(--gold);border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% -10%, rgba(242,200,50,.10), transparent 50%), #0a0d12;}
+  .arena-inner{position:relative;width:min(960px,94vw);height:min(620px,88vh);display:flex;flex-direction:column;border:1px solid var(--gold);border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% -10%, rgba(242,200,50,.10), transparent 50%), #0a0d12;}
+  .arena-close{position:absolute;top:10px;right:10px;z-index:10;background:rgba(6,8,12,.6);border:1px solid var(--gold);color:var(--gold);width:34px;height:34px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;transition:background .15s;}
+  .arena-close:hover{background:rgba(242,200,50,.25);}
   .arena-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);}
   .arena-fighter{flex:1;display:flex;align-items:center;gap:12px;min-width:0;}
   .arena-fighter.right{flex-direction:row-reverse;text-align:right;}
@@ -316,6 +318,7 @@
 
 <div class="duel-overlay" id="duelOverlay" aria-hidden="true">
   <div class="arena-inner">
+    <button class="arena-close" id="arenaClose" aria-label="Закрыть арену">×</button>
     <div class="arena-head">
       <div class="arena-fighter">
         <div class="arena-avatar"><img id="afA" alt=""></div>

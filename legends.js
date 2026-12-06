@@ -496,6 +496,7 @@ function buildDuel(){
     busy=false;
   }
 
+  $("arenaClose").addEventListener("click", closeArena);
   $("arenaExit").addEventListener("click", closeArena);
   function closeArena(){
     token++; busy=false;
