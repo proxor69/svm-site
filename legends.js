@@ -169,8 +169,9 @@ function buildTorch(){
     var path=document.createElementNS(NS,"path");
     var ctrl=Math.abs(a.y-b.y)*0.55+30;
     path.setAttribute("d","M"+a.x+" "+a.y+" C"+a.x+" "+(a.y+ctrl)+","+b.x+" "+(b.y-ctrl)+","+b.x+" "+b.y);
-    path.setAttribute("class","link");
+path.setAttribute("class","link");
     path.setAttribute("stroke","url(#linkGrad)");
+    path.setAttribute("stroke-dasharray","8 11");
     path.setAttribute("data-ids",l[0]+","+l[1]);
     svg.appendChild(path);
     linkEls[l[0]+","+l[1]]=path;
@@ -225,13 +226,13 @@ function buildTorch(){
     svg.appendChild(g);
   });
 
-  function flame(a,b){
+function flame(a,b){
     var f=document.createElementNS(NS,"circle");
     f.setAttribute("class","flame"); f.setAttribute("r","7");
     f.setAttribute("fill","url(#flowGrad)");
     f.setAttribute("filter","url(#softGlow)");
     svg.appendChild(f);
-    var t0=performance.now(), dur=1500;
+    var t0=performance.now(), dur=1400;
     (function step(now){
       var t=Math.min(1,(now-t0)/dur), e=t*t*(3-2*t);
       f.setAttribute("cx", a.x+(b.x-a.x)*e);
@@ -239,6 +240,21 @@ function buildTorch(){
       if(t<1) requestAnimationFrame(step); else f.remove();
     })(t0);
   }
+
+  // «дыхание» древа: каждые ~7 с случайное биение новой эры зажигается на миг
+  var pulseTimer=null;
+  function startAmbient(){
+    pulseTimer=setInterval(function(){
+      if(document.hidden) return;
+      var cands=HEROES.filter(function(h){ return h.era>=4; });
+      if(!cands.length) return;
+      var h=cands[Math.floor(Math.random()*cands.length)];
+      var nd=svg.querySelector('.node[data-id="'+h.id+'"]');
+      if(nd) nd.classList.add("lit");
+      setTimeout(function(){ if(nd) nd.classList.remove("lit"); },1600);
+    },7000);
+  }
+  startAmbient();
 
   function selectNode(id){
     svg.querySelectorAll(".node").forEach(function(n){ n.classList.remove("active","lit"); });
@@ -271,10 +287,6 @@ function buildTorch(){
 // ===== 2. Шёпот зала =====
 function buildWhisper(){
   var grid=$("whisperGrid"); if(!grid) return;
-  var synth=window.speechSynthesis;
-  var voices=[];
-  function loadVoices(){ try{ voices=synth?synth.getVoices():[]; }catch(e){ voices=[]; } }
-  if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
 
   var bubble=$("sbubble"), sAuthor=$("sAuthor"), sText=$("sText");
   var current=null;
@@ -283,35 +295,28 @@ function buildWhisper(){
     var d=document.createElement("div");
     d.className="whisper"; d.tabIndex=0;
     d.setAttribute("role","button");
-    d.setAttribute("aria-label","Голос: "+h.name);
+    d.setAttribute("aria-label","Фраза: "+h.name);
     d.innerHTML='<img src="'+h.img+'" alt="'+esc(h.name)+'" loading="lazy">'+
       '<div class="wcap">'+esc(h.nick)+'<small>'+esc(h.name)+'</small></div>'+
-      '<span class="wlens">♪</span>';
-    d.addEventListener("click", function(){ speak(h,d); });
-    d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); speak(h,d); } });
+      '<span class="wlens">“</span>';
+    d.addEventListener("click", function(){ showQ(h,d); });
+    d.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showQ(h,d); } });
     grid.appendChild(d);
   });
 
-  function speak(h,card){
+  function showQ(h,card){
     current=h;
     grid.querySelectorAll(".whisper").forEach(function(c){ c.classList.remove("talking"); });
     if(card) card.classList.add("talking");
     sAuthor.textContent="— «"+h.name+"», "+h.nick;
     sText.textContent="«"+h.quote+"»";
     bubble.classList.add("show");
-    if(!synth){ return; }
-    synth.cancel();
-    var u=new SpeechSynthesisUtterance(h.quote);
-    var ru=voices.filter(function(v){ return /ru/i.test(v.lang); })[0];
-    if(ru) u.voice=ru;
-    u.lang="ru-RU"; u.rate=0.96; u.pitch=0.85;
-    u.onend=function(){ if(card) card.classList.remove("talking"); };
-    try{ synth.speak(u); }catch(e){}
   }
-  $("sReplay").addEventListener("click", function(){ if(current) speak(current); });
-  $("sStop").addEventListener("click", function(){ if(synth) synth.cancel(); grid.querySelectorAll(".whisper").forEach(function(c){ c.classList.remove("talking"); }); });
-  $("sClose").addEventListener("click", function(){ if(synth) synth.cancel(); bubble.classList.remove("show"); grid.querySelectorAll(".whisper").forEach(function(c){ c.classList.remove("talking"); }); });
+  sReplay.addEventListener("click", function(){ if(current) showQ(current); });
+  $("sClose").addEventListener("click", function(){ bubble.classList.remove("show"); grid.querySelectorAll(".whisper").forEach(function(c){ c.classList.remove("talking"); }); });
 }
+
+
 
 // ===== 3. Дуэль — полноэкранный бой =====
 function buildDuel(){
