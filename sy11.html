@@ -338,7 +338,7 @@ $("bfGo").addEventListener("click",function(){
   if(sex==="m"){
     bf=Math.round((86.010*Math.log10(waist-neck)-70.025*Math.log10(h)+36.76)*10)/10;
   } else {
-    bf=Math.round((163.205*Math.log10(waist+hip-neck) - 97.684*lh2 -78.387)*10)/10;
+    bf=Math.round((163.205*Math.log10(waist+hip-neck)-97.684*Math.log10(h)-78.387)*10)/10;
   }
   bf=Math.max(2,Math.min(60,bf));
   var cat;
