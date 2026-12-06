@@ -105,6 +105,30 @@
       <button class="btn" id="btnRec">Записать в рейтинг</button>
       <div class="msg" id="recMsg"></div>
 
+  <div class="card" style="margin-top:22px">
+    <h2>Калькулятор силы</h2>
+    <p class="sub" style="margin:0 0 14px">Сколько кг или раз до разряда по шкале ЕВСК? Работает сразу, без сервера. Реперные веса категории (мужчины 83 кг, женщины 63 кг) — ориентир для самопроверки, не официальный норматив; точные таблицы в разделе «Нормативы».</p>
+    <div class="grid2">
+      <div>
+        <label>Дисциплина</label>
+        <select id="calcDisc">
+          <option value="deadlift">Становая тяга (кг)</option>
+          <option value="bench">Жим лёжа (кг)</option>
+          <option value="squat">Присед со штангой (кг)</option>
+          <option value="pullup">Подтягивания (раз)</option>
+        </select>
+        <label>Твой результат</label>
+        <input id="calcVal" type="number" step="any" min="0" placeholder="Например: 180">
+        <label>Пол</label>
+        <select id="calcSex"><option value="m">Мужчина</option><option value="w">Женщина</option></select>
+        <button class="btn" id="calcGo" type="button">Посчитать</button>
+        <div class="msg" id="calcMsg"></div>
+      </div>
+      <div>
+        <div id="calcResult" style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:.92rem;line-height:1.6"><div style="color:var(--muted)">Введи результат и нажми «Посчитать».</div></div>
+      </div>
+    </div>
+  </div>
       <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
         <h2 style="margin:0 0 12px">Дуэль со спортсменом</h2>
         <label>Упражнение</label>
@@ -238,6 +262,30 @@ $("btnDuel").addEventListener("click",function(){
   box.innerHTML=html;
 });
 
+var EVSK_M={deadlift:{msmk:665,ms:515,kms:465,i:400},bench:{msmk:520,ms:365,kms:320,i:290},squat:{msmk:770,ms:665,kms:515,i:465},pullup:{msmk:60,ms:45,kms:35,i:28}};
+var EVSK_W={deadlift:{msmk:440,ms:315,kms:285,i:240},bench:{msmk:270,ms:200,kms:180,i:155},squat:{msmk:460,ms:365,kms:330,i:285},pullup:{msmk:40,ms:30,kms:24,i:18}};
+$("calcGo").addEventListener("click",function(){
+  var disc=$("calcDisc").value, val=parseFloat($("calcVal").value), sex=$("calcSex").value;
+  var box=$("calcResult"), msg=$("calcMsg");
+  if(!(val>=0)){ msg.textContent="Введи результат числом."; msg.className="msg err"; box.innerHTML='<div style="color:var(--muted)">Сначала число.</div>'; return; }
+  var ev=(sex==="w"?EVSK_W:EVSK_M)[disc];
+  if(!ev){ msg.textContent="Дисциплина не в шкале."; msg.className="msg err"; return; }
+  msg.textContent="Ориентир по ЕВСК-реперу (мужчины 83 кг / женщины 63 кг), не официальный норматив."; msg.className="msg ok";
+  var rows=["МСМК","МС","КМС","I"], keys=["msmk","ms","kms","i"];
+  var html='<div style="font-weight:800;color:var(--gold);margin-bottom:8px">'+$("calcDisc").options[$("calcDisc").selectedIndex].text+" · "+(sex==="w"?"женщины":"мужчины")+" · "+val+'</div>';
+  html+='<table style="width:100%;font-size:.82rem;margin-bottom:10px"><tr><th>Разряд</th><th>Нужно</th><th>Ты %</th><th>До него</th></tr>';
+  var best=null;
+  for(var k=0;k<keys.length;k++){
+    var need=ev[keys[k]], pct=Math.round(val/need*100), diff=(need-val).toFixed(1);
+    var cls=pct>=100?"var(--green)":(pct>=85?"var(--gold)":"var(--steel)");
+    html+='<tr><td>'+rows[k]+'</td><td>'+need+'</td><td style="color:'+cls+';font-weight:800">'+pct+'%</td><td style="color:'+cls+'">'+diff+'</td></tr>';
+    if(pct>=100&&!best) best=rows[k];
+  }
+  html+='</table>';
+  if(best){ html+='<div style="color:var(--green);font-weight:800">Твой уровень: '+best+' и выше по этой шкале. Официальный норматив — в разделе «Нормативы».</div>'; }
+  else { var nearest=Math.min.apply(null,keys.map(function(k){return ev[k];})); html+='<div style="color:var(--gold)">До ближайшего разряда (КМС): '+(nearest-val).toFixed(1)+' — это '+Math.round(val/nearest*100)+'% пути.</div>'; }
+  box.innerHTML=html;
+});
 async function boot(){
   if(!isConfigured()){ $("notReady").classList.remove("hidden"); return; }
   try{ sb=await loadSupabase(); }catch(e){ $("notReady").classList.remove("hidden"); $("notReady").textContent="Ошибка Supabase: "+e.message; return; }
