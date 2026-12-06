@@ -345,7 +345,8 @@ $("bfGo").addEventListener("click",function(){
   if(sex==="m"){ cat=bf<6?"незаметный":(bf<13?"атлетичный":(bf<20?"нормальный":(bf<26?"выше нормы":"высокий"))); }
   else { cat=bf<14?"незаметный":(bf<21?"атлетичный":(bf<28?"нормальный":(bf<35?"выше нормы":"высокий"))); }
   var cls=bf<20?"var(--green)":(bf<26?"var(--gold)":"var(--red)");
-  var html='<div style="font-weight:800;color:var(--gold);margin-bottom:8px">Процент жира · '+sex==="w"?"женщина":"мужчина"+" · "+h+' см</div>';
+  var sexLabel=sex==="w"?женщина:"мужчина";
+  var html='<div style="font-weight:800;color:var(--gold);margin-bottom:8px">Процент жира · '+sexLabel+' · '+h+' см</div>';
   html+='<div style="font-size:2rem;font-weight:900;color:'+cls+'">'+bf.toFixed(1)+'%</div>';
   html+='<div style="color:var(--steel);margin-bottom:10px">категория: '+cat+'</div>';
   html+='<div style="color:var(--muted);font-size:.78rem">Метод ВМС США по окружностям (шея/талия/бёдра), без калипера. Ориентир, не медицинское заключение.</div>';
