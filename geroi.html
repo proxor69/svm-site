@@ -177,7 +177,7 @@ function goTo(n){
 }
 
 // автовращение (медленное): каждые 3.2 c следующая карточка
-var autoTimer=setInterval(function(){ if(!dragging) goTo(current+1); },3200);
+var autoTimer=setInterval(function(){ if(!playing&&!dragging) goTo(current+1); },5000);
 
 // перетаскивание: сдвиг на карточку за полупротяжку
 var dragging=false,startX=0,startCur=0,lastDragDx=0;
@@ -239,7 +239,12 @@ function beatTick(){
     var since=now-lastBeat;
     if(!lastBeat||since>=beatMs){
       lastBeat=now;
-      if(!dragging) goTo(current+1); // карточка вперёд под бит
+      // лёгкая пульсация центральной карточки под бит (не прыжок — выглядит органично)
+      var cf=figures[current];
+      if(cf){ cf.classList.remove("beat"); void cf.offsetWidth; cf.classList.add("beat"); }
+      // каждые4 бита — продвигаем на одну карточку (темп песни, не мельтешим)
+      beatCount=(beatCount||0)+1;
+      if(beatCount>=4 && !dragging){ beatCount=0; goTo(current+1); }
     }
   } else {
     lastBeat=0;
@@ -247,6 +252,18 @@ function beatTick(){
   requestAnimationFrame(beatTick);
 }
 beatTick();
+
+// появление фото героев по очереди при загрузке (первый раз)
+(function revealPhotos(){
+  var shown=0, step=90; // мс между появлениями — под 160 BPM ≈6 фото/сек по ощущению, делаем90мс = плавно
+  function next(){
+    if(shown>=N) return;
+    var f=figures[shown];
+    if(f){ f.classList.add("showing"); }
+    shown++; setTimeout(next,step);
+  }
+  setTimeout(next,300);
+})();
 </script>
 </body>
 </html>
