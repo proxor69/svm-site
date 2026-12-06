@@ -55,6 +55,13 @@
   .m .who{font-size:.75rem;color:var(--gold);font-weight:700;margin-bottom:3px;}
   .m .txt{color:var(--ink);font-size:.92rem;white-space:pre-wrap;word-break:break-word;}
   .m .when{font-size:.68rem;color:var(--muted);margin-top:4px;}
+  .m{display:flex;gap:10px;align-items:flex-start;}
+  .m.mine{align-self:flex-end;background:rgba(242,200,50,.10);border-color:var(--gold);}
+  .m .av{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#ffd24a);color:#111;font-weight:900;font-size:.78rem;display:flex;align-items:center;justify-content:center;letter-spacing:.04em;user-select:none;border:1px solid var(--line);}
+  .m.mine .av{background:linear-gradient(135deg,#2a2f38,#3a4250);color:var(--gold);border-color:var(--gold);}
+  .m .mwrap{flex:1;min-width:0;}
+  .m .you{color:var(--green);font-size:.68rem;font-weight:700;border:1px solid var(--green);border-radius:999px;padding:0 6px;margin-left:6px;white-space:nowrap;vertical-align:middle;}
+  .m .txt b{color:#fff;}
 
   .composer{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;}
   .composer input{flex:1 1 auto;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;}
@@ -200,16 +207,36 @@ function selectRoom(r){
   loadMessages(r.id);
 }
 
+function initials(n){
+  n=String(n||"Гость").trim(); var p=n.split(/[\s@._-]+/).filter(Boolean);
+  if(!p.length) return "Г";
+  return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();
+}
+function inlineFmt(s){
+  s=escapeHtml(s);
+  s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  s=s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--gold)">$1</a>');
+  return s;
+}
+function timeAgo(ts){ var d=new Date(ts), now=Date.now(), s=Math.max(0,Math.floor((now-d)/1000));
+  if(s<5) return "только что";
+  if(s<60) return s+" сек назад";
+  var m=Math.floor(s/60); if(m<60) return m+" мин назад";
+  var h=Math.floor(m/60); if(h<24) return h+" ч назад";
+  var dd=Math.floor(h/24); return dd+" дн назад";
+}
 function renderMessages(list, mineEmail){
   var box=$("msgs"); box.innerHTML="";
-  if(!list.length){ box.innerHTML='<div class="empty">Пока пусто — будьте первыми.</div>'; return; }
+  if(!list.length){ box.innerHTML='<div class="empty">Пока пусто — будьте первыми. Напишите первое слово.</div>'; return; }
   list.forEach(function(m){
+    var mine=mineEmail&&m.user_email===mineEmail;
     var el=document.createElement("div");
-    el.className="m"+(mineEmail&&m.user_email===mineEmail?" mine":"");
-    el.innerHTML='<div class="who">'+escapeHtml(m.user_name)+'</div><div class="txt">'+escapeHtml(m.body)+'</div><div class="when">'+fmtTime(m.created_at)+'</div>';
+    el.className="m"+(mine?" mine":"");
+    el.innerHTML='<div class="av">'+esc(initials(m.user_name))+'</div><div class="mwrap"><div class="who">'+esc(m.user_name)+(mine?' <span class="you">ты</span>':'')+'</div><div class="txt">'+inlineFmt(m.body)+'</div><div class="when">'+timeAgo(m.created_at)+' · '+fmtTime(m.created_at)+'</div></div>';
     box.appendChild(el);
   });
-  box.scrollTop=box.scrollHeight;
+  box.scrollTo({top:box.scrollHeight,behavior:"smooth"});
+}
 }
 
 async function loadAuthorBox(){
