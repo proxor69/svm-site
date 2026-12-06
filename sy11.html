@@ -81,8 +81,8 @@
 </header>
 
 <main class="wrap">
-  <h1>Рейтинг силы</h1>
-  <p class="lead">Вбей свой результат и попади в общий рейтинг. Сравни себя с другими и со спортсменами. Кто тут слабый — видно сразу.</p>
+  <h1>Калькуляторы и рейтинг силы</h1>
+  <p class="lead">Три калькулятора, которые работают сразу, без сервера: телосложение (идеальный вес и пропорции), нормативы (сколько до разряда по ЕВСК) и процент жира (фото-метод ВМС США). Плюс общий рейтинг, когда владелец подключит таблицу.</p>
 
   <div class="banner hidden" id="notReady">Рейтинг ещё не подключён — владельцу нужно создать таблицу records в Supabase (SQL-скрипт).</div>
 
@@ -262,6 +262,59 @@ $("btnDuel").addEventListener("click",function(){
   box.innerHTML=html;
 });
 
+function fmtMsg(id,t,ok){ var el=document.getElementById(id); if(!el) return; el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+
+// --- Телосложение ---
+$("tbGo").addEventListener("click",function(){
+  var h=parseFloat($("tbHeight").value), wr=parseFloat($("tbWrist").value), w=parseFloat($("tbWeight").value), sex=$("tbSex").value;
+  var box=$("tbResult"), msg=$("tbMsg");
+  if(!(h>=100)||!(wr>=10)){ fmtMsg("tbMsg","Введи рост и запястье.",false); box.innerHTML='<div style="color:var(--muted)">Рост и запястье обязательны.</div>'; return; }
+  var frame=(wr>=0&&wr<15)?"мелкая":(wr<18?"средняя":"крупная");
+  var idealBroka=(sex==="w")? (h-100)*0.9 : (h-100)*0.9;
+  var adj={m:{15:-10,18:0,30:10},w:{15:-8,18:0,30:8}};
+  var ideal=idealBroka+(adj[sex][wr<15?15:(wr<18?18:30)]||0);
+  var bf=(sex==="w")?22:15;
+  var musc=Math.round(ideal*(1-bf/100));
+  var html='<div style="font-weight:800;color:var(--gold);margin-bottom:8px">Телосложение · '+h+' см · '+wr+' см запястье</div>';
+  html+='<table style="width:100%;font-size:.84rem"><tr><td>Тип костяка</td><td style="color:var(--steel)">'+frame+'</td></tr>';
+  html+='<tr><td>Идеальный вес (Брок, поправка на костяк)</td><td style="color:#fff;font-weight:800">'+ideal.toFixed(1)+' кг</td></tr>';
+  html+='<tr><td>Мышечная масса при '+bf+'% жира</td><td style="color:var(--steel)">'+musc+' кг</td></tr>';
+  var classif=(sex==="w")?(ideal<45?"лёгкий":(ideal>70?"крепкий":"средний")):(ideal<70?"лёгкий":(ideal>95?"крепкий":"средний"));
+  html+='<tr><td>Ориентир</td><td style="color:var(--gold)">'+classif+' телосложение</td></tr>';
+  if(w&&w>0){
+    var diff=w-ideal, pct=Math.round(w/ideal*100);
+    var cls=Math.abs(diff)<3?"var(--green)":(diff>0?"var(--gold)":"var(--steel)");
+    html+='<tr><td>Сейчас '+w+' кг</td><td style="color:'+cls+'">'+diff.toFixed(1)+' кг от идеала ('+pct+'%)</td></tr>';
+  }
+  html+='</table>';
+  html+='<div style="color:var(--muted);font-size:.78rem;margin-top:8px">Формула Брока с поправкой на размер запястья — грубый ориентир. Не медицинская оценка.</div>';
+  box.innerHTML=html; fmtMsg("tbMsg","Ориентир по Броку, не диагноз.",true);
+});
+
+// --- Процент жира (US Navy circumference) ---
+$("bfGo").addEventListener("click",function(){
+  var sex=$("bfSex").value, h=parseFloat($("bfHeight").value), neck=parseFloat($("bfNeck").value), waist=parseFloat($("bfWaist").value), hip=parseFloat($("bfHip").value);
+  var box=$("bfResult"), msg=$("bfMsg");
+  if(!(h>=100)||!(neck>=20)||!(waist>=40)){ fmtMsg("bfMsg","Введи рост, шею и талию.",false); box.innerHTML='<div style="color:var(--muted)">Рост, шея и талия обязательны.</div>'; return; }
+  if(sex==="w"&&!(hip>=50)){ fmtMsg("bfMsg","Для женщин введи ещё бёдра.",false); box.innerHTML='<div style="color:var(--muted)">Бёдра — обязательное поле для женщин.</div>'; return; }
+  var lh=Math.log10(waist-neck), lh2=Math.log10(h);
+  var bf;
+  if(sex==="m"){
+    bf=Math.round((86.010*lh -7041*lh2 +36.76)*10)/10;
+  } else {
+    bf=Math.round((163.205*Math.log10(waist+hip-neck) - 97.684*lh2 -78.387)*10)/10;
+  }
+  bf=Math.max(2,Math.min(60,bf));
+  var cat;
+  if(sex==="m"){ cat=bf<6?"незаметный":(bf<13?"атлетичный":(bf<20?"нормальный":(bf<26?"выше нормы":"высокий"))); }
+  else { cat=bf<14?"незаметный":(bf<21?"атлетичный":(bf<28?"нормальный":(bf<35?"выше нормы":"высокий"))); }
+  var cls=bf<20?"var(--green)":(bf<26?"var(--gold)":"var(--red)");
+  var html='<div style="font-weight:800;color:var(--gold);margin-bottom:8px">Процент жира · '+sex==="w"?"женщина":"мужчина"+" · "+h+' см</div>';
+  html+='<div style="font-size:2rem;font-weight:900;color:'+cls+'">'+bf.toFixed(1)+'%</div>';
+  html+='<div style="color:var(--steel);margin-bottom:10px">категория: '+cat+'</div>';
+  html+='<div style="color:var(--muted);font-size:.78rem">Метод ВМС США по окружностям (шея/талия/бёдра), без калипера. Ориентир, не медицинское заключение.</div>';
+  box.innerHTML=html; fmtMsg("bfMsg","Ориентир по методу ВМС США.",true);
+});
 var EVSK_M={deadlift:{msmk:665,ms:515,kms:465,i:400},bench:{msmk:520,ms:365,kms:320,i:290},squat:{msmk:770,ms:665,kms:515,i:465},pullup:{msmk:60,ms:45,kms:35,i:28}};
 var EVSK_W={deadlift:{msmk:440,ms:315,kms:285,i:240},bench:{msmk:270,ms:200,kms:180,i:155},squat:{msmk:460,ms:365,kms:330,i:285},pullup:{msmk:40,ms:30,kms:24,i:18}};
 $("calcGo").addEventListener("click",function(){
