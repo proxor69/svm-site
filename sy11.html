@@ -106,6 +106,42 @@
       <div class="msg" id="recMsg"></div>
 
   <div class="card" style="margin-top:22px">
+  <div class="card" style="margin-top:22px">
+    <h2>Калькулятор телосложения</h2>
+    <p class="sub" style="margin:0 0 14px">Идеальный вес и пропорции по росту, запястью и полу. Формула Брока с поправкой на костяк — ориентир, не диагноз.</p>
+    <div class="grid2">
+      <div>
+        <label>Рост, см</label><input id="tbHeight" type="number" step="any" min="100" max="250" placeholder="178">
+        <label>Запястье, см (самое узкое место)</label><input id="tbWrist" type="number" step="any" min="10" max="30" placeholder="17">
+        <label>Пол</label><select id="tbSex"><option value="m">Мужчина</option><option value="w">Женщина</option></select>
+        <label>Вес сейчас, кг (необязательно)</label><input id="tbWeight" type="number" step="any" min="30" max="250" placeholder="85">
+        <button class="btn" id="tbGo" type="button">Посчитать</button>
+        <div class="msg" id="tbMsg"></div>
+      </div>
+      <div>
+        <div id="tbResult" style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:.92rem;line-height:1.6"><div style="color:var(--muted)">Введи рост и запястье.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h2>Калькулятор процента жира</h2>
+    <p class="sub" style="margin:0 0 14px">Метод ВМС США (окружности): шея, талия, бёдра (женщины) и рост. Сантиметр вместо калипера. Ориентир, не медицинское заключение.</p>
+    <div class="grid2">
+      <div>
+        <label>Пол</label><select id="bfSex"><option value="m">Мужчина</option><option value="w">Женщина</option></select>
+        <label>Рост, см</label><input id="bfHeight" type="number" step="any" min="100" max="250" placeholder="178">
+        <label>Шея, см (самое узкое место)</label><input id="bfNeck" type="number" step="any" min="20" max="60" placeholder="38">
+        <label>Талия, см (самое широкое место, живот расслаблен)</label><input id="bfWaist" type="number" step="any" min="40" max="200" placeholder="92">
+        <label>Бёдра, см (только женщины)</label><input id="bfHip" type="number" step="any" min="50" max="200" placeholder="98">
+        <button class="btn" id="bfGo" type="button">Посчитать</button>
+        <div class="msg" id="bfMsg"></div>
+      </div>
+      <div>
+        <div id="bfResult" style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:.92rem;line-height:1.6"><div style="color:var(--muted)">Введи измерения.</div></div>
+      </div>
+    </div>
+  </div>
     <h2>Калькулятор силы</h2>
     <p class="sub" style="margin:0 0 14px">Сколько кг или раз до разряда по шкале ЕВСК? Работает сразу, без сервера. Реперные веса категории (мужчины 83 кг, женщины 63 кг) — ориентир для самопроверки, не официальный норматив; точные таблицы в разделе «Нормативы».</p>
     <div class="grid2">
