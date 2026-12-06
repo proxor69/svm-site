@@ -284,8 +284,11 @@ async function boot(){
   // автообновление каждые 5 сек
   pollTimer=setInterval(function(){
     if(!user) return;
+    var box=$("msgs");
+    var atBottom = box.scrollHeight-box.scrollTop-box.clientHeight < 60;
     if(mode==="rooms"){ if(currentRoom) loadMessages(currentRoom.id); }
     else { loadAuthorBox(); }
+    if(atBottom) setTimeout(function(){ box.scrollTo({top:box.scrollHeight,behavior:"smooth"}); },80);
   },5000);
 }
 
