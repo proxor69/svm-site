@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -39,19 +39,32 @@
   .pane .sub{color:var(--muted);margin:0 0 20px;font-size:.92rem;}
 
   /* Факел преемственности */
-  .torch-wrap{position:relative;width:100%;overflow-x:auto;}
-  #torch{display:block;width:100%;min-width:760px;height:520px;}
-  #torch text{font-family:inherit;pointer-events:none;}
+  .torch-wrap{position:relative;width:100%;overflow:visible;padding-top:6px;}
+  #torchSvg{display:block;width:100%;min-width:820px;height:auto;background:
+     radial-gradient(120% 90% at 50% 0%, rgba(242,200,50,.07), transparent 55%),
+     radial-gradient(80% 70% at 20% 100%, rgba(242,200,50,.05), transparent 50%),
+     rgba(12,15,20,.35);
+    border-radius:16px;}
+  #torchSvg text{font-family:inherit;pointer-events:none;user-select:none;}
   .node{cursor:pointer;}
-  .node circle{transition:fill .3s,stroke .3s,r .3s;}
-  .node:hover circle{stroke:var(--gold);}
-  .node.active circle{fill:var(--gold);stroke:#fff;}
-  .node .nname{fill:#e8eaee;font-size:12px;font-weight:700;}
-  .node .nfeat{fill:#8b93a0;font-size:10px;}
-  .link{stroke:var(--gold);stroke-width:2;fill:none;opacity:.4;}
-  .link.on{opacity:1;filter:drop-shadow(0 0 6px var(--gold));}
-  .spark{fill:var(--gold);filter:drop-shadow(0 0 6px #fff);}
-  .torch-note{color:var(--muted);font-size:.85rem;margin-top:12px;text-align:center;}
+  .node .halo{fill:url(#haloGrad);opacity:0;transition:opacity .4s;}
+  .node:hover .halo,.node.lit .halo,.node.active .halo{opacity:1;}
+  .node .ring{fill:none;stroke:var(--steel);stroke-width:2.5;opacity:.85;transition:stroke .3s,stroke-width .3s,opacity .3s,filter .3s;}
+  .node .prt{clip-path:url(#clipPrt);}
+  .node:hover .ring,.node.lit .ring,.node.active .ring{stroke:var(--gold);stroke-width:3.5;}
+  .node.active .ring{filter:drop-shadow(0 0 10px var(--gold));}
+  .node .nname{fill:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 6px rgba(0,0,0,.7);}
+  .node .nnick{fill:var(--gold);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .node.lit .nname,.node.active .nname{fill:var(--gold);}
+  @keyframes nodePulse{0%,100%{transform-origin:center;filter:drop-shadow(0 0 4px rgba(242,200,50,0));}50%{filter:drop-shadow(0 0 14px rgba(242,200,50,.7));}}
+  .node.lit .ring,.node.active .ring{animation:nodePulse 1.8s ease-in-out infinite;}
+  .link{fill:none;stroke:var(--gold);stroke-width:2.2;opacity:.28;stroke-dasharray:6 10;animation:flow 1.6s linear infinite;}
+  @keyframes flow{to{stroke-dashoffset:-16;}}
+  .link.on{opacity:.95;stroke-width:3;filter:drop-shadow(0 0 6px var(--gold));stroke-dasharray:2 14;animation-duration:.5s;}
+  .link.dim{opacity:.08;animation-play-state:paused;}
+  .torch-note{color:var(--muted);font-size:.85rem;margin-top:14px;text-align:center;min-height:1.3em;}
+  .torch-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;margin:-8px 0 10px;}
+  .torch-hint .f{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
 
   /* Шёпот зала */
   .whisper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
@@ -73,31 +86,94 @@
   .speech-bubble button:hover{color:#fff;border-color:var(--steel);}
   @keyframes fadeUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
-  /* Дуэль */
-  .duel-setup{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;}
-  .duel-side{flex:1 1 240px;min-width:220px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);cursor:pointer;text-align:center;transition:border-color .15s;}
-  .duel-side.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(242,200,50,.2);}
-  .duel-side img{width:96px;height:96px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 10px;border:2px solid var(--line);}
-  .duel-side .d-name{font-weight:800;}
-  .duel-pick{display:flex;align-items:center;gap:18px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
-  .duel-pick .vs{font-size:2rem;font-weight:900;color:var(--gold);}
-  .duel-battle{display:none;margin-top:20px;}
-  .duel-battle.show{display:block;}
-  .duel-arena{position:relative;height:180px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(120% 180% at 50% -20%, rgba(242,200,50,.08), transparent);}
-  .duel-fig{position:absolute;bottom:16px;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);transition:left .5s ease;top:50%;transform:translateY(-50%);}
-  .duel-fig.a{left:20%;}
-  .duel-fig.b{right:20%;}
-  .duel-bar{position:relative;height:34px;border:1px solid var(--line);border-radius:99px;margin-top:16px;overflow:hidden;background:var(--panel2);}
-  .duel-bar .fill{position:absolute;top:0;bottom:0;left:50%;transition:width .4s,left .4s;background:linear-gradient(90deg,var(--gold),#ffd24a);}
-  .duel-bar .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line);}
-  .duel-score{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;}
-  .duel-score .sc-gold{color:var(--gold);}
-  .duel-ctl{margin-top:14px;text-align:center;}
+  /* Дуэль — выбор */
+  .duel-select{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;margin-bottom:18px;}
+  .duel-slot{flex:1 1 240px;min-width:200px;border:1px solid var(--line);border-radius:14px;padding:14px;background:
+     radial-gradient(120% 120% at 50% 0%, rgba(242,200,50,.06), transparent 60%), var(--panel2);cursor:pointer;transition:border-color .18s,box-shadow .18s;min-height:150px;display:flex;align-items:center;justify-content:center;}
+  .duel-slot:hover{border-color:var(--steel);}
+  .duel-slot.filled{border-color:var(--gold);box-shadow:0 0 20px rgba(242,200,50,.15);}
+  .duel-slot.filled.a{box-shadow:0 0 22px rgba(242,200,50,.22);}
+  .slot-inner{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:100%;}
+  .slot-ph{color:var(--muted);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;}
+  .duel-slot img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  .slot-name{font-weight:900;font-size:1.1rem;color:#fff;text-transform:uppercase;letter-spacing:.02em;font-family:"Arial Black","Impact",sans-serif;line-height:1.05;}
+  .slot-sub{color:var(--gold);font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+  .slot-stats{width:100%;margin-top:6px;display:grid;gap:4px;}
+  .duel-mid{flex:0 0 90px;display:flex;align-items:center;justify-content:center;}
+  .vs-badge{font-family:"Arial Black","Impact",sans-serif;font-size:2.4rem;color:var(--gold);letter-spacing:.05em;line-height:1;text-shadow:0 0 24px rgba(242,200,50,.5);}
+  .roster-head{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px;}
+  .duel-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;max-height:340px;overflow-y:auto;padding:4px;}
+  .roster-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .15s,transform .12s;}
+  .roster-card:hover{border-color:var(--steel);transform:translateY(-2px);}
+  .roster-card img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid var(--line);}
+  .roster-card span{font-size:.7rem;color:var(--steel);text-align:center;line-height:1.15;font-weight:700;}
+  .roster-card.pickA{border-color:var(--gold);box-shadow:0 0 14px rgba(242,200,50,.3);}
+  .roster-card.pickA::after{content:"1";position:absolute;}
+  .roster-card.pickB{border-color:#5b9bd0;box-shadow:0 0 14px rgba(91,155,208,.3);}
+  .duel-cta{margin-top:16px;text-align:center;}
+  .duel-note{color:var(--muted);font-size:.8rem;margin-top:12px;text-align:center;}
+  .st-bars{width:100%;margin-top:4px;display:grid;gap:3px;}
+  .st-row{display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--muted);}
+  .st-row span{flex:0 0 66px;text-align:right;text-transform:uppercase;letter-spacing:.03em;}
+  .st-bar{flex:1;height:6px;background:var(--panel);border-radius:99px;overflow:hidden;}
+  .st-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c832,#ffd24a);border-radius:99px;transition:width .6s ease;}
+  .st-row b{flex:0 0 26px;font-variant-numeric:tabular-nums;color:#fff;}
+
+  /* Полноэкранная арена */
+  .duel-overlay{position:fixed;inset:0;z-index:100;background:rgba(4,6,10,.95);display:none;align-items:center;justify-content:center;}
+  .duel-overlay.show{display:flex;animation:fadeUp .3s;}
+  .arena-inner{width:min(960px,94vw);height:min(620px,88vh);display:flex;flex-direction:column;border:1px solid var(--gold);border-radius:16px;overflow:hidden;background:radial-gradient(120% 100% at 50% -10%, rgba(242,200,50,.10), transparent 50%), #0a0d12;}
+  .arena-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);}
+  .arena-fighter{flex:1;display:flex;align-items:center;gap:12px;min-width:0;}
+  .arena-fighter.right{flex-direction:row-reverse;text-align:right;}
+  .arena-avatar{width:58px;height:58px;flex:0 0 auto;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#000;}
+  .arena-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .arena-info{flex:1;min-width:0;}
+  .arena-name{font-weight:800;font-size:1.05rem;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hp{height:12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);overflow:hidden;}
+  .hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#ffd24a,#f2c832);border-radius:99px;transition:width .4s ease;}
+  .arena-fighter.right .hp-fill{margin-left:auto;background:linear-gradient(-90deg,#ffd24a,#f2c832);}
+  .arena-meta{font-size:.75rem;color:var(--muted);margin-top:4px;}
+  .arena-center{flex:0 0 150px;text-align:center;}
+  .round-num{font-weight:900;font-size:1.1rem;color:#fff;letter-spacing:.04em;}
+  .arena-timer{font-size:1.4rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:4px;}
+  .arena-stage{flex:1;position:relative;margin:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:radial-gradient(90% 90% at 50% 30%, rgba(242,200,50,.06), transparent 60%);}
+  .arena-stage::before{content:"";position:absolute;left:8%;right:8%;bottom:14%;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;}
+  .stage-glow{position:absolute;inset:0;background:
+     radial-gradient(60% 80% at 22% 55%, rgba(242,200,50,.10), transparent 60%),
+     radial-gradient(60% 80% at 78% 55%, rgba(91,155,208,.10), transparent 60%);}
+  .arena-stage{display:flex;align-items:center;justify-content:center;gap:18px;}
+  .stage-fighter{flex:1;max-width:260px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;transition:transform .18s;}
+  .stage-fighter img{width:100%;max-width:220px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid var(--line);box-shadow:0 18px 46px rgba(0,0,0,.6);transition:border-color .3s,box-shadow .3s,filter .3s;filter:grayscale(.25) brightness(.92);}
+  .stage-fighter.left img{transform:rotate(-1.5deg);}
+  .stage-fighter.right img{transform:rotate(1.5deg);}
+  .stage-fighter.active img{border-color:var(--gold);filter:none;box-shadow:0 0 34px rgba(242,200,50,.4),0 18px 46px rgba(0,0,0,.6);}
+  .stage-fighter.right.active img{border-color:#5b9bd0;box-shadow:0 0 34px rgba(91,155,208,.4),0 18px 46px rgba(0,0,0,.6);}
+  .stage-fighter.hit{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .stage-fighter.champ img{border-color:var(--gold);filter:none;box-shadow:0 0 60px rgba(242,200,50,.75);animation:champPulse 1.4s ease-in-out infinite;}
+  @keyframes champPulse{0%,100%{box-shadow:0 0 40px rgba(242,200,50,.5)}50%{box-shadow:0 0 80px rgba(242,200,50,.9)}}
+  .sf-val{font-family:"Arial Black","Impact",sans-serif;font-size:1.5rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.6);min-height:1.2em;}
+  .spark-dot{position:absolute;bottom:24%;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:sparkUp 1.5s ease-out forwards;pointer-events:none;}
+  @keyframes sparkUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-120px) scale(.2);opacity:0}}
+  .hall-initial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:900;color:var(--gold);background:linear-gradient(160deg,var(--panel2),#0d1015);}
+  .hall-img{position:relative;}
+  .hall-empty{color:var(--muted);font-size:.9rem;grid-column:1/-1;}
+  .stage-vs{font-family:"Arial Black","Impact",sans-serif;font-size:1.6rem;color:var(--muted);letter-spacing:.06em;opacity:.7;}
+  .arena-banner{position:absolute;left:10%;right:10%;top:34%;text-align:center;font-size:2.4rem;font-weight:900;color:#fff;
+    font-family:"Arial Black","Impact",sans-serif;letter-spacing:.06em;text-shadow:0 0 30px rgba(242,200,50,.6);z-index:2;display:none;}
+  .arena-banner.show{display:block;animation:flutter .6s;}
+  @keyframes flutter{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+  .arena-comment{flex:0 0 auto;text-align:center;min-height:1.6em;font-size:1.05rem;color:var(--steel);padding:0 20px;}
+  .arena-actions{display:flex;gap:10px;justify-content:center;padding:16px;}
+  .arena-fighter .arena-avatar{transition:transform .15s;}
+  .arena-fighter.struck .arena-avatar{transform:translateX(-8px);}
+  .arena-fighter.right.struck .arena-avatar{transform:translateX(8px);}
   .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:11px 22px;font-weight:800;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;}
   .btn-gold:hover{filter:brightness(1.06);}
   .btn-ghost{background:transparent;color:var(--steel);border:1px solid var(--line);border-radius:9px;padding:11px 22px;font-weight:700;font-size:.9rem;cursor:pointer;}
   .btn-ghost:hover{color:#fff;border-color:var(--steel);}
-  .duel-result{margin-top:14px;text-align:center;font-weight:800;color:var(--gold);min-height:1.4em;}
 
   /* Живой зал славы */
   .hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
@@ -110,6 +186,14 @@
   .hall-admin{margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:12px;}
   .hall-admin input,.hall-admin textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:.9rem;font-family:inherit;}
   .hall-admin .hint{color:var(--muted);font-size:.78rem;margin-bottom:8px;}
+  .hall-form{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);}
+  .hall-field{display:flex;gap:10px;flex-wrap:wrap;}
+  .hall-field input{flex:1 1 200px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:11px 13px;font-size:.92rem;}
+  .hall-field input::placeholder{color:var(--muted);}
+  .hall-cta{margin-top:12px;}
+  .hall-status{color:var(--muted);font-size:.85rem;margin:10px 0 0;min-height:1.2em;}
+  .hall-status.ok{color:var(--neon);}
+  .hall-status.err{color:#ff6b6b;}
 
   /* Easter egg */
   .egg-hint{text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-top:40px;}
@@ -162,7 +246,7 @@
   <section class="pane" id="torch">
     <h2>Факел преемственности</h2>
     <p class="sub">Древо, где каждый герой передаёт силу следующему поколению. Кликни на карточку — зажжётся ветка преемственности.</p>
-    <div class="torch-wrap"><svg id="torch" viewBox="0 0 1000 520" role="img" aria-label="Древо преемственности силы"></svg></div>
+    <div class="torch-wrap"><svg id="torchSvg" viewBox="0 0 1200 720" role="img" aria-label="Древо преемственности силы"></svg></div>
     <p class="torch-note" id="torchNote">Выбери героя, чтобы увидеть, кто и кому передаёт силу.</p>
   </section>
 
@@ -182,33 +266,39 @@
   </section>
 
   <section class="pane" id="duel">
-    <h2>Дуэль на мегафоне</h2>
-    <p class="sub">Выбери двух соперников и сведи их в полноэкранной битве. Судьба решается тут — и тут же объявляется.</p>
-    <div class="duel-pick" id="duelPickA"></div>
-    <div class="duel-pick" id="duelPickB" style="margin-top:10px"></div>
-    <div class="duel-ctl"><button class="btn-gold" id="duelGo">⚔ Начать дуэль</button></div>
-    <div class="duel-battle" id="duelBattle">
-      <div class="duel-arena" id="duelArena">
-        <img class="duel-fig a" id="figA" alt="">
-        <img class="duel-fig b" id="figB" alt="">
+    <h2>Дуэль</h2>
+    <p class="sub">Двое атлетов, пять дисциплин, честный счёт по их рекордам. Выбери бойцов — и на ринг. Победитель определяется цифрой, выше которой не прыгнуть.</p>
+
+    <div class="duel-select">
+      <div class="duel-slot" id="slotA" role="button" tabindex="0" aria-label="Боец 1">
+        <div class="slot-inner"><span class="slot-ph">Боец 1</span></div>
       </div>
-      <div class="duel-bar"><div class="mid"></div><div class="fill" id="duelFill"></div></div>
-      <div class="duel-score"><span class="sc-gold" id="scA">0</span><span class="sc-gold" id="scB">0</span></div>
-      <div class="duel-ctl"><button class="btn-ghost" id="duelReset">Сбросить</button></div>
+      <div class="duel-mid"><div class="vs-badge">VS</div></div>
+      <div class="duel-slot" id="slotB" role="button" tabindex="0" aria-label="Боец 2">
+        <div class="slot-inner"><span class="slot-ph">Боец 2</span></div>
+      </div>
     </div>
-    <div class="duel-result" id="duelResult"></div>
+
+    <div class="roster-head">Выбери бойца</div>
+    <div class="duel-roster" id="duelRoster"></div>
+
+    <div class="duel-cta"><button class="btn-gold" id="duelGo" disabled>В бой</button></div>
+    <p class="duel-note">Клик по карточке ставит бойца в свободный слот. Клик по слоту снимает выбор. Цифры дуэли — игровая условность на основе публичных рекордов, не официальный зачёт.</p>
   </section>
+
 
   <section class="pane" id="hall">
     <h2>Живой зал славы</h2>
-    <p class="sub">Реальные рекорды, которые подтверждают читатели. Модератор проверяет и публикует на стену почёта.</p>
+    <p class="sub">Реальные рекорды, которые подтверждают читатели. Каждый может добавить свою вершину — модератор проверяет и снимает, если что-то не так. <span id="hallMode" style="color:var(--gold)"></span></p>
     <div class="hall-grid" id="hallGrid"></div>
-    <div class="hall-admin" id="hallAdmin" style="display:none">
-      <p class="hint">Вставка новой записи (владелец). Читателям это поле недоступно.</p>
-      <input id="hName" placeholder="Имя / прозвище">
-      <input id="hFeat" placeholder="Достижение (например: 100 отжиманий без пауз)">
-      <input id="hImg" placeholder="URL фото (необязательно)">
-      <button class="btn-gold" id="hAdd" type="button">Добавить на стену</button>
+    <div class="hall-form" id="hallForm">
+      <h3 style="margin:0 0 10px;color:#fff">Добавь свою вершину</h3>
+      <div class="hall-field">
+        <input id="hName" placeholder="Имя / прозвище" maxlength="40">
+        <input id="hFeat" placeholder="Достижение (например: 100 отжиманий без пауз)" maxlength="80">
+      </div>
+      <div class="hall-cta"><button class="btn-gold" id="hAdd" type="button">Вписать в историю</button></div>
+      <p class="hall-status" id="hallStatus"></p>
     </div>
   </section>
 
@@ -223,6 +313,51 @@
     </ul>
   </div>
 </main>
+
+<div class="duel-overlay" id="duelOverlay" aria-hidden="true">
+  <div class="arena-inner">
+    <div class="arena-head">
+      <div class="arena-fighter">
+        <div class="arena-avatar"><img id="afA" alt=""></div>
+        <div class="arena-info">
+          <div class="arena-name" id="anA">—</div>
+          <div class="hp"><div class="hp-fill" id="hpA"></div></div>
+          <div class="arena-meta"><span id="awA">0</span> побед</div>
+        </div>
+      </div>
+      <div class="arena-center">
+        <div class="round-num" id="roundNum">РАУНД 1</div>
+        <div class="arena-timer" id="arenaScore">0 : 0</div>
+      </div>
+      <div class="arena-fighter right">
+        <div class="arena-avatar"><img id="afB" alt=""></div>
+        <div class="arena-info">
+          <div class="arena-name" id="anB">—</div>
+          <div class="hp"><div class="hp-fill" id="hpB"></div></div>
+          <div class="arena-meta"><span id="awB">0</span> побед</div>
+        </div>
+      </div>
+    </div>
+    <div class="arena-stage" id="arenaStage">
+      <div class="stage-glow"></div>
+      <div class="stage-fighter left" id="sfL">
+        <img id="sfLimg" alt="">
+        <div class="sf-val" id="sfLval">—</div>
+      </div>
+      <div class="stage-vs">VS</div>
+      <div class="stage-fighter right" id="sfR">
+        <img id="sfRimg" alt="">
+        <div class="sf-val" id="sfRval">—</div>
+      </div>
+      <div class="arena-banner" id="arenaBanner">ГОТОВЬСЯ…</div>
+    </div>
+    <div class="arena-comment" id="arenaComment">Сведи двух героев и нажми «В бой».</div>
+    <div class="arena-actions">
+      <button class="btn-gold" id="arenaAgain">Ещё бой</button>
+      <button class="btn-ghost" id="arenaExit">Закрыть арену</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">СВМ — Связь Старого и Нового · Зал Легенд<br>© 2026 proxor69 · Все материалы защищены.</div>
