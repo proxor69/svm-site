@@ -97,6 +97,7 @@
     <button data-v="gir">Гиревой спорт</button>
     <button data-v="ta">Тяжёлая атлетика</button>
     <button data-v="arm">Армрестлинг</button>
+    <button data-v="bic">Подъём на бицепс</button>
   </div>
 
   <!-- ПАУЭРЛИФТИНГ -->
@@ -148,8 +149,26 @@
     </div>
   </section>
 
+  <!-- ПОДЪЁМ НА БИЦЕПС (строгий, стоя со штангой) -->
+  <section class="sport" id="s-bic">
+    <h2>Подъём на бицепс со штангой (строгий)</h2>
+    <p class="sdesc">Сгибание рук со штангой стоя, без читинга и без спины — «строгий» подъём. Официальных нормативов ЕВСК по подъёму на бицепс НЕТ (это не соревновательная дисциплина в программе федераций). Ниже — ориентиры частных федераций (WRPF/WSF, «Русский жим»-подобные правила) и практическая шкала силы. Числа — максимум в строгой технике на раз, кг.</p>
+    <div class="switch">
+      <button id="bicM" class="active">Мужчины</button>
+      <button id="bicW">Женщины</button>
+    </div>
+    <div class="tbl-scroll"><table id="bicTable"><thead></thead><tbody></tbody></table></div>
+    <div class="legacy" style="margin-top:16px">
+      <p style="margin:0 08px;color:var(--steel)"><b style="color:var(--gold)">Как читать.</b> Это не разрядная сетка ЕВСК, а ориентир силы: «МС»-уровень — серьёзный строгий подъём, «КМС» — крепкий любитель, «I–III» — путь новичка. Присвоения разрядов за бицепс не существует — определяй свой уровень по этим цифрам, а не по званию.</p>
+      <ul>
+        <li><b>Строгий</b> — без читинга: локти прижаты, корпус не раскачивается, без рывка спиной.</li>
+        <li><b>На раз</b> — один повтор с максимальной техникой (не многоповторка).</li>
+        <li>Весовая категория влияет: таблица дана «по ощущению силы» для средних весов (70–90 кг у мужчин,55–70 кг у женщин); для лёгких весов уровень чуть ниже, для тяжёлых — выше.</li>
+      </ul>
+    </div>
+  </section>
   <p class="sources">
-    Источники: пауэрлифтинг и гиревой спорт — ЕВСК приказ Минспорта № 299 (2026), федерации ФПР и ВФГС; тяжёлая атлетика — приказ № 201, Приложение № 38 (2026), ФТАР; армрестлинг — ЕВСК ФАР.
+    Источники: пауэрлифтинг и гиревой спорт — ЕВСК приказ Минспорта № 299 (2026), федерации ФПР и ВФГС; тяжёлая атлетика — приказ № 201, Приложение № 38 (2026), ФТАР; армрестлинг — ЕВСК ФАР; подъём на бицепс — ЕВСК нормативов НЕТ, ориентиры частных федераций (WRPF/WSF), не разрядная сетка.
     <br>Русский жим, становая тяга, подъём на бицепс и стритлифтинг — <b>государственных разрядов ЕВСК нет</b>; это нормы частных федераций (WRPF, WSF), отдельные таблицы по ним на сайте не вынесены.
     <br>Подробнее: <a href="https://fpr-info.tech/ru/standards" target="_blank" rel="noopener">ФПР</a> · <a href="https://vfgs.ru/docs/razryadnye-trebovaniya" target="_blank" rel="noopener">ВФГС</a> · <a href="https://sportsranks.ru/evsk/weightlifting" target="_blank" rel="noopener">Тяжёлая атлетика</a> · <a href="https://armwrestling-ru.ru" target="_blank" rel="noopener">ФАР</a>.
   </p>
@@ -262,6 +281,26 @@
   document.getElementById("taM").addEventListener("click",function(){this.classList.add("active");document.getElementById("taW").classList.remove("active");buildTable(document.getElementById("taTable"),taM,taKeys);});
   document.getElementById("taW").addEventListener("click",function(){this.classList.add("active");document.getElementById("taM").classList.remove("active");buildTable(document.getElementById("taTable"),taW,taKeys);});
 
+  // ПОДЪЁМ НА БИЦЕПС (ориентир частных федераций, НЕ ЕВСК; кг, строгий, на раз)
+  // [ВК, МС-уровень, КМС-уровень, I, II, III] — практическая шкала силы
+  var bicM=[
+    ["60",52.5,42.5,35,27.5,20],
+    ["70",60,50,40,32.5,25],
+    ["80",67.5,55,45,35,27.5],
+    ["90",72.5,60,47.5,37.5,30],
+    ["100",77.5,65,52.5,40,32.5],
+    ["110+",82.5,67.5,55,42.5,35]
+  ];
+  var bicW=[
+    ["50",27.5,22.5,17.5,13,10],
+    ["60",32.5,27.5,22.5,17.5,12.5],
+    ["70",37.5,32.5,25,20,15],
+    ["80+",42.5,35,27.5,22.5,17.5]
+  ];
+  var bicKeys=["МС-уровень","КМС-уровень","I","II","III"];
+  buildTable(document.getElementById("bicTable"), bicM, bicKeys);
+  document.getElementById("bicM").addEventListener("click",function(){this.classList.add("active");document.getElementById("bicW").classList.remove("active");buildTable(document.getElementById("bicTable"),bicM,bicKeys);});
+  document.getElementById("bicW").addEventListener("click",function(){this.classList.add("active");document.getElementById("bicM").classList.remove("active");buildTable(document.getElementById("bicTable"),bicW,bicKeys);});
   // Переключение видов
   document.getElementById("viewSwitch").addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return;
