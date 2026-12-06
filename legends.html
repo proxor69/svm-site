@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зал Легенд — СВМ</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+    --neon:#39ff88;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;overflow-x:hidden;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;transition:filter .6s;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));transition:opacity .6s;}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 6px;text-align:center;}
+  .lead{color:var(--steel);text-align:center;max-width:640px;margin:0 auto 10px;}
+  .subnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 30px;}
+  .subnav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--steel);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .subnav a:hover{border-color:var(--gold);color:var(--gold);}
+
+  section.pane{margin:20px 0 44px;padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--panel);}
+  .pane h2{margin:0 0 6px;font-size:1.4rem;}
+  .pane .sub{color:var(--muted);margin:0 0 20px;font-size:.92rem;}
+
+  /* Факел преемственности */
+  .torch-wrap{position:relative;width:100%;overflow-x:auto;}
+  #torch{display:block;width:100%;min-width:760px;height:520px;}
+  #torch text{font-family:inherit;pointer-events:none;}
+  .node{cursor:pointer;}
+  .node circle{transition:fill .3s,stroke .3s,r .3s;}
+  .node:hover circle{stroke:var(--gold);}
+  .node.active circle{fill:var(--gold);stroke:#fff;}
+  .node .nname{fill:#e8eaee;font-size:12px;font-weight:700;}
+  .node .nfeat{fill:#8b93a0;font-size:10px;}
+  .link{stroke:var(--gold);stroke-width:2;fill:none;opacity:.4;}
+  .link.on{opacity:1;filter:drop-shadow(0 0 6px var(--gold));}
+  .spark{fill:var(--gold);filter:drop-shadow(0 0 6px #fff);}
+  .torch-note{color:var(--muted);font-size:.85rem;margin-top:12px;text-align:center;}
+
+  /* Шёпот зала */
+  .whisper-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .whisper{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);cursor:pointer;transition:transform .15s,border-color .15s;}
+  .whisper:hover{transform:translateY(-3px);border-color:var(--gold);}
+  .whisper img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;filter:grayscale(.4);transition:filter .3s;}
+  .whisper:hover img{filter:grayscale(0);}
+  .whisper .wcap{padding:8px 10px;font-weight:700;font-size:.85rem;}
+  .whisper .wcap small{display:block;font-weight:400;color:var(--muted);font-size:.72rem;margin-top:2px;}
+  .whisper .wlens{position:absolute;top:8px;right:8px;font-size:.66rem;font-weight:700;background:rgba(6,8,12,.6);border:1px solid var(--gold);color:var(--gold);padding:2px 7px;border-radius:99px;}
+  .whisper.talking{border-color:var(--neon);box-shadow:0 0 18px rgba(57,255,136,.35);}
+  .whisper.talking img{filter:grayscale(0);}
+  .speech-bubble{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:560px;width:90%;background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:14px 18px;z-index:70;display:none;box-shadow:0 12px 40px rgba(0,0,0,.6);}
+  .speech-bubble.show{display:block;animation:fadeUp .3s;}
+  .speech-bubble .s-a{color:var(--gold);font-weight:700;margin-bottom:4px;}
+  .speech-bubble .s-t{font-size:1rem;color:#fff;font-style:italic;}
+  .speech-bubble .s-ctl{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;}
+  .speech-bubble button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:.8rem;cursor:pointer;}
+  .speech-bubble button:hover{color:#fff;border-color:var(--steel);}
+  @keyframes fadeUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* Дуэль */
+  .duel-setup{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;}
+  .duel-side{flex:1 1 240px;min-width:220px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);cursor:pointer;text-align:center;transition:border-color .15s;}
+  .duel-side.sel{border-color:var(--gold);box-shadow:0 0 14px rgba(242,200,50,.2);}
+  .duel-side img{width:96px;height:96px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 10px;border:2px solid var(--line);}
+  .duel-side .d-name{font-weight:800;}
+  .duel-pick{display:flex;align-items:center;gap:18px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+  .duel-pick .vs{font-size:2rem;font-weight:900;color:var(--gold);}
+  .duel-battle{display:none;margin-top:20px;}
+  .duel-battle.show{display:block;}
+  .duel-arena{position:relative;height:180px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(120% 180% at 50% -20%, rgba(242,200,50,.08), transparent);}
+  .duel-fig{position:absolute;bottom:16px;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);transition:left .5s ease;top:50%;transform:translateY(-50%);}
+  .duel-fig.a{left:20%;}
+  .duel-fig.b{right:20%;}
+  .duel-bar{position:relative;height:34px;border:1px solid var(--line);border-radius:99px;margin-top:16px;overflow:hidden;background:var(--panel2);}
+  .duel-bar .fill{position:absolute;top:0;bottom:0;left:50%;transition:width .4s,left .4s;background:linear-gradient(90deg,var(--gold),#ffd24a);}
+  .duel-bar .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line);}
+  .duel-score{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;}
+  .duel-score .sc-gold{color:var(--gold);}
+  .duel-ctl{margin-top:14px;text-align:center;}
+  .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:11px 22px;font-weight:800;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .btn-ghost{background:transparent;color:var(--steel);border:1px solid var(--line);border-radius:9px;padding:11px 22px;font-weight:700;font-size:.9rem;cursor:pointer;}
+  .btn-ghost:hover{color:#fff;border-color:var(--steel);}
+  .duel-result{margin-top:14px;text-align:center;font-weight:800;color:var(--gold);min-height:1.4em;}
+
+  /* Живой зал славы */
+  .hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+  .hall-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);}
+  .hall-card .hall-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000;}
+  .hall-card .hall-cap{padding:10px 12px;}
+  .hall-card .hall-cap b{display:block;font-size:.95rem;}
+  .hall-card .hall-cap span{color:var(--muted);font-size:.78rem;display:block;margin-top:2px;}
+  .hall-card.ex{opacity:.55;filter:grayscale(.8);}
+  .hall-admin{margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:12px;}
+  .hall-admin input,.hall-admin textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:.9rem;font-family:inherit;}
+  .hall-admin .hint{color:var(--muted);font-size:.78rem;margin-bottom:8px;}
+
+  /* Easter egg */
+  .egg-hint{text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-top:40px;}
+  .egg-hint kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-family:inherit;font-size:.75rem;color:var(--steel);}
+  body.neon{--gold:#39ff88;}
+  body.neon::before{filter:sepia(0) hue-rotate(90deg) saturate(2);}
+  body.neon .pane{border-color:rgba(57,255,136,.3);}
+  body.neon .subnav a:hover,body.neon nav a.now{border-color:var(--gold);color:var(--gold);}
+  .legend-room{display:none;margin:20px 0 0;padding:26px;border:1px solid var(--gold);border-radius:16px;background:radial-gradient(120% 160% at 50% 0, rgba(57,255,136,.12), transparent);}
+  .legend-room.show{display:block;animation:fadeUp .6s;}
+  .legend-room h2{color:var(--gold);margin:0 0 12px;}
+  .legend-room ul{margin:0;padding-left:20px;display:grid;gap:8px;}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media(max-width:640px){ nav{margin-left:0;width:100%} .duel-side{flex:1 1 100%;} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a class="now" href="legends.html">Зал Легенд</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Зал Легенд</h1>
+  <p class="lead">Сюда стекается то, чего нет ни у кого: живое древо преемственности, голос героев, дуэли на мегафоне и стена славы. СВМ — связь старого и нового.</p>
+  <div class="subnav">
+    <a href="#torch">Факел преемственности</a>
+    <a href="#whisper">Шёпот зала</a>
+    <a href="#duel">Дуэль</a>
+    <a href="#hall">Живой зал славы</a>
+  </div>
+
+  <section class="pane" id="torch">
+    <h2>Факел преемственности</h2>
+    <p class="sub">Древо, где каждый герой передаёт силу следующему поколению. Кликни на карточку — зажжётся ветка преемственности.</p>
+    <div class="torch-wrap"><svg id="torch" viewBox="0 0 1000 520" role="img" aria-label="Древо преемственности силы"></svg></div>
+    <p class="torch-note" id="torchNote">Выбери героя, чтобы увидеть, кто и кому передаёт силу.</p>
+  </section>
+
+  <section class="pane" id="whisper">
+    <h2>Шёпот зала</h2>
+    <p class="sub">Кликни на героя — он скажет свою цитату так, будто ты стоишь рядом в зале. Звук в голосовом движке браузера.</p>
+    <div class="whisper-grid" id="whisperGrid"></div>
+    <div class="speech-bubble" id="sbubble">
+      <div class="s-a" id="sAuthor"></div>
+      <div class="s-t" id="sText"></div>
+      <div class="s-ctl">
+        <button id="sReplay">Повторить</button>
+        <button id="sStop">Стоп</button>
+        <button id="sClose">Закрыть</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="duel">
+    <h2>Дуэль на мегафоне</h2>
+    <p class="sub">Выбери двух соперников и сведи их в полноэкранной битве. Судьба решается тут — и тут же объявляется.</p>
+    <div class="duel-pick" id="duelPickA"></div>
+    <div class="duel-pick" id="duelPickB" style="margin-top:10px"></div>
+    <div class="duel-ctl"><button class="btn-gold" id="duelGo">⚔ Начать дуэль</button></div>
+    <div class="duel-battle" id="duelBattle">
+      <div class="duel-arena" id="duelArena">
+        <img class="duel-fig a" id="figA" alt="">
+        <img class="duel-fig b" id="figB" alt="">
+      </div>
+      <div class="duel-bar"><div class="mid"></div><div class="fill" id="duelFill"></div></div>
+      <div class="duel-score"><span class="sc-gold" id="scA">0</span><span class="sc-gold" id="scB">0</span></div>
+      <div class="duel-ctl"><button class="btn-ghost" id="duelReset">Сбросить</button></div>
+    </div>
+    <div class="duel-result" id="duelResult"></div>
+  </section>
+
+  <section class="pane" id="hall">
+    <h2>Живой зал славы</h2>
+    <p class="sub">Реальные рекорды, которые подтверждают читатели. Модератор проверяет и публикует на стену почёта.</p>
+    <div class="hall-grid" id="hallGrid"></div>
+    <div class="hall-admin" id="hallAdmin" style="display:none">
+      <p class="hint">Вставка новой записи (владелец). Читателям это поле недоступно.</p>
+      <input id="hName" placeholder="Имя / прозвище">
+      <input id="hFeat" placeholder="Достижение (например: 100 отжиманий без пауз)">
+      <input id="hImg" placeholder="URL фото (необязательно)">
+      <button class="btn-gold" id="hAdd" type="button">Добавить на стену</button>
+    </div>
+  </section>
+
+  <p class="egg-hint">Говорят, в этом зале есть комната легенд. Код — пять нажатий подряд: <kbd>S</kbd><kbd>V</kbd><kbd>M</kbd><kbd>1</kbd><kbd>1</kbd></p>
+  <div class="legend-room" id="legendRoom">
+    <h2>⚡ Комната легенд</h2>
+    <p>Ты нашёл секрет. Здесь — неофициальный список тех, кто построил саму идею «связи старого и нового», и принцип, который они передают дальше.</p>
+    <ul>
+      <li><b>Дидклада подвига</b> — великие подвиги начинаются с одного подхода. Старт любого нового дела — это уже половина.</li>
+      <li><b>Правило шёпота</b> — настоящую силу не кричат; её передают вполголоса, от старшего к младшему.</li>
+      <li><b>Секрет СВМ</b> — уважай корни, но иди вперёд. Старое не значит архаичное, новое не значит лучшее — значит следующее.</li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · Зал Легенд<br>© 2026 proxor69 · Все материалы защищены.</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="legends.js"></script>
+</body>
+</html>
