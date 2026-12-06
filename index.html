@@ -110,10 +110,13 @@
   .section-title .count{color:var(--muted); font-size:.9rem;}
 
   .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px;}
-  .post{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px;
-    cursor:pointer; display:flex; flex-direction:column; gap:10px; transition:transform .12s, border-color .12s;}
+  .post{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:0; overflow:hidden;
+    cursor:pointer; display:flex; flex-direction:column; gap:0; transition:transform .12s, border-color .12s;}
   .post:hover{transform:translateY(-2px); border-color:var(--steel);}
-  .post .meta{display:flex; gap:10px; align-items:center; font-size:.78rem; color:var(--muted); letter-spacing:.04em; text-transform:uppercase;}
+  .post .cover{position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-bottom:1px solid var(--line); background:var(--panel2);}
+  .post .cover img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s ease;}
+  .post:hover .cover img{transform:scale(1.04);}
+  .post .meta{display:flex; gap:10px; align-items:center; font-size:.78rem; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; padding:14px 16px 0;}
   .post .meta .num{color:var(--gold); font-weight:700;}
   .cat-badge{display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
     padding:3px 10px; border-radius:999px; border:1px solid var(--steel); color:var(--steel);}
@@ -121,9 +124,9 @@
   .cat-badge.green{color:#5bd06f; border-color:#5bd06f;}
   .cat-badge.blue{color:#5b9bd0; border-color:#5b9bd0;}
   .cat-badge.purple{color:#b07cd6; border-color:#b07cd6;}
-  .post h3{margin:0; font-size:1.1rem; line-height:1.3; font-family:"Arial Black","Impact",system-ui,Arial,sans-serif; text-transform:uppercase; letter-spacing:.01em;}
-  .post p.desc{margin:0; color:var(--steel); font-size:.93rem;}
-  .post .more{margin-top:auto; color:var(--gold); font-weight:700; font-size:.9rem; text-transform:uppercase; letter-spacing:.05em;}
+  .post h3{margin:0; padding:8px 16px 0; font-size:1.1rem; line-height:1.3; font-family:"Arial Black","Impact",system-ui,Arial,sans-serif; text-transform:uppercase; letter-spacing:.01em;}
+  .post p.desc{margin:0; padding:6px 16px 0; color:var(--steel); font-size:.93rem;}
+  .post .more{margin:auto 16px 14px; width:fit-content; color:var(--gold); font-weight:700; font-size:.9rem; text-transform:uppercase; letter-spacing:.05em;}
 
   /* Чтение статьи */
   .reader{position:fixed; inset:0; background:rgba(6,8,12,.82); z-index:60; display:none; align-items:flex-start; justify-content:center; padding:40px 20px; overflow:auto;}
@@ -132,6 +135,8 @@
   .doc .close{position:absolute; top:14px; right:16px; background:transparent; border:1px solid var(--line); color:var(--muted); font-size:1.3rem; width:34px; height:34px; border-radius:8px; cursor:pointer; line-height:1;}
   .doc .close:hover{color:#fff; border-color:var(--steel)}
   .doc .meta{color:var(--muted); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; margin-bottom:8px;}
+  .doc .art-cover{width:100%; aspect-ratio:16/8; overflow:hidden; border-radius:10px; border:1px solid var(--line); margin-bottom:18px; background:var(--panel2);}
+  .doc .art-cover img{width:100%; height:100%; object-fit:cover; display:block;}
   .doc h1{margin:0 0 18px; font-size:1.6rem; line-height:1.25;}
   .doc .headline{height:2px; background:linear-gradient(90deg, var(--gold), transparent); margin-bottom:20px;}
   .doc .body{color:var(--ink); font-size:1.02rem;}
@@ -282,15 +287,51 @@
     return '<span class="cat-badge '+cls+'">'+cat+'</span>';
   }
 
+  function firstCover(body){
+    var m=body.match(/src="([^"]+\.(?:webp|jpg|jpeg|png))"/i);
+    return m?m[1]:null;
+  }
+
+  // Иностранные рекордсмены по темам статей (фото r-*.webp)
+  var FACES={
+    5:[{img:"r-ray.webp",name:"Рэй Уильямс",d:"Присед 490 кг без экипировки — один из сильнейших в пауэрлифтинге."},
+       {img:"r-charles.webp",name:"Чарльз Сервицио",d:"46 001 отжимание за 24 часа — мировой рекорд выносливости."},
+       {img:"r-mariusz.webp",name:"Мариуш Пудзяновски",d:"Пятикратный «Сильнейший человек мира» (рекорд по титулам)."}],
+    7:[{img:"r-mark.webp",name:"Марк Феликс",d:"Стронгмен с мировыми рекордами хвата."},
+       {img:"r-david.webp",name:"Дэвид Хорн",d:"Чемпион World's Strongest Hands, держатель рекордов хвата."},
+       {img:"r-jedd.webp",name:"Джедд Джонсон",d:"Многократный рекордсмен мира по силе хвата."}],
+    11:[{img:"r-paul.webp",name:"Пол Андерсон",d:"Легендарный силач и штангист, феноменальная сила."}],
+    12:[{img:"r-lasha.webp",name:"Лаша Талахадзе",d:"Рекорды мира в тяжёлой атлетике: сумма 492 кг, 3× ОИ."}],
+    13:[{img:"r-levan.webp",name:"Леван Сагинашвили",d:"Лидер супертяжёлого армрестлинга, побеждает 4:0."},
+       {img:"r-john.webp",name:"Джон Бженк",d:"«Король рук» — величайший армрестлер в истории."}],
+    14:[{img:"r-stephen.webp",name:"Стивен Хайленд",d:"Рекорды по подтягиваниям: от 30 минут до 24 часов."}],
+    15:[{img:"r-jordan.webp",name:"Джордан Барроуз",d:"Шестикратный чемпион мира по вольной борьбе."}],
+    16:[{img:"r-hafthor.webp",name:"Хафтор Бьёрнссон",d:"«Гора»: мировой рекорд в становой тяге — 505 кг."},
+       {img:"r-eddie.webp",name:"Эдди Холл",d:"Первый человек, потянувший 500 кг в становой тяге."}],
+    17:[{img:"r-hood.webp",name:"Джордж Худ",d:"Планка 8 часов 15 минут — мировой рекорд статики."}]
+  };
+
+  function facesHtml(id){
+    var list=FACES[id];
+    if(!list||!list.length) return "";
+    var e=function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+    return '<h2>Лица силы</h2><div class="athletes">'+
+      list.map(function(a){
+        return "<div class='athlete'><img src='"+a.img+"' alt='"+e(a.name)+"'><div class='cap'><b>"+e(a.name)+"</b>"+e(a.d)+"</div></div>";
+      }).join("")+"</div>";
+  }
+
   function renderList(){
     grid.innerHTML="";
     POSTS.forEach(function(p){
+      var cover=firstCover(p.body);
       var el=document.createElement("article");
       el.className="post";
       el.tabIndex=0;
       el.setAttribute("role","button");
       el.setAttribute("aria-label","Читать: "+p.title);
       el.innerHTML=
+        (cover?'<div class="cover"><img src="'+cover+'" alt="" loading="lazy"></div>':'')+
         '<div class="meta"><span class="num">'+p.num+'</span>'+catBadge(p.cat)+'</div>'+
         '<h3>'+p.title+'</h3>'+
         '<p class="desc">'+p.body.replace(/<[^>]+>/g," ").slice(0,90).trim()+'…</p>'+
@@ -305,12 +346,20 @@ var currentPost=null;
 
   function open(p){
     currentPost=p;
+    var cover=firstCover(p.body);
+    // убираем обложку из тела, чтобы картинка была только одна — в шапке над названием
+    var body=p.body;
+    if(cover){
+      body=body.replace(new RegExp('<img[^>]*src="'+cover.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+'"[^>]*>','i'),'')
+               .replace(/\s*<p><\/p>\s*/g,"\n");
+    }
 reader.querySelector(".doc").innerHTML=
       '<button class="close" aria-label="Закрыть статью">×</button>'+
+      (cover?'<div class="art-cover"><img src="'+cover+'" alt=""></div>':'')+
       '<div class="meta"><span>'+p.num+'</span> · <span>'+p.cat+'</span></div>'+
       '<h1>'+p.title+'</h1>'+
       '<div class="headline"></div>'+
-      '<div class="body">'+p.body+'</div>'+
+      '<div class="body">'+body+facesHtml(p.id)+'</div>'+
       '<div class="digest">'+
       '<div class="row"><button class="like-btn" type="button">♡ <span class="like-n">0</span></button>'+
       '<span class="readstat">Прочитано: <span class="readp">0</span>%</span></div>'+
