@@ -59,6 +59,11 @@
   #musicBtn.playing::before{content:"⏸";}
   #musicBtn:not(.playing)::before{content:"▶";}
   @keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(242,200,50,.35)}50%{box-shadow:0 0 26px rgba(242,200,50,.6)}}
+  .carousel figure.beat{animation:beatPop .24s ease-out;}
+  @keyframes beatPop{0%{transform:translateX(var(--tx)) translateZ(var(--tz)) scale(1)}60%{transform:translateX(var(--tx)) translateZ(var(--tz)) scale(1.05)}100%{transform:translateX(var(--tx)) translateZ(var(--tz)) scale(1);}}
+  .carousel figure img{transition:opacity .4s,transform .4s;}
+  .carousel figure.showing img{animation:photoIn .5s ease-out both;}
+  @keyframes photoIn{from{opacity:0;transform:scale(1.14) rotate(-1.6deg)}to{opacity:1;transform:scale(1) rotate(0)}}
   .music-label{color:var(--muted);font-size:.8rem;letter-spacing:.05em;}
   @keyframes spinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
   @media(max-width:640px){ nav{margin-left:0;width:100%} .lecture{transform:scale(.82);} }
