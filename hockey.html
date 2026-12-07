@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хоккей — СВМ</title>
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+
+  h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:30px 0 6px;text-align:center;}
+  .lead{color:var(--steel);text-align:center;max-width:680px;margin:0 auto28px;}
+  .subnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 30px;}
+  .subnav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--steel);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .subnav a:hover{border-color:var(--gold);color:var(--gold);}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;}
+  .card h2{margin:0 0 8px;font-size:1.3rem;border-left:3px solid var(--gold);padding-left:12px;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 16px;}
+
+  .rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .rule{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2);}
+  .rule b{display:block;color:var(--gold);font-size:.95rem;margin-bottom:4px;letter-spacing:.02em;}
+  .rule span{color:var(--steel);font-size:.88rem;}
+  @media(max-width:720px){.rule-grid{grid-template-columns:1fr;}}
+
+  .pos{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);}
+  .pos:last-child{border-bottom:none;}
+  .pos .dot{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;color:#111;background:linear-gradient(135deg,var(--gold),#ffd24a);}
+  .pos .dot.g{background:linear-gradient(135deg,#2a2f38,#3a4250);color:var(--gold);}
+  .pos .t{flex:1;min-width:0;}
+  .pos .t b{display:block;font-size:.98rem;}
+  .pos .t span{color:var(--muted);font-size:.84rem;}
+
+  .start-list{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;}
+  .start-list li{font-size:.92rem;color:var(--steel);}
+  .start-list b{color:#fff;}
+
+  .calc-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 5px;}
+  input,select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;margin-bottom:12px;}
+  .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:11px20px;font-weight:800;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;width:100%;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .result{font-size:.92rem;line-height:1.6;margin-top:12px;}
+  .result b{color:var(--gold);}
+
+  .note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.88rem;color:#fff;margin:16px 0;}
+  .note b{color:var(--gold);}
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media(max-width:640px){nav{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a href="hockey.html" class="now">Хоккей</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Хоккей с шайбой</h1>
+  <p class="lead">Всё, чтобы понять игру и начать самому: правила за минуту, кто на льду за что отвечает, что надеть на первую тренировку и куда встать по росту. Связь старой школы льда и нового катка.</p>
+  <div class="subnav">
+    <a href="#rules">Правила</a>
+    <a href="#pos">Амплуа</a>
+    <a href="#start">Как начать</a>
+    <a href="#calc">Калькулятор амплуа</a>
+  </div>
+
+  <section class="card" id="rules">
+    <h2>Правила за минуту</h2>
+    <p class="sub">Две команды на коньках, клюшки и шайба. Кто забросил больше — побеждает.</p>
+    <div class="rule-grid">
+      <div class="rule"><b>Люди на льду</b><span>По 6 с каждой стороны: 5 полевых + вратарь. В заявке 18–23 игрока, замены идут по ходу матча целыми звеньями.</span></div>
+      <div class="rule"><b>Время</b><span>3 периода по 20 минут чистого времени — 60 минут. Перерывы в КХЛ по 17 минут. Ничья → овертайм → буллиты.</span></div>
+      <div class="rule"><b>Цель</b><span>Передавать шайбу клюшками и забросить её в ворота соперника. Вратаря нельзя сдвигать с площади ворот.</span></div>
+      <div class="rule"><b>Площадка</b><span>Лёд размечен линиями: синяя линия делит зоны, красная — центр, за воротами — линия ворот. Круги вбрасывания в начале и после голов.</span></div>
+      <div class="rule"><b>Офсайд</b><span>Пустой вход в зону соперника раньше шайбы — игра останавливается, вбрасывание вне зоны.</span></div>
+      <div class="rule"><b>Проброс</b><span>Проброс шайбы через все три зоны без касания — вбрасывание в своей зоне (в меньшинстве не свистят).</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="pos">
+    <h2>Кто на льду за что отвечает</h2>
+    <p class="sub">Пятёрка полевых и вратарь — у каждого своя работа.</p>
+    <div class="pos"><div class="dot">Ц</div><div class="t"><b>Центральный нападающий</b><span>Организатор атак, связывает защитников с крайними, выигрывает вбрасывания. В обороне держит центр соперника — самый универсальный игрок пятёрки.</span></div></div>
+    <div class="pos"><div class="dot">К</div><div class="t"><b>Крайние нападающие (правый и левый)</b><span>Завершение атак и игра в зоне соперника. Забивают с «пятачка» перед воротами, в обороне почти не задействованы.</span></div></div>
+    <div class="pos"><div class="dot">З</div><div class="t"><b>Два защитника (передний и задний)</b><span>Держат оборону, ловят на себя шайбу, начинают атаку первым пасом. Один поднимается, второй страхует.</span></div></div>
+    <div class="pos"><div class="dot g">В</div><div class="t"><b>Вратарь</b><span>«Половина победы». Надёжный голкипер выигрывает матчи, которые защита уже не спасёт. Единственный, кто играет в площади ворот.</span></div></div>
+  </section>
+
+  <section class="card" id="start">
+    <h2>Как начать взрослому</h2>
+    <p class="sub">Хоккей взрослому начинать можно — школы берут не только детей. Порядок простой.</p>
+    <ol class="start-list">
+      <li><b>Сначала катание, потом клюшка.</b> Первый шаг — уверенно стоять и скользить на коньках, а не бросать шайбу. Без катания техника не придёт.</li>
+      <li><b>Минимум на лёд.</b> Коньки, шлем (лучше с маской), нагрудник, налокотники, наколенники, краги (перчатки), ракушка. Защита прилегает, но не сковывает движения.</li>
+      <li><b>Коньки — главный выбор новичка.</b> Не самые жёсткие профессиональные (мешают сгибать колени и чувствовать конёк) и не мягкие прогулочные (не держат ногу). Нужен хоккейный ботинок средней жёсткости с фиксацией пятки. У хоккейных коньков своя сетка размеров с индексом.</li>
+      <li><b>Школа или коробка.</b> Для хоккея по правилам — тренер и крытый каток. Для начала хватает дворового катка: коньки, шлем и клюшка.</li>
+      <li><b>Три периода — про дисциплину.</b> 60 минут чистого времени не про мотивацию, а про привычку. Это и есть СВМ: старая школа льда, новый подход к делу.</li>
+    </ol>
+    <div class="note"><b>СВМ-принцип:</b> хоккей — живая связь старого и нового. Первые 7 правил написали студенты Макгилла в1877-м, в1886-м полевых стало 9→7 (потом 5+вратарь), играли деревянной шайбой-«шинни», экипировку заимствовали из бейсбола. Сегодня — крытый каток и скорость. Суть та же.</div>
+  </section>
+
+  <section class="card" id="calc">
+    <h2>Калькулятор амплуа</h2>
+    <p class="sub">По росту, весу и хвату — какое амплуа тебе ближе. Ориентир для интереса, не приговор: позицию ставит тренер.</p>
+    <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div>
+        <label>Рост, см</label><input id="hHeight" type="number" step="any" min="140" max="220" placeholder="178">
+        <label>Вес, кг</label><input id="hWeight" type="number" step="any" min="40" max="140" placeholder="80">
+        <label>Хват клюшки</label><select id="hHand"><option value="l">Левый (левая рука ниже)</option><option value="r">Правый (правая рука ниже)</option><option value="-">Не знаю</option></select>
+        <label>Любишь бросать или отбирать?</label><select id="hRole"><option value="a">Бросать / забивать</option><option value="d">Отбирать / держать</option><option value="g">Стоять в воротах</option><option value="-">Не знаю</option></select>
+        <button class="btn-gold" id="hGo" type="button">Подобрать амплуа</button>
+      </div>
+      <div>
+        <div id="hResult" class="result"><b>Рост 178 · 80 кг</b><br>Введи данные и нажми «Подобрать амплуа».</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · Хоккей<br>©2026 proxor69 · Факты сверены по открытым источникам (Википедия, ruwiki, КХЛ, РБК Life, «Чемпионат», Спортмастер).</div>
+</footer>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+$("hGo").addEventListener("click",function(){
+  var h=parseFloat($("hHeight").value), w=parseFloat($("hWeight").value), hand=$("hHand").value, role=$("hRole").value;
+  var box=$("hResult");
+  if(!(h>=140)||!(w>=40)){ box.innerHTML='<b>Ошибка</b><br>Введи рост и вес числом.'; return; }
+  var bmi=w/((h/100)*(h/100));
+  var html='<b>'+h+' см · '+w+' кг</b><br>';
+  // ИМТ грубо
+  if(bmi<22) html+='Лёгкое телосложение. ';
+  else if(bmi<27) html+='Среднее телосложение. ';
+  else html+='Крепкое телосложение. ';
+  // Роль
+  var pos="центр";
+  if(role==="g"){ pos="вратарь"; }
+  else if(role==="d"){ pos= bmi>=25 ? "защитник" : "защитник (подвижный)"; }
+  else if(role==="a"){ pos= bmi<24 ? "крайний нападающий" : "центр (мощный)"; }
+  else {
+    // без подсказки: рост+вес
+    if(bmi<23) pos="крайний нападающий";
+    else if(bmi<27) pos="центр";
+    else pos="защитник";
+  }
+  if(hand==="l"&&pos.indexOf("вратарь")<0) pos+=" · левый хват";
+  if(hand==="r"&&pos.indexOf("вратарь")<0) pos+=" · правый хват";
+  html+='<br><b style="color:var(--gold);font-size:1.15rem">'+esc(pos)+'</b>';
+  html+='<br><span style="color:var(--muted)">Ориентир по телосложению и предпочтению, не приговор. Позицию ставит тренер — а попробовать стоит любую.</span>';
+  box.innerHTML=html;
+});
+</script>
+</body>
+</html>
