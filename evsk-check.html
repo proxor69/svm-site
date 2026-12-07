@@ -106,6 +106,25 @@
 
 <script>
 function $(id){ return document.getElementById(id); }
+var WC_BY_DISC={
+  "gir":{"m":["58","63","68","73","78","85","95","95+"],"w":["58","63","68","68+"]},
+  "pl":{"m":["53","59","66","74","83","93","105","120+"],"w":["43","47","52","57","63","69","76","84","84+"]},
+  "ta":{"m":["55","60","65","70","75","85","95","110","110+"],"w":["45","49","53","57","61","69","77","86","86+"]}
+};
+function fillWc(){
+  var disc=$("eDisc").value, sex=$("eSex").value;
+  var list=WC_BY_DISC[disc][sex];
+  var sel=$("eWc"); var cur=sel.value;
+  sel.innerHTML="";
+  list.forEach(function(c){
+    var o=document.createElement("option"); o.value=c; o.textContent=c;
+    if(cur&&c===cur) o.selected=true;
+    sel.appendChild(o);
+  });
+  if(!cur||list.indexOf(cur)<0) sel.value=list[Math.floor(list.length/2)]||list[0];
+}
+$("eDisc").addEventListener("change",fillWc);
+$("eSex").addEventListener("change",fillWc);
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
 // Свежая таблица ЕВСК2026–2029 (приказы Минспорта №299 гири/пауэрлифтинг, №201 тяжёлая атлетика).
@@ -269,9 +288,9 @@ $("dAdd").addEventListener("click",function(){
   msg.textContent="Записано: "+disc+" "+val+" ("+date+").";
   msg.className="note ok";
   $("dVal").value="";
-  fillWc(); renderLog();
+  fillWc(); fillWc(); renderLog();
 });
-fillWc(); renderLog();
+fillWc(); fillWc(); renderLog();
 </script>
 </body>
 </html>
