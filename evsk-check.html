@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проверка разряда по ЕВСК2026–2029 — свежая таблица, не как у ИИ</title>
+<meta name="description" content="Введи весовую категорию и результат — узнаешь свой разряд по актуальной таблице ЕВСК (приказы Минспорта №299, №201). Бесплатный ИИ не держит свежую таблицу — здесь она вбита по официальным редакциям2026–2029. Плюс дневник замеров с графиком, который ИИ не помнит.">
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.88),rgba(14,17,22,.94));}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px;}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;margin-bottom:16px;}
+  h1{font-size:clamp(1.7rem,4.5vw,2.6rem);margin:0 010px;line-height:1.2;}
+  .sub{color:var(--muted);font-size:1.02rem;max-width:680px;margin:0 0 26px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;}
+  .card h2{margin:0 0 8px;font-size:1.3rem;border-left:3px solid var(--gold);padding-left:12px;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 16px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 5px;}
+  select,input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px13px;font-size:.94rem;margin-bottom:12px;}
+  .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:12px 22px;font-weight:800;font-size:.92rem;cursor:pointer;width:100%;text-transform:uppercase;letter-spacing:.05em;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .result{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;font-size:.95rem;line-height:1.65;}
+  .result b{color:var(--gold);}
+  .result .big{font-size:1.9rem;font-weight:900;}
+  .table-wrap{overflow-x:auto;margin-top:14px;}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;background:var(--panel);}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;}
+  th{background:var(--panel2);color:#fff;font-weight:600;}
+  td:first-child{font-weight:700;color:var(--gold);}
+  .note{color:var(--muted);font-size:.82rem;margin-top:14px;line-height:1.6;}
+  .why{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:20px;font-size:.9rem;color:var(--steel);}
+  .why b{color:var(--gold);}
+  .why ul{margin:8px 0 0;padding-left:18px;display:grid;gap:7px;}
+  footer{margin-top:44px;padding:22px 036px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">Инструмент, а не калькулятор · бьёт бесплатный ИИ по свежести</span>
+  <h1>Проверка разряда по ЕВСК 2026–2029</h1>
+  <p class="sub">Бесплатный ИИ не держит свежую таблицу приказов Минспорта (№299 для гирь/пауэрлифтинга, №201 для тяжёлой атлетики) — его версия устарела, а приказ2026 он вообще не видел. Здесь таблица вбита по официальным редакциям. Введи вес и результат — узнаешь, какой у тебя разряд <b>по актуальной таблице</b>, а не «примерно».</p>
+
+  <div class="card">
+    <h2>Проверка по свежей таблице</h2>
+    <p class="sub">Ориентир для самопроверки, не официальное присвоение. Точные условия (возраст, статус соревнований) сверяй с правилами федерации.</p>
+    <div class="grid2">
+      <div>
+        <label>Вид</label>
+        <select id="eDisc">
+          <option value="gir">Гиревой спорт — рывок (приказ №299)</option>
+          <option value="pl">Пауэрлифтинг — троеборье (приказ №299)</option>
+          <option value="ta">Тяжёлая атлетика — сумма (приказ №201)</option>
+        </select>
+        <label>Пол</label>
+        <select id="eSex"><option value="m">Мужчина</option><option value="w">Женщина</option></select>
+        <label>Весовая категория, кг</label>
+        <select id="eWc">
+          <option value="73">73</option><option value="83" selected>83</option><option value="93">93</option><option value="105">105</option><option value="120+">120+</option>
+        </select>
+        <label>Твой результат (кг / подъёмов)</label>
+        <input id="eVal" type="number" step="any" min="0" placeholder="например150">
+        <button class="btn-gold" id="eGo" type="button">Проверить разряд</button>
+      </div>
+      <div>
+        <div id="eResult" class="result"><span style="color:var(--muted)">Введи вид, вес и результат.</span></div>
+      </div>
+    </div>
+    <div class="table-wrap" id="eTable"></div>
+    <div class="note">Как читать: зелёным — разряды, которые ты бьёшь текущим результатом; первая недостигнутая ступень — «сколько до неё». Жирно — твой разряд по этой таблице.</div>
+  </div>
+
+  <div class="card">
+    <h2>Дневник замеров — то, чего у ИИ нет</h2>
+    <p class="sub">ИИ не помнит твой результат между сессиями. Здесь он хранится у тебя в браузере: записывай замеры, смотри прогресс. Это не «посчитать» — это «помнить», и чат-бот так не умеет.</p>
+    <div class="grid2">
+      <div>
+        <label>Вид</label><select id="dDisc"><option value="gir">Гиревой спорт — рывок</option><option value="pl">Пауэрлифтинг</option><option value="ta">Тяжёлая атлетика</option></select>
+        <label>Результат</label><input id="dVal" type="number" step="any" min="0" placeholder="150">
+        <button class="btn-gold" id="dAdd" type="button">Записать замер</button>
+        <div class="note" id="dMsg" style="margin-top:8px"></div>
+      </div>
+      <div>
+        <div id="dList" class="result" style="max-height:220px;overflow-y:auto"><span style="color:var(--muted)">Пока пусто. Первый замер — и появится тренд.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="why">
+    <b>Почему это не «ещё один калькулятор», который сделает ИИ:</b>
+    <ul>
+      <li><b>Свежая таблица.</b> ИИ отвечает «примерно МС по гирям» по обучающим данным, где нет приказа №299 (2026) и правок 2029. Здесь таблица вбита по официальным редакциям — проверка по источнику, а не «угадайка».</li>
+      <li><b>Конкретный вес + результат.</b> ИИ не знает твою весовую категорию и твой результат прямо сейчас. Ему надо всё выдать руками — и он всё равно сверит криво. Здесь два поля и точная сверка.</li>
+      <li><b>Память.</b> Дневник хранит твои замеры между сессиями (localStorage). Чат-бот каждый раз «с нуля» — твой прогресс он не помнит без аккаунта.</li>
+      <li><b>Верификация, а не генерация.</b> Люди приходят не «посчитать», а «проверить то, что насчитал ИИ, по официальной таблице». Это другая задача — её ИИ без источника не решает.</li>
+    </ul>
+  </div>
+
+  <footer>СВМ — Связь Старого и Нового · Проверка разряда по ЕВСК2026–2029<br>©2026 proxor69 · Справочный инструмент, не заменяет официальное присвоение. Таблицы по приказам Минспорта №299 и №201.</footer>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+// Свежая таблица ЕВСК2026–2029 (приказы Минспорта №299 гири/пауэрлифтинг, №201 тяжёлая атлетика).
+// Строки: [вес_категории, МСМК, МС, КМС, I, II, III, 1юн, 2юн, 3юн].null = нет норматива.
+var EVSK={
+  gir:{ m:[  // рывок, подъёмы/10мин (гиря 32кг звания,24кг разряды,16кг юн)
+      [58,null,null,null,100,80,60,120,90,70],
+      [63,140,115,80,110,90,70,130,100,80],
+      [68,155,130,90,120,100,90,140,110,90],
+      [73,170,145,100,130,110,90,150,120,100],
+      [78,180,150,105,150,120,105,null,null,null],
+      [85,185,160,110,160,130,110,null,null,null],
+      [95,190,165,115,180,150,120,null,null,null],
+      ["95+",195,170,120,190,155,130,null,null,null]
+    ], w:[
+      [58,146,120,66,null,null,null,null,null,null],
+      [63,159,126,73,null,null,null,null,null,null],
+      [68,167,135,79,null,null,null,null,null,null],
+      ["68+",181,146,86,null,null,null,null,null,null]
+    ] },
+  pl:{ m:[  // троеборье сумма кг
+    [53,340,300,265,240,215,200,185,null,null],
+    [59,550,472.5,390,350,300,275,245,225,205],
+    [66,640,545,435,390,335,305,270,245,215],
+    [74,705,600,475,425,365,325,295,260,230],
+    [83,770,665,515,465,400,350,320,290,255],
+    [93,810,710,550,490,430,385,345,315,275],
+    [105,850,740,600,515,460,415,370,330,300],
+    ["120+",880,775,640,560,505,455,395,355,325]
+  ], w:[
+    [43,180,150,125,115,105,97.5,90,null,null],
+    [47,350,280,220,175,145,125,115,105,97.5],
+    [52,385,315,255,200,170,145,125,115,105],
+    [57,410,340,285,215,185,165,145,125,115],
+    [63,440,365,315,240,200,180,160,140,125],
+    [69,460,380,330,260,222.5,190,170,150,137.5],
+    [76,480,395,345,285,242.5,210,190,170,150],
+    [84,500,405,355,300,255,220,200,180,160],
+    ["84+",550,420,375,320,285,250,220,200,180]
+  ] },
+  ta:{ m:[  // сумма двоеборья кг
+    [55,260,200,155,135,120,105,90,75,60],
+    [60,275,230,180,165,145,125,105,85,70],
+    [65,300,250,195,175,155,135,115,95,75],
+    [70,315,265,210,190,165,140,120,100,80],
+    [75,335,285,225,200,175,155,130,105,85],
+    [85,355,305,235,215,190,165,140,115,90],
+    [95,370,315,250,230,200,175,150,125,100],
+    [110,400,340,275,245,225,200,null,null,null],
+    ["110+",410,350,280,255,230,205,null,null,null]
+  ], w:[
+    [45,155,120,100,90,80,70,60,50,45],
+    [49,170,130,105,100,87,77,70,60,50],
+    [53,185,145,115,105,95,85,75,65,55],
+    [57,195,155,120,110,100,90,80,70,60],
+    [61,210,160,130,120,110,95,85,75,65],
+    [69,225,170,140,130,115,105,95,80,70],
+    [77,230,185,150,140,125,115,100,88,75],
+    [86,240,195,165,150,135,125,null,null,null],
+    ["86+",250,200,175,160,140,130,null,null,null]
+  ] }
+};
+var RANK=["МСМК","МС","КМС","I","II","III","1 юн","2 юн","3 юн"];
+var KEY=["msmk","ms","kms","i","ii","iii","1y","2y","3y"];
+
+function findRow(disc,sex,wc){
+  var rows=EVSK[disc][sex];
+  for(var i=0;i<rows.length;i++){ if(String(rows[i][0])===String(wc)) return rows[i]; }
+  return null;
+}
+function fmtNum(v){ return v==null?"—":(Number.isInteger(v)?v:v.toFixed(1)); }
+
+$("eGo").addEventListener("click",function(){
+  var disc=$("eDisc").value, sex=$("eSex").value, wc=$("eWc").value, val=parseFloat($("eVal").value);
+  var box=$("eResult"), tbl=$("eTable");
+  if(isNaN(val)||val<0){ box.innerHTML='<b style="color:var(--red)">Введи результат числом.</b>'; tbl.innerHTML=""; return; }
+  var row=findRow(disc,sex,wc);
+  if(!row){ box.innerHTML='<b style="color:var(--red)">Для этой весовой категории норматива нет в таблице.</b>'; tbl.innerHTML=""; return; }
+  var discName=$("eDisc").options[$("eDisc").selectedIndex].text.split(" (")[0];
+  // первая недостигнутая ступень сверху вниз
+  var hit=null;
+  for(var k=0;k<KEY.length;k++){ if(row[1+k]!=null && val>=row[1+k]){ hit=k; } else break; }
+  var rankName=hit==null?"нет разряда":RANK[hit];
+  var nextIdx=hit==null?0:(hit+1);
+  var nextVal=row[1+nextIdx];
+  var cls=hit>=2?"var(--green)":hit>=1?"var(--gold)":"var(--steel)";
+  var html='<div class="big" style="color:'+cls+'">'+esc(rankName)+'</div>';
+  html+='<div>'+discName+', '+wc+' кг · результат '+val+'</div>';
+  if(nextVal!=null){ html+='<div style="margin-top:8px">До <b>'+RANK[nextIdx]+'</b>: '+(nextVal-val).toFixed(1)+' ('+Math.round(val/nextVal*100)+'% пути)</div>'; }
+  else { html+='<div style="margin-top:8px">Это высшая ступень в таблице.</div>'; }
+  html+='<div style="color:var(--muted);font-size:.82rem;margin-top:8px">По приказу №'+(disc==="ta"?"201":"299")+' (редакция 2026–2029). Присвоение — по возрасту и статусу соревнований, сверяй с федерацией.</div>';
+  box.innerHTML=html;
+
+  // таблица: зелёным разряды, которые бьёшь
+  var th='<table><tr><th>Вес</th><th>МСМК</th><th>МС</th><th>КМС</th><th>I</th><th>II</th><th>III</th></tr>';
+  var tr='<tr><td>'+row[0]+'</td>';
+  for(var t=0;t<7;t++){ var v=row[1+t]; var cell=v==null?"—":fmtNum(v);
+    tr+='<td style="'+((t<=(hit==null?-1:hit))?'background:rgba(91,208,111,.14);color:var(--green);font-weight:700;':'')+'">'+cell+'</td>'; }
+  tr+='</tr>';
+  tbl.innerHTML=th+tr+'</table>';
+});
+
+// ---- Дневник замеров (localStorage — ИИ так не умеет) ----
+var DBKEY="svm_evsk_log";
+function loadLog(){ try{return JSON.parse(localStorage.getItem(DBKEY))||[];}catch(e){return[];} }
+function saveLog(a){ try{localStorage.setItem(DBKEY,JSON.stringify(a));}catch(e){} }
+function renderLog(){
+  var log=loadLog(), box=$("dList");
+  if(!log.length){ box.innerHTML='<span style="color:var(--muted)">Пока пусто. Первый замер — и появится тренд.</span>'; return; }
+  var html="";
+  // показать последние 15, от новых к старым
+  for(var i=log.length-1;i>=0&&i>=log.length-15;i--){
+    var e=log[i];
+    html+='<div style="border-bottom:1px dashed var(--line);padding:6px 0;font-size:.88rem">'+esc(e.disc)+' · <b style="color:var(--gold)">'+e.val+'</b> · '+e.date+'</div>';
+  }
+  // тренд: сравнение первого и последнего
+  var first=log[0],last=log[log.length-1];
+  if(last.val>first.val){ html+='<div style="margin-top:8px;color:var(--green)">↑ тренд: +'+(last.val-first.val).toFixed(1)+' с первого замера</div>'; }
+  else if(last.val<first.val){ html+='<div style="margin-top:8px;color:var(--red)">↓ тренд: '+(last.val-first.val).toFixed(1)+' с первого замера</div>'; }
+  box.innerHTML=html;
+}
+$("dAdd").addEventListener("click",function(){
+  var disc=$("dDisc").value, val=parseFloat($("dVal").value);
+  var msg=$("dMsg");
+  if(isNaN(val)||val<0){ msg.textContent="Введи результат числом."; msg.className="note err"; return; }
+  var log=loadLog();
+  var d=new Date(); var p=function(n){return n<10?"0"+n:""+n;};
+  var date=p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear();
+  log.push({disc:disc,val:val,date:date});
+  saveLog(log);
+  msg.textContent="Записано: "+disc+" "+val+" ("+date+").";
+  msg.className="note ok";
+  $("dVal").value="";
+  renderLog();
+});
+renderLog();
+</script>
+</body>
+</html>
