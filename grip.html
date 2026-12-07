@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сила хвата — СВМ</title>
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+  h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:28px 0 6px;text-align:center;}
+  .lead{color:var(--steel);text-align:center;max-width:700px;margin:0 auto26px;}
+  .subnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 28px;}
+  .subnav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--steel);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .subnav a:hover{border-color:var(--gold);color:var(--gold);}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;}
+  .card h2{margin:0 0 8px;font-size:1.3rem;border-left:3px solid var(--gold);padding-left:12px;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 16px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 5px;}
+  input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;margin-bottom:12px;}
+  .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;padding:11px 20px;font-weight:800;font-size:.9rem;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;width:100%;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .result{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:.92rem;line-height:1.65;}
+  .result b{color:var(--gold);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:.78rem;margin:12px 04px;}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .legend i{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  .hero-note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;margin:16px 0;}
+  .hero-note b{color:var(--gold);}
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media(max-width:640px){nav{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a href="hockey.html">Хоккей</a>
+      <a href="grip.html" class="now">Сила хвата</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="admin.html">Панель</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Сила хвата — школа Блуда</h1>
+  <p class="lead">Трюки с железом, которые делают «руки из стали»: гвозди, трубы, эспандеры, полотенце и вис. Плюс калькулятор — сколько держать, чтобы догнать Юрковца и не сорвать кисть.</p>
+  <div class="subnav">
+    <a href="#tricks">Трюки</a>
+    <a href="#prog">Прогрессия</a>
+    <a href="#calc">Калькулятор</a>
+    <a href="#blud">Блуд</a>
+  </div>
+
+  <div class="hero-note"><b>СВМ-принцип:</b> хват — это не дар. Виктор Блуд гнул гвозди и ключи не «от природы», а систематической работой с простым железом. Юрковец прошёл CoC 3.5 обеими руками — тем же путём. Любой трюк ниже — это прогрессия, а не фокус.</div>
+
+  <section class="card" id="tricks">
+    <h2>Трюки с железом</h2>
+    <p class="sub">Что вообще гнут и держат. По нарастанию сложности. Всё — из старой школы: гвоздь, труба, полотенце, эспандер.</p>
+    <div class="grid2" id="trickGrid"></div>
+  </section>
+
+  <section class="card" id="prog">
+    <h2>Прогрессия: как дойти до CoC 3.5</h2>
+    <p class="sub">Путь Юрковца в6 ступеней. Сроки — ориентир при 2–3 тренировках хвата в неделю, после основной работы.</p>
+    <div id="progSteps"></div>
+  </section>
+
+  <section class="card" id="calc">
+    <h2>Калькулятор силы хвата</h2>
+    <p class="sub">Введи, сколько держишь вис (сек) и сколько закрываешь эспандер (кг / уровень CoC) — увидишь свой уровень и сколько до следующего рубежа. Ориентир на открытых данных, не официальный норматив.</p>
+    <div class="grid2">
+      <div>
+        <label>Вис на турнике, сек (до отказа)</label><input id="gVis" type="number" step="any" min="0" placeholder="60">
+        <label>Эспандер — сколько закрываешь (кг)</label><input id="gKg" type="number" step="any" min="0" placeholder="45">
+        <label>Или уровень CoC (1 = Trainer …4 = №4)</label><select id="gCoc"><option value="-">не знаю</option><option value="0.5">CoC 0.5 (37 кг)</option><option value="1">CoC 1 (62 кг)</option><option value="1.5">CoC 1.5 (79 кг)</option><option value="2">CoC 2 (89 кг)</option><option value="2.5">CoC 2.5 (107 кг)</option><option value="3">CoC 3 (127 кг)</option><option value="3.5">CoC 3.5 (147 кг)</option><option value="4">CoC 4 (165 кг)</option></select>
+        <button class="btn-gold" id="gGo" type="button">Посчитать уровень</button>
+      </div>
+      <div><div id="gResult" class="result"><span style="color:var(--muted)">Введи вис и эспандер.</span></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>начинающий</span><span><i style="background:#5b9bd0"></i>уверенный</span><span><i style="background:var(--green)"></i>продвинутый</span><span><i style="background:var(--red)"></i>элитный (CoC 3.5+)</span></div>
+  </section>
+
+  <section class="card" id="blud">
+    <h2>Почему Блуд — это про СВМ</h2>
+    <p class="sub">Виктор Блуд — «старая школа» без мишуры: гвозди, гаечные и газовые ключи, гири, подручный инвентарь. Никакого дорогого железа — только система.</p>
+    <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:9px;color:var(--steel)">
+      <li><b style="color:#fff">Гнуть гвоздь 20×3</b> — не сила кисти «в вакууме», а скручивание + упор в бедро. Первый рубеж новичка.</li>
+      <li><b style="color:#fff">Гаечный ключ17–19</b> — рычаг длиннее гвоздя, включается вся кисть и предплечье. Второй рубеж.</li>
+      <li><b style="color:#fff">Газовый ключ / труба25 мм</b> — толстый диаметр, «мёртвая» хватка. Тут уже CoC 2.5–3.</li>
+      <li><b style="color:#fff">Эспандер CoC 3.5 обеими руками</b> — рубеж Юрковца. Не «сжал один раз», а сертифицированное закрытие.</li>
+      <li><b style="color:#fff">Динамометр GM150 — мировой рекорд</b> — то же предплечье, но в чистом сжатии. Юрковец держит абсолют.</li>
+      <li><b style="color:#fff">Crushed-to-Dust! Plus</b> — редчайшее испытание, прошли единицы. Вершина пирамиды хвата.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · Сила хвата · школа Блуда<br>©2026 proxor69 · Ориентиры на открытых данных (CoC, GM150, практики хвата). Не официальный норматив.</div>
+</footer>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+var TRICKS=[
+  {name:"Гвоздь 20×3 (скрутка)",kg:"—",d:"Гнётся не кистью, а скручиванием корпуса с упором в бедро. Начало пути. Хват тут — удержание, а не сжатие.",lvl:1},
+  {name:"Вис на турнике до отказа",kg:"—",d:"Просто виси, пока рука не разожмётся. 60 сек — база;3 минуты — уже предплечья как у Юрковца.",lvl:1},
+  {name:"Эспандер CoC 0.5–1",kg:"37–62",d:"Первый рубеж сжатия. Закрыл CoC 1 — уверенно держишь гриф без лямок.",lvl:2},
+  {name:"Гаечный ключ 17–19",kg:"—",d:"Длинный рычаг = вся кисть + предплечье. Гнётся с упором, но уже «на силу».",lvl:2},
+  {name:"Вис на полотенце",kg:"—",d:"Перекинь полотенце через турник, держись за концы. Толщина заставляет кисть работать на максимум.",lvl:3},
+  {name:"CoC 2 (89 кг)",kg:"89",d:"Середина пути. Кто закрывает CoC 2 — гнёт гвозди и держит2 минуты без проблем.",lvl:3},
+  {name:"Труба 25 мм / газовый ключ",kg:"—",d:"Толстый диаметр — «мёртвая» хватка. Тут без CoC 2.5–3 не обойтись.",lvl:4},
+  {name:"CoC 3 (127 кг)",kg:"127",d:"Порог элиты. Одной рукой закрывают единицы.",lvl:4},
+  {name:"CoC 3.5 обеими руками",kg:"147",d:"Рубеж Юрковца — сертифицированное закрытие, не один случайный раз.",lvl:5},
+  {name:"Динамометр GM150 — рекорд",kg:"—",d:"Чистое сжатие. Юрковец держит абсолютный мировой рекорд.",lvl:5}
+];
+var COC={0.5:37,1:62,1.5:79,2:89,2.5:107,3:127,3.5:147,4:165};
+var PROG=[
+  {t:"1. Вис 60 сек + CoC 0.5",w:"2–3 нед",d:"Просто виси 60 сек и закрывай лёгкий эспандер. Цель — регулярность, не вес."},
+  {t:"2. Вис2 мин + CoC 1",w:"4–6 нед",d:"Добавляй по 10 сек в неделю. CoC 1 (62 кг) закрывается чисто."},
+  {t:"3. Полотенце + гвоздь 20×3",w:"6–8 нед",d:"Вис на полотенце30 сек, потом скрутка гвоздя. Первое железо гнётся."},
+  {t:"4. CoC 2 (89 кг) + ключ 17",w:"8–12 нед",d:"Середина пути. Ключ гнётся с упором, эспандер закрывается без читинга."},
+  {t:"5. CoC3 (127 кг) + труба 25 мм",w:"4–6 мес",d:"Порог элиты. Толстый диаметр + чистое закрытие 127 кг."},
+  {t:"6. CoC 3.5 обеими руками",w:"1–2 года",d:"Рубеж Юрковца. Не «один раз повезло», а сертифицированное закрытие."}
+];
+
+function buildTricks(){
+  var box=$("trickGrid"); if(!box) return;
+  TRICKS.forEach(function(t){
+    var d=document.createElement("div");
+    d.className="grid2-item";
+    var cls=t.lvl>=4?"var(--red)":(t.lvl>=3?"var(--green)":(t.lvl>=2?"#5b9bd0":"var(--gold)"));
+    d.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="width:14px;height:14px;border-radius:50%;background:'+cls+';display:inline-block"></span><b style="color:'+cls+'">'+esc(t.name)+'</b></div><div style="color:var(--steel);font-size:.86rem;line-height:1.5">'+esc(t.d)+'</div>';
+    box.appendChild(d);
+  });
+}
+function buildProg(){
+  var box=$("progSteps"); if(!box) return;
+  box.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:12px;";
+  PROG.forEach(function(p,i){
+    var d=document.createElement("div");
+    d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2);";
+    d.innerHTML='<div style="font-weight:800;color:var(--gold);margin-bottom:4px">'+esc(p.t)+'</div><div style="color:var(--muted);font-size:.78rem;margin-bottom:6px">'+esc(p.w)+'</div><div style="color:var(--steel);font-size:.86rem;line-height:1.5">'+esc(p.d)+'</div>';
+    box.appendChild(d);
+  });
+}
+function lvlLabel(lvl){
+  if(lvl>=5) return "элитный (CoC 3.5+)";
+  if(lvl>=4) return "продвинутый";
+  if(lvl>=3) return "уверенный";
+  if(lvl>=2) return "начинающий+";
+  return "начинающий";
+}
+function lvlColor(lvl){
+  if(lvl>=5) return "var(--red)";
+  if(lvl>=4) return "var(--green)";
+  if(lvl>=3) return "#5b9bd0";
+  return "var(--gold)";
+}
+$("gGo").addEventListener("click",function(){
+  var vis=parseFloat($("gVis").value), kg=parseFloat($("gKg").value), coc=$("gCoc").value;
+  var box=$("gResult");
+  var score=0, maxLvl=1;
+  if(vis>=30) score+=1; if(vis>=60) score+=1; if(vis>=120) score+=2; if(vis>=180) score+=1;
+  if(!isNaN(kg)&&kg>0){ if(kg>=62) score+=1; if(kg>=89) score+=1; if(kg>=127) score+=2; if(kg>=147) score+=1; }
+  if(coc!=="-"&&COC[parseFloat(coc)]){ var v=COC[parseFloat(coc)]; if(v>=62) score+=1; if(v>=89) score+=1; if(v>=127) score+=2; if(v>=147) score+=1; }
+  maxLvl=Math.min(5,Math.max(1,Math.floor(score/2)+1));
+  var html='<b style="color:'+lvlColor(maxLvl)+'">Уровень: '+lvlLabel(maxLvl)+'</b><br>';
+  if(!isNaN(vis)&&vis>0){ html+='Вис '+vis+' сек — '+(vis>=180?'уже «три минуты», железный уровень':(vis>=120?'серьёзно, предплечья растут':(vis>=60?'база есть':'начинаем с 60 сек')))+'.<br>'; }
+  var needVis=maxLvl>=5?180:(maxLvl>=4?120:(maxLvl>=3?60:30));
+  if(!isNaN(vis)&&vis>0&&vis<needVis){ html+='До «'+lvlLabel(maxLvl+1)+'» по вису: '+(needVis-vis)+' сек.<br>'; }
+  var needKg=maxLvl>=5?147:(maxLvl>=4?127:(maxLvl>=3?89:62));
+  var curKg=!isNaN(kg)&&kg>0?kg:(coc!=="-"&&COC[parseFloat(coc)]?COC[parseFloat(coc)]:null);
+  if(curKg!=null&&curKg>0){ html+='Эспандер '+curKg+' кг — '+lvlLabel(maxLvl)+'. '; if(curKg<needKg){ html+='До «'+lvlLabel(maxLvl+1)+'»: '+(needKg-curKg)+' кг ('+(Math.round((needKg-curKg)/5))+' шагов по 5 кг).'; } else { html+='Это уже уровень следующего рубежа.'; } html+='<br>'; }
+  if(maxLvl<5){ html+='<span style="color:var(--muted)">Путь: вис '+needVis+' сек + эспандер '+needKg+' кг. Как у Блуда — система, не дар.</span>'; }
+  else { html+='<span style="color:var(--gold)">Это рубеж Юрковца. CoC 3.5 обеими руками — сертифицированно, а не один раз.</span>'; }
+  box.innerHTML=html;
+});
+buildTricks(); buildProg();
+</script>
+</body>
+</html>
