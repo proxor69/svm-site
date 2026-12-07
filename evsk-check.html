@@ -60,7 +60,7 @@
         <label>Пол</label>
         <select id="eSex"><option value="m">Мужчина</option><option value="w">Женщина</option></select>
         <label>Весовая категория, кг</label>
-        <select id="eWc">
+        <select id="eWc"></select>
           <option value="55">55</option><option value="60">60</option><option value="65">65</option><option value="70">70</option><option value="73">73</option><option value="75">75</option><option value="83" selected>83</option><option value="85">85</option><option value="93">93</option><option value="95">95</option><option value="105">105</option><option value="110">110</option><option value="110+">110+</option><option value="120+">120+</option>
         </select>
         <label>Твой результат (кг / подъёмов)</label>
@@ -170,11 +170,39 @@ var EVSK={
 };
 var RANK=["МСМК","МС","КМС","I","II","III","1 юн","2 юн","3 юн"];
 var KEY=["msmk","ms","kms","i","ii","iii","1y","2y","3y"];
+function wcOptions(disc,sex){
+  var rows=EVSK[disc][sex], seen=[], out=[];
+  for(var i=0;i<rows.length;i++){
+    var k=String(rows[i][0]);
+    if(seen.indexOf(k)<0){ seen.push(k); out.push(k); }
+  }
+  return out;
+}
+function fillWc(){
+  var disc=$("eDisc").value, sex=$("eSex").value, sel=$("eWc");
+  var opts=wcOptions(disc,sex);
+  var cur=sel.value;
+  sel.innerHTML="";
+  var picked=null;
+  for(var i=0;i<opts.length;i++){
+    var o=document.createElement("option");
+    o.value=opts[i]; o.textContent=opts[i];
+    sel.appendChild(o);
+    if(opts[i]===cur) picked=cur;
+  }
+  if(picked) sel.value=picked;
+  else if(opts.length) sel.value=opts[Math.floor(opts.length/2)];
+}
+$("eDisc").addEventListener("change",fillWc);
+$("eSex").addEventListener("change",fillWc);
 
 function findRow(disc,sex,wc){
   var rows=EVSK[disc][sex];
   for(var i=0;i<rows.length;i++){ if(String(rows[i][0])===String(wc)) return rows[i]; }
-  return null;
+  // точного веса нет — ближайшая категория вверх (чтобы не было ложного «нет категории»)
+  var best=null,bestK=1e9;
+  for(var j=0;j<rows.length;j++){ var k=parseFloat(rows[j][0]); if(!isNaN(k)&&k>=parseFloat(wc)&&k<bestK){ bestK=k; best=rows[j]; } }
+  return best;
 }
 function fmtNum(v){ return v==null?"—":(Number.isInteger(v)?v:v.toFixed(1)); }
 
@@ -241,9 +269,9 @@ $("dAdd").addEventListener("click",function(){
   msg.textContent="Записано: "+disc+" "+val+" ("+date+").";
   msg.className="note ok";
   $("dVal").value="";
-  renderLog();
+  fillWc(); renderLog();
 });
-renderLog();
+fillWc(); renderLog();
 </script>
 </body>
 </html>
