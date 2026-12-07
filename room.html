@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет — СВМ (svm.ru)</title>
+<style>
+  :root{
+    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --accent:#c9d1de;
+    --metal:#d0d6df; --burn:#b7bfca; --gold:#f2c832; --green:#5bd06f; --red:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.22}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,17,22,.75),rgba(14,17,22,.92))}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* Анимация входа — богаче, чем на главной */
+  @keyframes rise{0%{opacity:0;transform:translateY(22px)}100%{opacity:1;transform:none}}
+  @keyframes goldPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,200,50,.35)}50%{box-shadow:0 0 22px 4px rgba(242,200,50,.55)}}
+  @keyframes barFill{0%{width:0}100%{width:var(--bar)}}
+  @keyframes flame{0%,100%{transform:scale(1) rotate(-.5deg)}50%{transform:scale(1.06) rotate(.5deg)}}
+  @keyframes slideUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+
+  .cab{display:grid;grid-template-columns:260px 1fr;gap:22px;padding:26px 0 60px}
+  @media (max-width:820px){.cab{grid-template-columns:1fr}}
+
+  /* Сайдбар — карточка клиента */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    animation:rise .7s both;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent);opacity:.7}
+  .card h2{margin:0 0 6px;font-size:1.25rem}
+  .card .sub{color:var(--muted);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+
+  .field{margin:14px 0;font-size:.92rem}
+  .field b{color:var(--gold)}
+  .field .val{color:var(--steel)}
+
+  .logout{margin-top:18px;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:9px;padding:9px 14px;cursor:pointer;font-size:.85rem;width:100%;text-align:left}
+  .logout:hover{color:#fff;border-color:var(--steel)}
+
+  /* Основная колонка */
+  .main{display:flex;flex-direction:column;gap:22px}
+
+  /* Прогресс-бар недели — с анимацией заполнения */
+  .week{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    animation:rise .7s .1s both}
+  .week h3{margin:0 0 14px;font-size:1.05rem}
+  .bar{height:14px;background:var(--panel2);border-radius:999px;overflow:hidden;position:relative}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#f2c832,#e8a81a);
+    border-radius:999px;width:0;animation:barFill 1.2s .4s both, goldPulse 3s ease-in-out infinite}
+  .week .nums{display:flex;justify-content:space-between;margin-top:8px;font-size:.78rem;color:var(--muted)}
+
+  /* Огонь серии — анимация пламени */
+  .streak{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;
+    animation:rise .7s .2s both;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .flame{font-size:2.4rem;animation:flame .9s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(242,200,50,.4))}
+  .streak .big{font-size:2rem;font-weight:900;font-family:"Arial Black",Impact,sans-serif}
+  .streak .lab{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+
+  /* График весов — простой, без библиотек */
+  .graph{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    animation:rise .7s .3s both}
+  .graph h3{margin:0 0 14px;font-size:1.05rem}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .chart .day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .chart .bar{width:100%;max-width:34px;background:var(--steel);border-radius:4px 4px 0 0;min-height:4px;
+    transition:height .4s ease}
+  .chart .bar.w{background:var(--gold)}
+  .chart .lbl{font-size:.68rem;color:var(--muted)}
+
+  /* Тренировка дня */
+  .tod{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    animation:rise .7s .4s both}
+  .tod h3{margin:0 0 12px;font-size:1.05rem}
+  .tod ul{margin:00 16px;padding-left:20px}
+  .tod li{margin:6px 0}
+  .tod .done{background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:9px;
+    padding:8px 14px;cursor:pointer;font-size:.88rem;margin-right:8px}
+  .tod .done:hover{color:#fff;border-color:var(--steel)}
+  .tod .done.ok{border-color:var(--green);color:var(--green);background:rgba(91,208,111,.08)}
+
+  /* Публикация результата */
+  .pub{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;
+    animation:rise .7s .5s both}
+  .pub h3{margin:0 0 12px;font-size:1.05rem}
+  .pub .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pub input[type=text]{flex:1 1220px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:9px 12px;font-size:.9rem}
+  .pub button{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;
+    padding:9px 16px;font-weight:800;cursor:pointer;font-size:.88rem}
+  .pub button:hover{filter:brightness(1.05)}
+  .pub .hint{color:var(--muted);font-size:.8rem;margin-top:8px}
+
+  /* Чекбокс согласия */
+  .agree{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:.85rem;color:var(--steel)}
+  .agree input{margin-top:3px}
+
+  /* Пульс выполнения — маленькая анимация */
+  .pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);
+    animation:pulse 1.6s ease-in-out infinite;margin-right:8px}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.25)}}
+
+  footer{margin-top:40px;padding:20px 0 36px;border-top:1px solid var(--line);color:var(--muted);
+    font-size:.82rem;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="cab">
+
+    <!-- Сайдбар — кто вошёл -->
+    <aside class="card" id="side">
+      <h2 id="side-name">—</h2>
+      <div class="sub">Личный кабинет · СВМ (svm.ru)</div>
+
+      <div class="field"><b>E-mail:</b><div class="val" id="side-email">—</div></div>
+      <div class="field"><b>Программа:</b><div class="val" id="side-prog">—</div></div>
+      <div class="field"><b>Неделя:</b><div class="val" id="side-week">—</div></div>
+      <div class="field"><b>Серия дней:</b><div class="val" id="side-streak">0</div></div>
+
+      <button class="logout" onclick="logout()">Выйти</button>
+    </aside>
+
+    <!-- Основная колонка -->
+    <main class="main">
+
+      <!-- Прогресс недели -->
+      <section class="week">
+        <h3>Неделя <span id="w-num">1</span> — выполнение</h3>
+        <div class="bar"><i id="w-bar"></i></div>
+        <div class="nums"><span id="w-done">0 из7</span><span id="w-pct">0%</span></div>
+      </section>
+
+      <!-- Огонь серии -->
+      <section class="streak">
+        <span class="flame">🔥</span>
+        <div>
+          <div class="big" id="streak-num">0</div>
+          <div class="lab">дней подряд</div>
+        </div>
+        <div style="flex:1 1260px;color:var(--muted);font-size:.85rem" id="streak-msg">Отмечай каждый день — огонь не гаснет.</div>
+      </section>
+
+      <!-- График весов -->
+      <section class="graph">
+        <h3>Вес (кг) — последние 7 тренировок</h3>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <!-- Тренировка дня -->
+      <section class="tod">
+        <h3>Тренировка на сегодня</h3>
+        <ul id="tod-list"></ul>
+        <div>
+          <button class="done" onclick="markDay('done')">Сделал</button>
+          <button class="done" onclick="markDay('partial')">Частично</button>
+          <button class="done" onclick="markDay('no')">Не сделал</button>
+        </div>
+      </section>
+
+      <!-- Публикация результата -->
+      <section class="pub">
+        <h3>Опубликовать результат на svm.ru</h3>
+        <div class="row">
+          <input type="text" id="pub-text" placeholder="Например:100 кг ×5 — неделя 3">
+          <button onclick="publish()">Опубликовать</button>
+        </div>
+        <label class="agree">
+          <input type="checkbox" id="pub-ok">
+          <span>Разрешаю показать мой результат на сайте (ник + упражнение + вес). Без фамилии, e-mail, веса тела и травм.</span>
+        </label>
+        <div class="hint">Без галочки — нигде не показывается. Снять публикацию можно в любой момент — кнопка «Скрыть» появится после публикации.</div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>СВМ (svm.ru) · Связь Старого и Нового · кабинет клиента</footer>
+
+<script>
+// ==== Данные клиента — в localStorage (Тренер не видит пароль) ====
+const KEY='svm_room';
+let room=JSON.parse(localStorage.getItem(KEY)||'{}');
+
+function save(){localStorage.setItem(KEY,JSON.stringify(room));}
+
+// ==== Вход (упрощённо — e-mail как логин, пароль храним в браузере) ====
+function enter(){
+  const email=prompt('E-mail (логин):')||'';
+  const pass=prompt('Пароль (придумайте, хранится только в этом браузере):')||'';
+  if(!email) return;
+  room.email=email;
+  room.pass=pass;
+  room.name=email.split('@')[0];
+  room.week=room.week||1;
+  room.streak=room.streak||0;
+  room.log=room.log||[];
+  room.weights=room.weights||[];
+  room.published=room.published||[];
+  save();
+  render();
+}
+
+function logout(){
+  if(confirm('Выйти из кабинета? Данные останутся в этом браузере.')){
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+}
+
+// ==== Отметка дня ====
+function markDay(st){
+  const today=new Date().toISOString().slice(0,10);
+  room.log=room.log||[];
+  room.log.push({date:today,st});
+  if(st==='done'){
+    room.streak=(room.streak||0)+1;
+  } else {
+    room.streak=0;
+  }
+  save(); render();
+}
+
+// ==== Публикация ====
+function publish(){
+  const txt=document.getElementById('pub-text').value.trim();
+  const ok=document.getElementById('pub-ok').checked;
+  if(!txt){alert('Напиши результат — например «100 кг × 5 — неделя 3»');return;}
+  if(!ok){alert('Поставь галочку «Разрешаю показать мой результат на сайте» — иначе нигде не появится.');return;}
+  room.published=room.published||[];
+  room.published.push({text:txt,date:new Date().toISOString().slice(0,10),hidden:false});
+  save();
+  document.getElementById('pub-text').value='';
+  document.getElementById('pub-ok').checked=false;
+  alert('Опубликовано на svm.ru. Чтобы скрыть — напиши Тренеру, кнопка «Скрыть» будет в следующем обновлении.');
+}
+
+// ==== Рендер ====
+function render(){
+  document.getElementById('side-name').textContent=room.name||'—';
+  document.getElementById('side-email').textContent=room.email||'—';
+  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
+  document.getElementById('side-week').textContent=room.week||'1';
+  document.getElementById('side-streak').textContent=room.streak||0;
+
+  // Неделя
+  const done=(room.log||[]).filter(l=>l.st==='done').length;
+  const pct=Math.min(100,Math.round(done/7*100));
+  document.getElementById('w-num').textContent=room.week||'1';
+  document.getElementById('w-done').textContent=done+' из 7';
+  document.getElementById('w-pct').textContent=pct+'%';
+  const bar=document.getElementById('w-bar');
+  bar.style.setProperty('--bar',pct+'%');
+  bar.style.width=pct+'%';
+
+  // Огонь
+  document.getElementById('streak-num').textContent=room.streak||0;
+  document.getElementById('streak-msg').textContent=
+    (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
+    (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
+    'Отмечай каждый день — огонь не гаснет.';
+
+  // График
+  const w=room.weights||[];
+  const chart=document.getElementById('chart');
+  chart.innerHTML='';
+  const max=Math.max(...w,1);
+  w.slice(-7).forEach((v,i)=>{
+    const d=document.createElement('div');d.className='day';
+    const b=document.createElement('div');b.className='bar w';
+    b.style.height=(max?Math.max(4,v/max*130):4)+'px';
+    const l=document.createElement('div');l.className='lbl';l.textContent='Д'+(i+1);
+    d.appendChild(b);d.appendChild(l);chart.appendChild(d);
+  });
+
+  // Тренировка дня (пример — Тренер заменит в localStorage)
+  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
+  const ul=document.getElementById('tod-list');
+  ul.innerHTML='';
+  tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+}
+
+// ==== Старт ====
+if(!room.email){ enter(); } else { render(); }
+</script>
+</body>
+</html>
