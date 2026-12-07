@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Результаты клиентов — СВМ (svm.ru)</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;
+    --ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.2}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,17,22,.82),rgba(14,17,22,.94))}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 70px}
+
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px;padding-bottom:16px;
+    border-bottom:1px solid var(--line)}
+  .brand img{height:48px;width:48px;object-fit:contain;border-radius:10px;
+    border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .brand .name{font-weight:800;font-size:1.25rem}
+  .brand .sub{display:block;font-size:.7rem;font-weight:600;color:var(--muted);
+    letter-spacing:.14em;text-transform:uppercase}
+
+  h1{margin:0 04px;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.08;font-weight:900;
+    font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;text-transform:uppercase}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;
+    position:relative;overflow:hidden;animation:rise .6s both}
+  @keyframes rise{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent)}
+  .card .who{font-weight:800;font-size:1.05rem}
+  .card .when{color:var(--muted);font-size:.78rem;margin-top:2px}
+  .card .res{margin-top:12px;font-size:1.02rem;color:#fff}
+  .card .week{margin-top:8px;font-size:.8rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+  .empty{color:var(--muted);text-align:center;padding:40px 0;font-size:.95rem}
+
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.82rem;text-align:center}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <div><span class="name">СВМ</span><span class="sub">Связь Старого и Нового · svm.ru</span></div>
+  </div>
+
+  <span class="kicker">Результаты клиентов</span>
+  <h1>Кто выложил себя — тот на сайте</h1>
+  <p style="color:var(--steel);max-width:640px">Сюда попадают только те, кто в Личном кабинете нажал «Опубликовать» и поставил галочку. Без галочки — нигде не показывается. Кнопок у клиента нет — галерею ведёт Тренер.</p>
+
+  <div class="grid" id="list">
+    <div class="empty">Пока пусто. Первый результат появится, когда клиент нажмёт «Опубликовать» в своём кабинете.</div>
+  </div>
+</div>
+
+<footer>СВМ (svm.ru) · Связь Старого и Нового · результаты клиентов</footer>
+
+<script>
+// ==== Тренер переносит сюда вручную — из localStorage комнаты клиента ====
+// Формат: массив {who, when, res, week}. Тренер заполняет. Клиент кнопок не имеет.
+const results = [
+  // Пример (Тренер удалит и заменит реальными):
+  // {who:"Иван", when:"07.12.2026", res:"100 кг × 5 — неделя 3", week:"Неделя 3"}
+];
+
+// ==== Рендер ====
+const list = document.getElementById('list');
+if(results.length===0){
+  list.innerHTML = '<div class="empty">Пока пусто. Первый результат появится, когда клиент нажмёт «Опубликовать» в своём кабинете.</div>';
+} else {
+  list.innerHTML = '';
+  results.forEach(r=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML = `<div class="who">${r.who}</div><div class="when">${r.when}</div>
+      <div class="res">${r.res}</div><div class="week">${r.week||'Неделя 1'}</div>`;
+    list.appendChild(c);
+  });
+}
+</script>
+</body>
+</html>
