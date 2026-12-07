@@ -187,7 +187,7 @@ $("eGo").addEventListener("click",function(){
   var discName=$("eDisc").options[$("eDisc").selectedIndex].text.split(" (")[0];
   // первая недостигнутая ступень сверху вниз
   var hit=null;
-  for(var k=0;k<KEY.length;k++){ if(row[1+k]!=null && val>=row[1+k]){ hit=k; } }
+  for(var k=0;k<KEY.length;k++){ if(row[1+k]!=null && val>=row[1+k]){ hit=k; break; } }
   var rankName=hit==null?"нет разряда":RANK[hit];
   var nextIdx=hit==null?0:(hit+1);
   var nextVal=row[1+nextIdx];
