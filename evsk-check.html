@@ -190,6 +190,8 @@ $("eGo").addEventListener("click",function(){
   for(var k=0;k<KEY.length;k++){ if(row[1+k]!=null && val>=row[1+k]){ hit=k; break; } }
   var rankName=hit==null?"нет разряда":RANK[hit];
   var nextIdx=hit==null?0:(hit+1);
+  // следующая НЕДОСТИГНУТАЯ ступень (сверху), а не просто hit+1
+  for(var nk=(hit==null?0:hit+1);nk<KEY.length;nk++){ if(row[1+nk]!=null && val>=row[1+nk]){ nextIdx=nk; } else { nextIdx=nk; break; } }
   var nextVal=row[1+nextIdx];
   var cls=hit>=2?"var(--green)":hit>=1?"var(--gold)":"var(--steel)";
   var html='<div class="big" style="color:'+cls+'">'+esc(rankName)+'</div>';
