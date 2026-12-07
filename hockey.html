@@ -276,12 +276,36 @@ function buildMoves(){
     box.appendChild(d);
   });
 }
+var animTimer=null, animStep=0;
+function setPuck(x,y,t){ var p=document.getElementById("puck"); if(p){ p.style.transitionDuration=(t||0.5)+"s"; p.style.left=x+"%"; p.style.top=y+"%"; } }
+function say(html){ var b=document.getElementById("mvNote"); if(b){ b.innerHTML=html; } }
+function cls(){ TOKENS.forEach(function(t){ t.el.style.boxShadow="0 8px20px rgba(0,0,0,.5)"; }); }
+function shine(id){ var t=TOKENS[id]; if(t){ t.el.style.boxShadow="0 0 0 3px var(--gold),08px20px rgba(0,0,0,.5)"; } }
+function moveToken(id,x,y,t){ var tk=TOKENS[id]; if(tk){ tk.el.style.transitionDuration=(t||0.4)+"s"; tk.el.style.left=x+"%"; tk.el.style.top=y+"%"; } }
+
+// Анимированный розыгрыш матча: вбрасывание -> пас -> проход -> бросок -> (вратарь) -> гол/сейв
+var SCRIPT=[
+  {t:0.2,run:function(){ cls(); setPuck(50,50,0.4); say('<b style="color:var(--gold)">Вбрасывание</b> — центр выигрывает шайбу. Токены на местах.'); shine(0); }},
+  {t:0.9,run:function(){ moveToken(0,46,48,0.5); shine(6); say('<b style="color:var(--gold)">Пас на крайнего</b> — синий защитник (№7) давит, центр отдаёт влево.'); }},
+  {t:1.6,run:function(){ setPuck(38,36,0.5); shine(1); say('<b style="color:var(--gold)">Проход по флангу</b> — крайний (золото №2) принимает и рвёт вдоль борта.'); }},
+  {t:2.4,run:function(){ setPuck(66,42,0.6); shine(3); say('<b style="color:#5b9bd0">Силовой приём</b> — синий защитник (№4) встречает у борта, шайба уходит к центру.'); }},
+  {t:3.2,run:function(){ setPuck(52,48,0.5); moveToken(0,52,48,0.5); say('<b style="color:var(--gold)">Обводка 1-в-1</b> — центр возвращает шайбу и уходит от защитника.'); }},
+  {t:4.0,run:function(){ setPuck(72,26,0.7); shine(13); say('<b style="color:var(--gold)">Бросок в касание!</b> — one-timer с «пятачка», вратарь (синий №6) выкатывается.'); }},
+  {t:5.0,run:function(){ var rnd=Math.random(); if(rnd<0.5){ setPuck(86,50,0.5); say('<b style="color:var(--red)">ГОЛ!</b> — шайба в сетке. Хоккей — это три периода такой работы.'); } else { setPuck(84,46,0.4); shine(13); say('<b style="color:var(--gold)">Сейв вратаря!</b> — клюшка на лёд, угол закрыт. Буллит бы решил.'); } }},
+  {t:5.8,run:function(){ cls(); setPuck(50,50,0.6); TOKENS.forEach(function(t){ t.el.style.transitionDuration="0.6s"; t.el.style.left=t.x+"%"; t.el.style.top=t.y+"%"; }); say('<span style="color:var(--muted)">Розыгрыш окончен. Шайба в центре — жми ещё раз.</span>'); animStep=0; }}
+];
 function replay(){
-  var puck=document.getElementById("puck");
-  if(puck){ puck.style.left="50%"; puck.style.top="50%"; }
-  TOKENS.forEach(function(t){ t.el.style.left=t.x+"%"; t.el.style.top=t.y+"%"; t.el.style.boxShadow="0 8px20px rgba(0,0,0,.5)"; });
-  var box=document.getElementById("mvNote");
-  if(box){ box.innerHTML='<span style="color:var(--muted)">Вбрасывание в центре. Нажми приём или «Розыгрыш» ещё раз.</span>'; }
+  if(animTimer){ clearTimeout(animTimer); animTimer=null; }
+  cls(); setPuck(50,50,0.3);
+  TOKENS.forEach(function(t){ t.el.style.transitionDuration="0.3s"; t.el.style.left=t.x+"%"; t.el.style.top=t.y+"%"; });
+  var step=0, i=0;
+  function next(){
+    if(i>=SCRIPT.length){ animTimer=null; return; }
+    var s=SCRIPT[i];
+    animTimer=setTimeout(function(){ s.run(); i++; next(); }, s.t*1000 - (SCRIPT[i-1]?SCRIPT[i-1].t*1000:0));
+  }
+  // первая задержка от 0
+  (function kick(){ var s=SCRIPT[0]; animTimer=setTimeout(function(){ s.run(); i=1; next(); }, s.t*1000); })();
 }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
