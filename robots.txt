@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://proxor69.github.io/svm-site/sitemap.xml
+
+# Статические страницы сайта СВМ (личный проект).
+# Админ-панель не индексируется (noindex в meta страницы).
