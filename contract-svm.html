@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Договор СВМ (svm.ru) — индивидуальная программа тренировок</title>
+<style>
+  :root{
+    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; min-height:100vh;
+  }
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.18}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,17,22,.82),rgba(14,17,22,.94))}
+  .wrap{max-width:860px;margin:0 auto;padding:36px 20px 80px}
+
+  /* Фирменный знак СВМ — как на сайте */
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:18px;
+    border-bottom:1px solid var(--line)}
+  .brand img{height:52px;width:52px;object-fit:contain;border-radius:10px;
+    border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .brand .name{font-weight:800;font-size:1.3rem;letter-spacing:.02em}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);
+    letter-spacing:.14em;text-transform:uppercase}
+
+  h1{margin:0 0 6px;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;font-weight:900;
+    font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;text-transform:uppercase}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+  .doc{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:30px 34px;margin:22px 0;position:relative;overflow:hidden}
+  .doc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent);opacity:.7}
+  .doc h2{margin:0 0 12px;font-size:1.25rem;color:#fff}
+  .doc h3{margin:24px 0 10px;font-size:1.05rem;color:var(--gold)}
+  .doc p{margin:0 0 10px;color:var(--steel)}
+  .doc ul{margin:00 16px;padding-left:20px}
+  .doc li{margin:6px 0}
+  .doc b{color:var(--ink)}
+  .doc .num{color:var(--gold);font-weight:700;margin-right:8px}
+  .doc .warn{border-left:4px solid var(--gold);background:rgba(242,200,50,.06);
+    padding:14px 18px;border-radius:10px;color:#fff;margin:16px 0}
+  .doc .warn b{color:var(--gold)}
+
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.82rem;text-align:center}
+  .sig{margin-top:26px;display:flex;gap:30px;flex-wrap:wrap;font-size:.85rem;color:var(--steel)}
+  .sig b{color:var(--ink)}
+  @media (max-width:640px){.doc{padding:22px 20px}.sig{flex-direction:column;gap:12px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <div><span class="name">СВМ</span><span class="sub">Связь Старого и Нового · svm.ru</span></div>
+  </div>
+
+  <span class="kicker">Договор-оферта · примерный</span>
+  <h1>Индивидуальная программа тренировок</h1>
+
+  <div class="doc">
+    <h2>1. Стороны</h2>
+    <p><b>Исполнитель:</b> СВМ (svm.ru) — «Тренер».<br>
+    <b>Заказчик:</b> лицо, прошедшее регистрацию в Личном кабинете (room.html) и оплатившее программу — «Клиент».</p>
+
+    <h2>2. Предмет</h2>
+    <p>Тренер составляет Клиенту <b>индивидуальную программу тренировок</b> на 4 недели — по данным, которые Клиент указал при регистрации (возраст, пол, вес, опыт, травмы, цель, оборудование, дни в неделю).</p>
+    <p>Программа <b>не</b> медицинская услуга, не заменяет врача, ЛФК, физиотерапию.</p>
+
+    <h2>3. Что входит</h2>
+    <ul>
+      <li><span class="num">•</span>персональный план на 4 недели (упражнения, подходы, повторения, отдых, прогрессия);</li>
+      <li><span class="num">•</span>1 корректировка в неделю по отчётам Клиента (в Личном кабинете);</li>
+      <li><span class="num">•</span>ответы по технике — текстом (не голос, не видео);</li>
+      <li><span class="num">•</span>публикация результата Клиента на сайте svm.ru — <b>только с письменного согласия</b> (чекбокс в кабинете).</li>
+    </ul>
+
+    <h2>4. Чего НЕ входит — результат не магический</h2>
+    <div class="warn"><b>Важно.</b> Не гарантируется: конкретный вес, разряд, сантиметр, срок, место на соревнованиях. Не гарантируется отсутствие травм, боли, отката, плато. Не входит: питание, добавки, фармакология, врачебные назначения, очное сопровождение, звонки, выезд, страховка, ведение после 4 недель (продление — отдельным договором).</div>
+    <p>Клиент понимает: результат зависит от <b>его</b> сна, еды, восстановления, честности отчётов и генетики. Тренер отвечает за <b>качество плана</b>, а не за цифру на штанге.</p>
+
+    <h2>5. Сумма и оплата</h2>
+    <p>Стоимость 4-недельной программы: <b>______ рублей</b> (вписывается в Личном кабинете до оплаты). Оплата — переводом на реквизиты Тренера. Чек — на e-mail Клиента. <b>Оплата = полное согласие с этим договором.</b></p>
+    <p>Возврат — <b>только</b> если Тренер не составил Программу за 5 рабочих дней после оплаты. В остальных случаях возврата нет (план — интеллектуальный труд, не «абонемент в зал»).</p>
+
+    <h2>6. Как передаётся Программа</h2>
+    <p>Тренер выкладывает Программу в <b>Личный кабинет</b> Клиента (отдельная комната на svm.ru). Клиент получает уведомление в кабинете. Клиент отмечает процесс: «сделал / не сделал / частично», вес, повторения, самочувствие. Тренер видит отметки и раз в неделю корректирует.</p>
+
+    <h2>7. Личный кабинет — открытая версия</h2>
+    <p>У Клиента <b>нет кнопок публикации, нет админки, нет доступа к сайту</b> — только открытая версия комнаты: отметка дня, серия дней, график весов, текст тренировки от Тренера. Публикацию результата на svm.ru и выкладку тренировок <b>ведёт Тренер вручную</b> — со своей страницы (results.html). Клиент не может ничего изменить на сайте.</p>
+
+    <h2>8. Публикация результата</h2>
+    <p>Клиент <b>сам</b> нажимает «Опубликовать» в кабинете (чекбокс). Публикуется: имя (ник), упражнение, вес/повторения, неделя. <b>Не публикуется:</b> фамилия, e-mail, вес тела, травмы, возраст. Клиент может снять публикацию в любой момент. Тренер не публикует результат Клиента без нажатия Клиента — никогда.</p>
+
+    <h2>9. Срок и прекращение</h2>
+    <p>Договор действует 4 недели с первой выкладки Программы. Клиент может прекратить досрочно — без возврата (п.5). Тренер может прекратить досрочно — с возвратом за неиспользованные недели (пропорционально). После прекращения кабинет Клиента не удаляется — «архив» на 12 месяцев (видит только Клиент).</p>
+
+    <h2>10. Реквизиты</h2>
+    <p><b>Тренер:</b> СВМ (svm.ru) · e-mail для связи — в Личном кабинете (форма, не почта).<br>
+    <b>Клиент:</b> заполняются при регистрации в Личном кабинете (e-mail — единственный обязательный).</p>
+
+    <div class="sig">
+      <div><b>Тренер</b><br>СВМ (svm.ru)</div>
+      <div><b>Клиент</b><br>____________________</div>
+    </div>
+  </div>
+
+  <footer>СВМ (svm.ru) · Связь Старого и Нового · договор примерный — перед реальным использованием показать юристу · не является публичной офертой в смысле ст.437 ГК РФ до момента оплаты</footer>
+</div>
+
+</body>
+</html>
