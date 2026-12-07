@@ -293,7 +293,27 @@ function render(){
   tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
 }
 
-// ==== Старт ====
+// ==== Админ-панель (Тренер) — выкладывает тренировку в комнату ====
+function adminPanel(){
+  const key=prompt('Пароль тренера:')||'';
+  if(key!=='svm2026'){alert('Нет');return;}
+  const w=prompt('Упражнение + вес + подходы:')||'';
+  const prog=prompt('Название программы:')||'Базовая (4 недели)';
+  const week=prompt('Неделя (число):')||'1';
+  room.program=prog;
+  room.week=parseInt(week)||1;
+  room.tod=room.tod||[];
+  room.tod.push({text:w,date:new Date().toISOString().slice(0,10)});
+  save();
+  alert('Тренировка выложена в комнату клиента. Он увидит её при следующем входе.');
+}
+
+// Кнопка админа — внизу страницы (видна только после входа)
+const adminBtn=document.createElement('button');
+adminBtn.textContent='Тренеру: выложить тренировку';
+adminBtn.style.cssText='margin-top:14px;background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:9px;padding:8px 14px;cursor:pointer;font-size:.82rem';
+adminBtn.onclick=adminPanel;
+document.querySelector('.main').appendChild(adminBtn);
 if(!room.email){ enter(); } else { render(); }
 </script>
 </body>
