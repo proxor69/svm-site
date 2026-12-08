@@ -3,492 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<title>Панель управления — СВМ</title>
+<title>Тренер — все кабинеты · СВМ (svm.ru)</title>
 <style>
   :root{
-    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
-    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832; --red:#ff6b6b; --green:#5bd06f;
+    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832; --green:#5bd06f; --red:#ff6b6b;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;}
-  .wrap{max-width:980px;margin:0 auto;padding:26px 18px;}
-  h1{font-size:1.4rem;margin:0 0 6px;}
-  .sub{color:var(--muted);font-size:.9rem;margin-bottom:22px;}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px;}
-  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 6px;}
-  input[type=text],input[type=password],textarea,select{
-    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
-    border-radius:8px;padding:10px 12px;font-size:.95rem;margin-bottom:12px;}
-  textarea{min-height:180px;font-family:inherit;resize:vertical;}
-  .btn{background:var(--panel2);border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem;}
-  .btn:hover{background:rgba(242,200,50,.1);}
-  .btn.primary{background:var(--gold);color:#111;border-color:var(--gold);}
-  .btn.primary:hover{background:#ffd94a;}
-  .btn[disabled]{opacity:.5;cursor:not-allowed;}
-  .msg{margin-top:12px;font-size:.9rem;display:none;}
-  .msg.ok{display:block;color:var(--green);}
-  .msg.err{display:block;color:var(--red);}
-  .list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
-  .rowp{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 14px;cursor:pointer;}
-  .rowp:hover{border-color:var(--gold);}
-  .rowp .num{color:var(--gold);font-weight:700;flex:0 0 34px;}
-  .rowp .tt{flex:1;}
-  .rowp .cat{color:var(--muted);font-size:.8rem;}
-  .rowp.active{border-color:var(--gold);background:rgba(242,200,50,.06);}
-  .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
-  .toolbar button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:7px 11px;cursor:pointer;font-size:.9rem;}
-  .toolbar button:hover{border-color:var(--gold);}
-  .img-upload{display:inline-block;}
-  .note{font-size:.8rem;color:var(--muted);margin-top:6px;}
-  .hidden{display:none;}
-  .status{color:var(--muted);font-size:.85rem;margin-bottom:10px;}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.18}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,17,22,.82),rgba(14,17,22,.94))}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 80px}
+
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:16px;
+    border-bottom:1px solid var(--line)}
+  .brand img{height:48px;width:48px;object-fit:contain;border-radius:10px;
+    border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .brand .name{font-weight:800;font-size:1.25rem}
+  .brand .sub{display:block;font-size:.7rem;font-weight:600;color:var(--muted);
+    letter-spacing:.14em;text-transform:uppercase}
+
+  h1{margin:00 4px;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;font-weight:900;
+    font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;text-transform:uppercase}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+
+  .login{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;
+    max-width:480px;margin:18px 0}
+  .login input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:11px 12px;font-size:.95rem;margin:8px 0}
+  .login button{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;
+    padding:11px 16px;font-weight:800;cursor:pointer;margin-top:10px;width:100%}
+
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;
+    position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent)}
+  .card .who{font-weight:800;font-size:1.05rem}
+  .card .when{color:var(--muted);font-size:.78rem;margin-top:2px}
+  .card .tier{color:var(--gold);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+  .card .streak{color:var(--steel);font-size:.8rem;margin-top:4px}
+  .card .actions{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .card .btn{background:var(--panel2);border:1px solid var(--line);color:var(--steel);border-radius:8px;
+    padding:7px 12px;cursor:pointer;font-size:.8rem}
+  .card .btn:hover{color:#fff;border-color:var(--steel)}
+  .card .btn.ok{border-color:var(--green);color:var(--green)}
+  .card .btn.del{border-color:var(--red);color:var(--red)}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+
+  .modal{position:fixed;inset:0;background:rgba(6,8,12,.8);z-index:60;display:none;
+    align-items:center;justify-content:center;padding:20px}
+  .modal.open{display:flex}
+  .modal .doc{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:26px 28px;max-width:640px;width:100%;max-height:88vh;overflow:auto}
+  .modal .doc h3{margin:0 0 12px;color:var(--gold)}
+  .modal .doc label{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.06em;margin:12px 0 4px}
+  .modal .doc input,.modal .doc select,.modal .doc textarea{
+    width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:9px 10px;font-size:.9rem;font-family:inherit}
+  .modal .doc .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal .doc button{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:9px;
+    padding:10px 16px;font-weight:800;cursor:pointer;margin-top:14px}
+  .modal .doc .close{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:8px 14px;cursor:pointer;margin-left:8px}
+  .modal .doc .close:hover{color:#fff}
+
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.8rem;text-align:center}
+  @media (max-width:640px){.modal .doc .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
 <div class="wrap">
-  <h1>⚙️ Панель управления СВМ</h1>
-  <p class="sub">Только для владельца. Здесь можно изменить заголовок, категорию и текст статьи, вставить картинку и опубликовать правки навсегда.</p>
-
-  <!-- Вход -->
-  <div class="card" id="loginCard">
-    <label for="pass">Пароль владельца</label>
-    <input type="password" id="pass" placeholder="Введите пароль" autocomplete="off">
-    <label for="token">GitHub-токен для публикации (прав <b>contents</b>)</label>
-    <input type="password" id="token" placeholder="ghp_... (хранится только в этом браузере)" autocomplete="off">
-    <button class="btn primary" id="btnLogin">Войти в панель</button>
-    <div class="note">Токен нужен, чтобы панель могла публиковать правки в GitHub. Сохраняется только в этом браузере, в код сайта не попадает.</div>
-    <div class="msg" id="loginMsg"></div>
+  <div class="brand">
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <div><span class="name">СВМ · Тренер</span><span class="sub">Все кабинеты · svm.ru</span></div>
   </div>
 
-  <!-- Редактор -->
-  <div id="editor" class="hidden">
-    <div class="status" id="statusBar"></div>
-    <div class="card">
-      <label>Выберите статью</label>
-      <div class="list" id="postList"></div>
-    </div>
+  <span class="kicker">Админка Тренера</span>
+  <h1>Все кабинеты клиентов</h1>
 
-    <div class="card" id="editCard">
-      <label for="f_title">Заголовок</label>
-      <input type="text" id="f_title">
-      <label for="f_cat">Категория</label>
-      <input type="text" id="f_cat">
-      <label>Текст статьи (HTML)</label>
-      <div class="toolbar">
-        <button type="button" data-wrap="b">Жирный</button>
-        <button type="button" data-wrap="i">Курсив</button>
-        <button type="button" data-wrap="u">Подчёркнут</button>
-        <button type="button" data-tag="h2">Заголовок</button>
-        <button type="button" data-tag="p">Абзац</button>
-        <button type="button" data-list="ul">Список</button>
-      </div>
-      <span class="img-upload">
-        <button type="button" class="btn" id="btnImg">🖼 Вставить картинку</button>
-        <input type="file" id="fileImg" accept="image/*" class="hidden">
-        <button type="button" class="btn" id="btnVid">▶ Вставить видео</button>
-        <input type="file" id="fileVid" accept="video/mp4,video/webm,video/quicktime" class="hidden">
-      </span>
-      <textarea id="f_body" spellcheck="false"></textarea>
-      <div class="msg" id="editMsg"></div>
-      <button class="btn primary" id="btnSave">💾 Сохранить и опубликовать</button>
-    </div>
-
-    <div class="card" id="videoCard">
-      <h3 style="margin:0 0 10px;color:#fff">Видеоальбом</h3>
-      <p class="sub" style="margin:0 0 14px;color:var(--muted);font-size:.85rem">Добавьте ролик в ленту видео (страница «Видео»). Сначала загрузите файл кнопкой, затем заполните и нажмите сохранить.</p>
-      <label for="v_file">Видеофайл (mp4)</label>
-      <div>
-        <button type="button" class="btn" id="btnVidUp">⬆ Загрузить видеофайл</button>
-        <input type="file" id="fileVidUp" accept="video/mp4,video/webm,video/quicktime" class="hidden">
-        <span id="vFileState" class="muted" style="color:var(--muted);font-size:.85rem">файл не выбран</span>
-      </div>
-      <div style="height:10px"></div>
-      <label for="v_title">Название</label>
-      <input type="text" id="v_title" placeholder="Название ролика">
-      <label for="v_cat">Категория</label>
-      <input type="text" id="v_cat" placeholder="Тренировка / Техника / Идея…">
-      <label for="v_desc">Описание (необязательно)</label>
-      <textarea id="v_desc" placeholder="Короткое описание"></textarea>
-      <div class="msg" id="vMsg"></div>
-      <button class="btn primary" id="btnVidSave">➕ Добавить в ленту</button>
-      <div style="height:14px"></div>
-      <label>Уже в ленте</label>
-      <div class="list" id="vList"></div>
-    </div>
+  <div class="login" id="login-box">
+    <label>Пароль Тренера</label>
+    <input id="pass" type="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
   </div>
 
-  <!-- Выход -->
-  <p class="note" id="logoutWrap" style="margin-top:14px"><a href="#" id="btnLogout" style="color:var(--muted)">Выйти</a></p>
+  <div id="grid" class="list">
+    <div class="empty">Войди — увидишь все кабинеты, кто зарегистрировался.</div>
+  </div>
 </div>
 
+<div class="modal" id="modal">
+  <div class="doc">
+    <h3 id="m-title">Кабинет</h3>
+    <div id="m-body"></div>
+    <label>Тренировка на сегодня (выложить в кабинет)</label>
+    <textarea id="m-tod" rows="3" placeholder="Жим 70×5×5, тяга 80×5×5..."></textarea>
+    <label>Уровень</label>
+    <select id="m-tier">
+      <option value="1500">1 500 ₽ — Кабинет + 3 переписки/нед</option>
+      <option value="5000">5 000 ₽ — Сопровождение</option>
+    </select>
+    <div class="row">
+      <button onclick="saveClient()">Сохранить и выложить</button>
+      <button class="close" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<footer>СВМ (svm.ru) · Тренер · кабинеты клиентов — не для публикации</footer>
+
 <script>
-var REPO="proxor69/svm-site";
-var OWNER="proxor69";
-var BRANCH="master";
-var ADMIN_HASH = "0f7e28dceca967dbff87129c85b405fe4e94aeb57cfb6ce2b0cfe7a129e183ef";
-var token = null;
-var posts=[];
+const PASS='SvM2026!'; // смени при реальном использовании — это статика, не бэкенд
+const PREFIX='svm_room_';
+let rooms=[]; let current='';
 
-function sha256(str){
-  var buffer=new TextEncoder().encode(str);
-  return crypto.subtle.digest("SHA-256", buffer).then(function(h){
-    return Array.from(new Uint8Array(h)).map(function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
-  });
+function login(){
+  const p=document.getElementById('pass').value;
+  if(p!==PASS){alert('Нет');return;}
+  document.getElementById('login-box').style.display='none';
+  loadRooms();
 }
 
-function $(id){return document.getElementById(id);}
-
-var loginCard=$("loginCard"), editor=$("editor");
-
-// Сериализация body и полей в корректный JS-текст для data.js
-function q(s){ return JSON.stringify(String(s)); }
-function serializePosts(){
-  var lines = posts.map(function(p){
-    return "    {id:"+p.id+", num:"+q(p.num)+", title:"+q(p.title)+", cat:"+q(p.cat)+",\n"+
-           "     body:"+q(p.body)+"}";
-  });
-  return "var POSTS=[\n"+lines.join(",\n")+",\n  ];";
-}
-
-function show(elm, text, ok){
-  elm.textContent=text;
-  elm.className="msg "+(ok?"ok":"err");
-}
-
-async function ghFetch(path, method, body){
-  var r=await fetch("https://api.github.com/repos/"+REPO+path, {
-    method:method || "GET",
-    headers:{
-      "Authorization":"Bearer "+token,
-      "Accept":"application/vnd.github+json"
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if(!r.ok){
-    var t="";
-    try{ t=(await r.json()).message; }catch(e){}
-    throw new Error("GitHub API "+r.status+": "+(t||("status "+r.status)));
-  }
-  return r.status===204 ? null : r.json();
-}
-
-async function loadPosts(){
-  // Получаем текущий data.js (с ветки master) и выполняем его в этом контексте
-  var r=await ghFetch("/contents/data.js?ref="+BRANCH);
-  var src=base64ToUtf8(r.content);
-  // Извлекаем массив POSTS (срезаем BOM, если есть)
-  var m=src.replace(/^\uFEFF/,"").replace(/^var POSTS=/,"").trim();
-  m=m.replace(/;\s*$/,"");
-  window.POSTS=undefined;
-  (0,eval)("window.POSTS = "+m+";");
-  posts=window.POSTS||[];
-  window.POSTS=null;
-}
-function base64ToUtf8(b64){
-  var bin=atob(b64);
-  var bytes=new Uint8Array(bin.length);
-  for(var i=0;i<bin.length;i++){ bytes[i]=bin.charCodeAt(i) & 0xff; }
-  return new TextDecoder("utf-8").decode(bytes);
-}
-
-function renderPostList(){
-  var box=$("postList");
-  box.innerHTML="";
-  posts.forEach(function(p){
-    var el=document.createElement("div");
-    el.className="rowp";
-    el.innerHTML='<span class="num">'+p.id+'</span><span class="tt">'+esc(p.title)+'</span><span class="cat">'+esc(p.cat)+'</span>';
-    el.addEventListener("click",function(){ selectPost(p.id); });
-    box.appendChild(el);
-  });
-}
-function esc(s){ s=String(s==null?"":s); return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-
-var current=null;
-function selectPost(id){
-  current=posts.find(function(p){return p.id===id;});
-  if(!current)return;
-  var rows=document.querySelectorAll(".rowp");
-  rows.forEach(function(r,i){ r.classList.toggle("active", posts[i].id===id); });
-  $("f_title").value=current.title;
-  $("f_cat").value=current.cat;
-  $("f_body").value=current.body;
-  $("editMsg").className="msg";
-}
-function getSelectedFromEditor(){
-  current.title=$("f_title").value.trim()||current.title;
-  current.cat=$("f_cat").value.trim()||current.cat;
-  current.body=$("f_body").value;
-}
-
-// Тулбар: обёртка тегами вокруг выделения
-document.querySelectorAll(".toolbar [data-wrap]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var tag=b.getAttribute("data-wrap"); wrap("<"+tag+">","</"+tag+">");
-  });
-});
-document.querySelectorAll(".toolbar [data-tag]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var tag=b.getAttribute("data-tag");
-    if(tag==="h2"){ insert("\n<h2>Заголовок</h2>\n"); }
-    else if(tag==="p"){ insert("\n<p>Абзац</p>\n"); }
-  });
-});
-document.querySelectorAll(".toolbar [data-list]").forEach(function(b){
-  b.addEventListener("click",function(){
-    insert("\n<ul><li>Пункт</li></ul>\n");
-  });
-});
-function insert(txt){
-  var ta=$("f_body"), s=ta.selectionStart, e=ta.selectionEnd;
-  ta.value=ta.value.slice(0,s)+txt+ta.value.slice(e);
-  ta.selectionStart=ta.selectionEnd=s+txt.length;
-  ta.focus();
-}
-function wrap(a,b){
-  var ta=$("f_body"), s=ta.selectionStart, e=ta.selectionEnd, sel=ta.value.slice(s,e);
-  ta.value=ta.value.slice(0,s)+a+sel+b+ta.value.slice(e);
-  var ns=s+a.length+sel.length+b.length;
-  ta.selectionStart=ta.selectionEnd=ns;
-  ta.focus();
-}
-
-// Вставка картинки: загрузить файл в репозиторий img/ и вставить <img>
-$("btnImg").addEventListener("click",function(){$("fileImg").click();});
-$("fileImg").addEventListener("change",async function(){
-  var file=this.files[0];
-  if(!file){return;}
-  if(!current){ show($("editMsg"),"Сначала выберите статью.",false); return; }
-  var m=(current.id)+"-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
-  show($("editMsg"),"Загружаю картинку…",true);
-  $("btnSave").disabled=true;
-  try{
-    var data=await file.arrayBuffer();
-    var b64=uint8ToB64(new Uint8Array(data));
-    var path="img/"+m;
-    // проверим на существование
-    var sha=null;
-    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
-    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
-      message:"Добавлено изображение "+m, content:b64, branch:BRANCH, sha:sha||undefined
-    });
-    var imgTag="<img src=\"img/"+m+"\" alt=\"\">";
-    // вставим в начало тела или под заголовок
-    current.body="<p>"+imgTag+"</p>\n"+current.body;
-    $("f_body").value=current.body;
-    show($("editMsg"),"Картинка загружена и вставлена. Нажмите «Сохранить и опубликовать».",true);
-  }catch(err){
-    show($("editMsg"),"Ошибка загрузки картинки: "+err.message,false);
-  }finally{
-    $("btnSave").disabled=false;
-    this.value="";
-  }
-});
-function uint8ToB64(u8){
-  var CHUNK=0x8000, chunks=[];
-  for(var i=0;i<u8.length;i+=CHUNK){ chunks.push(String.fromCharCode.apply(null,u8.subarray(i,i+CHUNK))); }
-  return btoa(chunks.join(""));
-}
-
-// Вставка видео: загрузить mp4 в репозиторий и вставить <video>
-$("btnVid").addEventListener("click",function(){$("fileVid").click();});
-$("fileVid").addEventListener("change",async function(){
-  var file=this.files[0];
-  if(!file){return;}
-  if(!current){ show($("editMsg"),"Сначала выберите статью.",false); return; }
-  var SIZE_LIMIT=90*1024*1024; // 90 МБ — запас под base64 (+33%) под лимит GitHub ~100 МБ
-  if(file.size>SIZE_LIMIT){ show($("editMsg"),"Файл слишком большой (более 90 МБ). Уменьшите видео.",false); this.value=""; return; }
-  var m=(current.id)+"-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
-  show($("editMsg"),"Загружаю видео… это может занять время.",true);
-  $("btnSave").disabled=true;
-  try{
-    var data=await file.arrayBuffer();
-    var b64=uint8ToB64(new Uint8Array(data));
-    var path="video/"+m;
-    var sha=null;
-    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
-    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
-      message:"Добавлено видео "+m, content:b64, branch:BRANCH, sha:sha||undefined
-    });
-    var vidTag="<video controls preload=\"none\" poster=\"\" style=\"max-width:100%;height:auto;border-radius:10px;display:block;margin:14px 0;\">"+
-      "<source src=\"video/"+m+"\" type=\"video/mp4\">Ваш браузер не поддерживает видео.</video>";
-    current.body="<p>"+vidTag+"</p>\n"+current.body;
-    $("f_body").value=current.body;
-    show($("editMsg"),"Видео загружено и вставлено. Нажмите «Сохранить и опубликовать».",true);
-  }catch(err){
-    show($("editMsg"),"Ошибка загрузки видео: "+err.message,false);
-  }finally{
-    $("btnSave").disabled=false;
-    this.value="";
-  }
-});
-
-// ---- Видеоальбом: загрузка файла и запись в videos.js ----
-var vids=[], uploadedVidPath=null;
-
-function serializeVideos(){
-  var lines=vids.map(function(v){
-    return "    {id:"+v.id+", title:"+q(v.title)+", file:"+q(v.file)+", cat:"+q(v.cat)+", desc:"+q(v.desc||"")+"}";
-  });
-  return "var VIDEOS=[\n"+lines.join(",\n")+"\n  ];";
-}
-
-async function loadVideos(){
-  var r=await ghFetch("/contents/videos.js?ref="+BRANCH);
-  var src=base64ToUtf8(r.content).replace(/^\uFEFF/,"");
-  var m=src.replace(/^var VIDEOS=/,"").trim().replace(/;\s*$/,"");
-  window.__vids=undefined; (0,eval)("window.__vids="+m+";");
-  vids=window.__vids||[]; window.__vids=null;
-}
-
-function renderVidList(){
-  var box=$("vList"); if(!box) return;
-  box.innerHTML="";
-  if(!vids.length){ box.innerHTML='<div style="color:var(--muted);font-size:.85rem">Пока нет роликов.</div>'; return; }
-  vids.forEach(function(v){
-    var el=document.createElement("div");
-    el.style.cssText="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;justify-content:space-between;margin-bottom:6px";
-    el.innerHTML='<span>'+esc(v.title)+'</span>';
-    var del=document.createElement("button");
-    del.className="btn"; del.style.cssText="padding:4px 10px;font-size:.8rem;color:#ff6b6b;border-color:#ff6b6b";
-    del.textContent="Удалить";
-    del.onclick=function(){ vids=vids.filter(function(x){return x.id!==v.id;}); renderVidList(); };
-    el.appendChild(del); box.appendChild(el);
-  });
-}
-
-$("btnVidUp").addEventListener("click",function(){$("fileVidUp").click();});
-$("fileVidUp").addEventListener("change",async function(){
-  var file=this.files[0]; if(!file) return;
-  var SIZE_LIMIT=90*1024*1024;
-  if(file.size>SIZE_LIMIT){ show($("vMsg"),"Файл слишком большой (более 90 МБ).",false); this.value=""; return; }
-  var m="v"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.\-_]/g,"_");
-  show($("vMsg"),"Загружаю видеофайл…",true); $("btnVidSave").disabled=true;
-  try{
-    var data=await file.arrayBuffer();
-    var b64=uint8ToB64(new Uint8Array(data));
-    var path="video/"+m;
-    var sha=null;
-    try{ sha=(await ghFetch("/contents/"+encodeURIComponent(path)+"?ref="+BRANCH)).sha; }catch(e){ sha=null; }
-    await ghFetch("/contents/"+encodeURIComponent(path), "PUT", {
-      message:"Добавлено видео (альбом) "+m, content:b64, branch:BRANCH, sha:sha||undefined
-    });
-    uploadedVidPath="video/"+m;
-    $("vFileState").textContent="✓ файл загружен";
-    show($("vMsg"),"Видеофайл загружен. Заполните название и нажмите «Добавить в ленту».",true);
-  }catch(err){
-    show($("vMsg"),"Ошибка загрузки: "+err.message,false);
-  }finally{
-    $("btnVidSave").disabled=false; this.value="";
-  }
-});
-
-$("btnVidSave").addEventListener("click",async function(){
-  var title=$("v_title").value.trim(), cat=$("v_cat").value.trim(), desc=$("v_desc").value.trim();
-  if(!uploadedVidPath){ show($("vMsg"),"Сначала загрузите видеофайл.",false); return; }
-  if(!title){ show($("vMsg"),"Введите название.",false); return; }
-  $("btnVidSave").disabled=true; show($("vMsg"),"Сохраняю в ленту…",true);
-  try{
-    var cur=await ghFetch("/contents/videos.js?ref="+BRANCH);
-    await loadVideos();
-    var newId=(vids.length?vids[vids.length-1].id:0)+1;
-    vids.push({id:newId,title:title,file:uploadedVidPath,cat:cat||"Видео",desc:desc});
-    var newSrc=serializeVideos();
-    var b64=btoa(unescape(encodeURIComponent(newSrc)));
-    await ghFetch("/contents/videos.js","PUT",{
-      message:"Добавлено видео в альбом: "+title, content:b64, branch:BRANCH, sha:cur.sha
-    });
-    uploadedVidPath=null; $("vFileState").textContent="файл не выбран";
-    $("v_title").value=""; $("v_cat").value=""; $("v_desc").value="";
-    renderVidList();
-    show($("vMsg"),"Видео добавлено в ленту! Обновится через 1–2 минуты.",true);
-  }catch(err){
-    show($("vMsg"),"Ошибка сохранения: "+err.message,false);
-  }finally{
-    $("btnVidSave").disabled=false;
-  }
-});
-
-// Вход по паролю
-$("btnLogin").addEventListener("click",login);
-$("pass").addEventListener("keydown",function(e){ if(e.key==="Enter")login(); });
-async function login(){
-  var pw=$("pass").value;
-  if(!pw){ show($("loginMsg"),"Введите пароль.",false); return; }
-  token=$("token").value.trim();
-  if(!token){ show($("loginMsg"),"Введите GitHub-токен для публикации.",false); return; }
-  show($("loginMsg"),"Проверяю…",true);
-  try{
-    var hash=await sha256(pw);
-    if(hash!==ADMIN_HASH){
-      show($("loginMsg"),"Неверный пароль.",false);
-      return;
-    }
-    // проверим токен
-    var me=await fetch("https://api.github.com/user",{headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"}});
-    if(!me.ok){ show($("loginMsg"),"Токен недействителен (ошибка "+me.status+"). Проверьте правильность.",false); return; }
-    sessionStorage.setItem("svm_admin","1");
-    await boot(true);
-  }catch(err){
-    show($("loginMsg"),"Ошибка: "+err.message,false);
-  }
-}
-$("btnLogout").addEventListener("click",function(e){
-  e.preventDefault();
-  sessionStorage.removeItem("svm_admin");
-  token=null; loginCard.classList.remove("hidden"); editor.classList.add("hidden");
-  $("pass").value=""; $("token").value="";
-});
-
-async function boot(auto){
-  loginCard.classList.add("hidden");
-  editor.classList.remove("hidden");
-  $("statusBar").textContent="Загружаю статьи…";
-  if(auto){
-    try{
-      await loadPosts();
-      renderPostList();
-      try{ await loadVideos(); renderVidList(); }catch(e){ /* видео не критично */ }
-      $("statusBar").textContent="Готово. Статей: "+posts.length+". Выберите статью.";
-      if(posts.length) selectPost(posts[0].id);
-    }catch(err){
-      $("statusBar").textContent="";
-      loginCard.classList.remove("hidden");
-      editor.classList.add("hidden");
-      show($("loginMsg"),"Не удалось загрузить статьи: "+err.message,false);
+function loadRooms(){
+  rooms=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.startsWith(PREFIX)){
+      try{ rooms.push(JSON.parse(localStorage.getItem(key))); }catch(e){}
     }
   }
+  render();
 }
 
-// Сохранение и публикация
-$("btnSave").addEventListener("click",async function(){
-  if(!current){ show($("editMsg"),"Выберите статью.",false); return; }
-  getSelectedFromEditor();
-  if(!current.body.trim()){ show($("editMsg"),"Текст не может быть пустым.",false); return; }
-  $("btnSave").disabled=true;
-  show($("editMsg"),"Сохраняю и публикую…",true);
-  try{
-    // читаем текущий data.js для sha (с ветки master)
-    var cur=await ghFetch("/contents/data.js?ref="+BRANCH);
-    var newSrc=serializePosts();
-    var b64=btoa(unescape(encodeURIComponent(newSrc)));
-    await ghFetch("/contents/data.js", "PUT", {
-      message:"Обновлена статья #"+current.id, content:b64, branch:BRANCH, sha:cur.sha
-    });
-    show($("editMsg"),"Сохранено и опубликовано! Сайт обновится через 1–2 минуты.",true);
-    $("statusBar").textContent="Правка #"+current.id+" опубликована.";
-  }catch(err){
-    show($("editMsg"),"Ошибка сохранения: "+err.message,false);
-  }finally{
-    $("btnSave").disabled=false;
-  }
-});
+function render(){
+  const grid=document.getElementById('grid');
+  if(rooms.length===0){grid.innerHTML='<div class="empty">Никто не зарегистрировался. Пока пусто.</div>';return;}
+  grid.innerHTML='';
+  rooms.forEach(r=>{
+    const c=document.createElement('div');c.className='card';
+    const tier=r.tier===5000?'5 000 ₽ — Сопровождение':'1 500 ₽ — Кабинет + переписка';
+    const streak=r.streak||0;
+    const done=(r.log||[]).filter(l=>l.st==='done').length;
+    c.innerHTML=`<div class="who">${r.name||'—'} (${r.email||'—'})</div>
+      <div class="when">программа: ${r.program||'—'} · неделя ${r.week||'1'}</div>
+      <div class="tier">${tier}</div>
+      <div class="streak">серия: ${streak} дн · сделано: ${done}</div>
+      <div class="actions">
+        <button class="btn ok" onclick="openClient('${r.email}')">Открыть / выложить</button>
+        <button class="btn" onclick="markDone('${r.email}')">Отметить «сделал»</button>
+        <button class="btn del" onclick="delRoom('${r.email}')">Удалить</button>
+      </div>`;
+    grid.appendChild(c);
+  });
+}
 
-// Автовход
-(function(){
-  if(sessionStorage.getItem("svm_admin")==="1"){ boot(true); }
-})();
+function openClient(email){
+  const r=rooms.find(x=>x.email===email); if(!r)return;
+  current=email;
+  document.getElementById('m-title').textContent=r.name||'—';
+  document.getElementById('m-body').innerHTML=`
+    <label>E-mail</label><input id="m-email" value="${r.email||''}">
+    <label>Имя</label><input id="m-name" value="${r.name||''}">
+    <label>Программа</label><input id="m-prog" value="${r.program||''}">
+    <label>Неделя</label><input id="m-week" type="number" value="${r.week||1}">
+    <label>Серия дней</label><input id="m-streak" type="number" value="${r.streak||0}">
+    <div class="row">
+      <div><label>Возраст</label><input id="m-age" value="${r.age||''}"></div>
+      <div><label>Пол</label><select id="m-sex"><option>м</option><option>ж</option></select></div>
+    </div>
+    <label>Вес, кг</label><input id="m-weight" value="${r.weight||''}">
+    <label>Цель</label><textarea id="m-goal" rows="2">${r.goal||''}</textarea>
+    <label>Оборудование</label><textarea id="m-equip" rows="2">${r.equip||''}</textarea>
+    <label>Травмы</label><textarea id="m-inj" rows="2">${r.inj||''}</textarea>
+  `;
+  document.getElementById('m-tod').value=(r.tod&&r.tod.length?r.tod[r.tod.length-1].text:'');
+  document.getElementById('m-tier').value=String(r.tier||1500);
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');current='';}
+
+function saveClient(){
+  const r=rooms.find(x=>x.email===current); if(!r)return;
+  r.name=document.getElementById('m-name').value.trim();
+  r.program=document.getElementById('m-prog').value.trim();
+  r.week=parseInt(document.getElementById('m-week').value)||1;
+  r.streak=parseInt(document.getElementById('m-streak').value)||0;
+  r.age=document.getElementById('m-age').value.trim();
+  r.sex=document.getElementById('m-sex').value;
+  r.weight=document.getElementById('m-weight').value.trim();
+  r.goal=document.getElementById('m-goal').value.trim();
+  r.equip=document.getElementById('m-equip').value.trim();
+  r.inj=document.getElementById('m-inj').value.trim();
+  r.tier=parseInt(document.getElementById('m-tier').value)||1500;
+
+  const todText=document.getElementById('m-tod').value.trim();
+  if(todText){
+    r.tod=r.tod||[];
+    r.tod.push({text:todText,date:new Date().toISOString().slice(0,10)});
+  }
+
+  localStorage.setItem(PREFIX+current,JSON.stringify(r));
+  closeModal(); loadRooms();
+  alert('Сохранено и выложено в кабинет '+current);
+}
+
+function markDone(email){
+  const r=rooms.find(x=>x.email===email); if(!r)return;
+  r.log=r.log||[];
+  r.log.push({date:new Date().toISOString().slice(0,10),st:'done'});
+  r.streak=(r.streak||0)+1;
+  localStorage.setItem(PREFIX+email,JSON.stringify(r));
+  loadRooms();
+}
+
+function delRoom(email){
+  if(!confirm('Удалить кабинет '+email+'? Это только в этом браузере Тренера — у клиента данные останутся.'))return;
+  localStorage.removeItem(PREFIX+email);
+  loadRooms();
+}
 </script>
 </body>
 </html>
