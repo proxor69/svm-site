@@ -73,7 +73,7 @@
 // Формат: массив {who, when, res, week}. Тренер заполняет. Клиент кнопок не имеет.
 const results = [
   // Пример (Тренер удалит и заменит реальными):
-  // {who:"Иван", when:"07.12.2026", res:"100 кг × 5 — неделя 3", week:"Неделя 3"}
+  // {who:"Иван", when:"07.12.226", res:"100 кг × 5 — неделя 3", week:"Неделя 3", tier:"1000 ₽"}
 ];
 
 // ==== Рендер ====
@@ -85,7 +85,7 @@ if(results.length===0){
   results.forEach(r=>{
     const c=document.createElement('div');c.className='card';
     c.innerHTML = `<div class="who">${r.who}</div><div class="when">${r.when}</div>
-      <div class="res">${r.res}</div><div class="week">${r.week||'Неделя 1'}</div>`;
+      <div class="res">${r.res}</div><div class="week">${r.week||'Неделя 1'}${r.tier?' · '+r.tier:''}</div>`;
     list.appendChild(c);
   });
 }
