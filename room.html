@@ -190,6 +190,7 @@
 
 <footer>СВМ (svm.ru) · Связь Старого и Нового · кабинет клиента</footer>
 
+<script src="api.js"></script>
 <script>
 // ==== Данные клиента — в localStorage (Тренер не видит пароль) ====
 const KEY='svm_room';
@@ -201,18 +202,25 @@ function save(){localStorage.setItem(KEY,JSON.stringify(room));}
 function enter(){
   const email=prompt('E-mail (логин):')||'';
   const pass=prompt('Пароль (придумайте, хранится только в этом браузере):')||'';
+  const code=prompt('Код комнаты (Тренер дал в мессенджере — ОБЯЗАТЕЛЬНО, иначе Тренер не увидит):')||'';
   if(!email) return;
+  if(!code){alert('Без кода комнаты Тренер не увидит твой кабинет. Спроси код у Тренера.');return;}
   room.email=email;
   room.pass=pass;
+  room.code=code.trim();
   room.name=email.split('@')[0];
   room.week=room.week||1;
   room.streak=room.streak||0;
   room.log=room.log||[];
   room.weights=room.weights||[];
   room.published=room.published||[];
-  room.tier=room.tier||500;
+  room.tier=room.tier||1500;
   room.qa=room.qa||[];
   save();
+  // Пишем в rooms.json на GitHub — чтобы Тренер видел этот кабинет с любого устройства
+  if(typeof writeRoom==='function'){
+    writeRoom(email,room).catch(()=>{});
+  }
   render();
 }
 
