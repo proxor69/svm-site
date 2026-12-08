@@ -290,9 +290,13 @@
     return '<span class="cat-badge '+cls+'">'+cat+'</span>';
   }
 
-  function firstCover(body){
-    var m=body.match(/src="([^"]+\.(?:webp|jpg|jpeg|png))"/i);
-    return m?m[1]:null;
+function firstCover(body){
+    var m=body.match(/<img[^>]*src="([^"]+)"/);
+    if(!m) return '';
+    var id=m[1].match(/\/(\d+)-/);
+    var key=id?'svm_img_'+id[1]:null;
+    var saved=key?localStorage.getItem(key):null;
+    return saved||m[1];
   }
 
   // Иностранные рекордсмены по темам статей (фото r-*.webp)
@@ -319,10 +323,31 @@
       }).join("")+"</div>";
   }
 
-  function renderList(){
+  // ==== Картинка к статье — Тренер/Клиент вставляет URL, сохраняется в localStorage ====
+// Ключ: svm_img_<id> (id из имени файла img/NN-....webp). Потом эту функцию уберу.
+function imgKey(p){
+  var m=(p.body||'').match(/<img[^>]*src="[^"]*\/(\d+)-/);
+  return m?'svm_img_'+m[1]:null;
+}
+function setImg(p,url){
+  var k=imgKey(p);
+  if(k){localStorage.setItem(k,url);}
+}
+function getImg(p){
+  var k=imgKey(p);
+  return k?localStorage.getItem(k):null;
+}
+// При рендере карточки и при открытии статьи — сначала смотрим localStorage, потом заглушку
+function coverOf(p){
+  var saved=getImg(p);
+  if(saved)return saved;
+  var m=(p.body||'').match(/<img[^>]*src="([^"]+)"/);
+  return m?m[1]:'';
+}
+function renderList(){
     grid.innerHTML="";
     POSTS.forEach(function(p){
-      var cover=firstCover(p.body);
+      var cover=coverOf(p);
       var el=document.createElement("article");
       el.className="post";
       el.tabIndex=0;
@@ -340,11 +365,9 @@
     });
   }
 
-var currentPost=null;
-
   function open(p){
     currentPost=p;
-    var cover=firstCover(p.body);
+    var cover=coverOf(p);
     // убираем обложку из тела, чтобы картинка была только одна — в шапке над названием
     var body=p.body;
     if(cover){

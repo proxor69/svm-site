@@ -226,6 +226,43 @@ function markDone(email){
   loadRooms();
 }
 
+// ==== Картинка к статье — Тренер вставляет URL, сохраняется в localStorage ====
+// Ключ: svm_img_<id>. Потом эту функцию уберу.
+function imgKey(p){
+  var m=(p.body||'').match(/<img[^>]*src="[^"]*\/(\d+)-/);
+  return m?'svm_img_'+m[1]:null;
+}
+function setImg(p,url){
+  var k=imgKey(p);
+  if(k){localStorage.setItem(k,url);}
+}
+function getImg(p){
+  var k=imgKey(p);
+  return k?localStorage.getItem(k):null;
+}
+function coverOf(p){
+  var saved=getImg(p);
+  if(saved)return saved;
+  var m=(p.body||'').match(/<img[^>]*src="([^"]+)"/);
+  return m?m[1]:'';
+}
+
+// ==== Кнопка «Вставить картинку» — в админке Тренера (внизу, под списком клиентов) ====
+function addImgBtnAdmin(){
+  const wrap=document.createElement('div');
+  wrap.style.cssText='margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px';
+  wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font-size:.88rem">
+    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:.86rem">Сохранить картинку</button>`;
+  document.querySelector('.main').appendChild(wrap);
+  document.getElementById('img-save').addEventListener('click',()=>{
+    const url=document.getElementById('img-url').value.trim();
+    if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
+    POSTS.forEach(p=>{if(!getImg(p))setImg(p,url);});
+    alert('Картинка сохранена для всех статей без своей. Обнови index.html — карточки покажут её (пока только в этом браузере).');
+  });
+}
+addImgBtnAdmin();
+
 function delRoom(email){
   if(!confirm('Удалить кабинет '+email+'? Это только в этом браузере Тренера — у клиента данные останутся.'))return;
   localStorage.removeItem(PREFIX+email);

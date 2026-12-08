@@ -393,6 +393,44 @@ function render(){
   tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
 }
 
+// ==== Картинка к статье — Тренер/Клиент вставляет URL, сохраняется в localStorage ====
+// Ключ: svm_img_<id> (id из имени файла img/NN-....webp). Потом эту функцию уберу.
+function imgKey(p){
+  var m=(p.body||'').match(/<img[^>]*src="[^"]*\/(\d+)-/);
+  return m?'svm_img_'+m[1]:null;
+}
+function setImg(p,url){
+  var k=imgKey(p);
+  if(k){localStorage.setItem(k,url);}
+}
+function getImg(p){
+  var k=imgKey(p);
+  return k?localStorage.getItem(k):null;
+}
+function coverOf(p){
+  var saved=getImg(p);
+  if(saved)return saved;
+  var m=(p.body||'').match(/<img[^>]*src="([^"]+)"/);
+  return m?m[1]:'';
+}
+
+// ==== Кнопка «Вставить картинку» — в кабинете клиента (внизу, под тренировкой дня) ====
+function addImgBtn(){
+  const wrap=document.createElement('div');
+  wrap.style.cssText='margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+  wrap.innerHTML=`<input id="img-url" placeholder="URL картинки к статье (например https://.../1.jpg)" style="flex:11220px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.85rem">
+    <button id="img-save" style="background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:.82rem">Сохранить картинку</button>`;
+  document.querySelector('.tod').appendChild(wrap);
+  document.getElementById('img-save').addEventListener('click',()=>{
+    const url=document.getElementById('img-url').value.trim();
+    if(!url){alert('Вставь URL картинки — например https://example.com/1.jpg');return;}
+    // сохраняем для ВСЕХ статей, у которых пока нет своей картинки — потом уберу
+    POSTS.forEach(p=>{if(!getImg(p))setImg(p,url);});
+    alert('Картинка сохранена. Обнови страницу — карточки статей покажут её (пока только в этом браузере).');
+  });
+}
+addImgBtn();
+
 // ==== Старт (без админки у клиента; уровень ставит Тренер) ====
 if(!room.email){ enter(); } else { render(); }
 </body>
