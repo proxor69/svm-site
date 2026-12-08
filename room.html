@@ -126,7 +126,7 @@
       <div class="sub">Личный кабинет · СВМ (svm.ru)</div>
 
       <div class="field"><b>E-mail:</b><div class="val" id="side-email">—</div></div>
-      <div class="field"><b>Программа:</b><div class="val" id="side-prog">—</div></div>
+      <div class="field"><b>Уровень:</b><div class="val" id="side-tier">500 ₽ — Программа</div></div>
       <div class="field"><b>Неделя:</b><div class="val" id="side-week">—</div></div>
       <div class="field"><b>Серия дней:</b><div class="val" id="side-streak">0</div></div>
 
@@ -210,6 +210,8 @@ function enter(){
   room.log=room.log||[];
   room.weights=room.weights||[];
   room.published=room.published||[];
+  room.tier=room.tier||500;
+  room.qa=room.qa||[];
   save();
   render();
 }
@@ -293,7 +295,106 @@ function render(){
   tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
 }
 
-// ==== Старт (без админки, без публикации у клиента) ====
+// ==== Уровень доступа (из localStorage, ставит Тренер при регистрации) ====
+// 500 — только комната+отметки (без публикации, без переписки)
+// 1000 — +публикация результатов (чекбокс) и переписка до 3 раз/нед
+// 5000 — +сопровождение по переписке (не физически), уровень виден в кабинете
+room.tier=room.tier||500;
+room.qa=room.qa||[]; // вопросы Клиента (не чаще 3/нед)
+
+// ==== Ограничение переписки: не чаще 3 раз в неделю ====
+function askQ(){
+  if(room.tier<1000){alert('Переписка — только на уровне 2 (1000₽) и 3 (5000₽).');return;}
+  const q=prompt('Вопрос Тренеру (1 сообщение):')||'';
+  if(!q)return;
+  const week=new Date().toISOString().slice(0,10);
+  const thisWeek=(room.qa||[]).filter(x=>x.week===week).length;
+  if(thisWeek>=3){alert('Лимит 3 сообщения в неделю исчерпан. Переносим на следующую неделю.');return;}
+  room.qa=room.qa||[];
+  room.qa.push({week:week,q:q,ans:'',date:new Date().toISOString().slice(0,10)});
+  save();
+  alert('Отправлено. Тренер ответит в кабинете в течение 24 ч.');
+}
+
+// ==== Публикация (только уровень 1000 и5000) ====
+function publish(){
+  if(room.tier<1000){alert('Публикация на сайт — только на уровне 2 (1000₽) и 3 (5000₽).');return;}
+  const txt=document.getElementById('pub-text').value.trim();
+  const ok=document.getElementById('pub-ok').checked;
+  if(!txt){alert('Напиши результат — например «100 кг × 5 — неделя 3»');return;}
+  if(!ok){alert('Поставь галочку «Разрешаю показать мой результат на сайте» — иначе нигде не появится.');return;}
+  room.published=room.published||[];
+  room.published.push({text:txt,date:new Date().toISOString().slice(0,10),hidden:false});
+  save();
+  document.getElementById('pub-text').value='';
+  document.getElementById('pub-ok').checked=false;
+  alert('Опубликовано. Тренер перенесёт на сайт вручную (results.html). Кнопок у клиента нет.');
+}
+
+// ==== Рендер — добавить уровень и кнопку «Вопрос Тренеру» ====
+function render(){
+  document.getElementById('side-name').textContent=room.name||'—';
+  document.getElementById('side-email').textContent=room.email||'—';
+  document.getElementById('side-prog').textContent=room.program||'Базовая (4 недели)';
+  document.getElementById('side-week').textContent=room.week||'1';
+  document.getElementById('side-streak').textContent=room.streak||0;
+  document.getElementById('side-tier').textContent=
+    room.tier===5000?'5 000 ₽ — Сопровождение':room.tier===1000?'1 000 ₽ — Программа+сайт+переписка':'500 ₽ — Программа';
+
+  // Кнопка «Вопрос Тренеру» — только уровень2 и 3
+  const qaBtn=document.getElementById('qa-btn');
+  if(room.tier>=1000){
+    qaBtn.style.display='inline-block';
+  } else {
+    qaBtn.style.display='none';
+  }
+
+  // Блок публикации — только уровень2 и 3
+  const pubBlock=document.getElementById('pub-block');
+  if(room.tier>=1000){
+    pubBlock.style.display='';
+  } else {
+    pubBlock.style.display='none';
+  }
+
+  // Неделя
+  const done=(room.log||[]).filter(l=>l.st==='done').length;
+  const pct=Math.min(100,Math.round(done/7*100));
+  document.getElementById('w-num').textContent=room.week||'1';
+  document.getElementById('w-done').textContent=done+' из 7';
+  document.getElementById('w-pct').textContent=pct+'%';
+  const bar=document.getElementById('w-bar');
+  bar.style.setProperty('--bar',pct+'%');
+  bar.style.width=pct+'%';
+
+  // Огонь
+  document.getElementById('streak-num').textContent=room.streak||0;
+  document.getElementById('streak-msg').textContent=
+    (room.streak||0)>=7 ? '🔥 Огонь горит — вторая неделя подряд!' :
+    (room.streak||0)>=3 ? 'Неплохая серия — не останавливайся.' :
+    'Отмечай каждый день — огонь не гаснет.';
+
+  // График
+  const w=room.weights||[];
+  const chart=document.getElementById('chart');
+  chart.innerHTML='';
+  const max=Math.max(...w,1);
+  w.slice(-7).forEach((v,i)=>{
+    const d=document.createElement('div');d.className='day';
+    const b=document.createElement('div');b.className='bar w';
+    b.style.height=(max?Math.max(4,v/max*130):4)+'px';
+    const l=document.createElement('div');l.className='lbl';l.textContent='Д'+(i+1);
+    d.appendChild(b);d.appendChild(l);chart.appendChild(d);
+  });
+
+  // Тренировка дня (пример — Тренер заменит в localStorage)
+  const tod=['Жим лёжа 70 кг × 5×5','Тяга80 кг × 5×5','Присед90 кг × 5×5','Подтягивания 3×8','Планка 3×45 с'];
+  const ul=document.getElementById('tod-list');
+  ul.innerHTML='';
+  tod.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+}
+
+// ==== Старт (без админки у клиента; уровень ставит Тренер) ====
 if(!room.email){ enter(); } else { render(); }
 </body>
 </html>
