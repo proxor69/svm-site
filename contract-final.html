@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Договор СВМ (svm.ru) — заполнить и отправить</title>
+<style>
+  :root{
+    --bg:#016; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --gold:#f2c832;
+    --green:#5bd06f; --red:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; min-height:100vh;
+  }
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.18}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,17,22,.82),rgba(14,17,22,.94))}
+  .wrap{max-width:900px;margin:0 auto;padding:36px 20px 90px}
+
+  /* Фирменный знак СВМ — как на сайте */
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:18px;
+    border-bottom:1px solid var(--line)}
+  .brand img{height:52px;width:52px;object-fit:contain;border-radius:10px;
+    border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .brand .name{font-weight:800;font-size:1.3rem;letter-spacing:.02em}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);
+    letter-spacing:.14em;text-transform:uppercase}
+
+  h1{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;font-weight900;
+    font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;text-transform:uppercase}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+
+  .doc{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:30px 34px;margin:22px 0;position:relative;overflow:hidden}
+  .doc::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent);opacity:.7}
+  .doc h2{margin:0 0 12px;font-size:1.2rem;color:#fff}
+  .doc h3{margin:22px 0 10px;font-size:1.02rem;color:var(--gold)}
+  .doc p{margin:0 0 10px;color:var(--steel)}
+  .doc ul{margin:00 16px;padding-left:20px}
+  .doc li{margin:5px 0}
+  .doc b{color:var(--ink)}
+
+  .tier{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;
+    background:var(--panel2)}
+  .tier h4{margin:0 0 4px;font-size:1.05rem;color:#fff}
+  .tier .price{font-size:1.25rem;font-weight:900;color:var(--gold);font-family:"Arial Black",Impact,sans-serif}
+  .tier .what{color:var(--steel);font-size:.9rem;margin-top:6px}
+  .tier .limit{color:var(--muted);font-size:.78rem;margin-top:4px}
+
+  .warn{border-left:4px solid var(--gold);background:rgba(242,200,50,.06);
+    padding:14px 18px;border-radius:10px;color:#fff;margin:16px 0}
+  .warn b{color:var(--gold)}
+
+  /* Поля — кликабельные, не печать */
+  .field{margin:14px 0}
+  .field label{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.06em;margin-bottom:5px}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .field .hint{color:var(--muted);font-size:.78rem;margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.row{grid-template-columns:1fr}.doc{padding:22px 20px}}
+
+  /* Чекбокс согласия — это и есть «подпись» */
+  .agree{border:1px solid var(--line);border-radius:12px;padding:18px;margin:22px 0;
+    background:var(--panel2);display:flex;gap:12px;align-items:flex-start}
+  .agree input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold)}
+  .agree b{color:var(--gold)}
+
+  /* Кнопка */
+  .btn{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:12px;
+    padding:13px 22px;font-weight:800;font-size:1rem;cursor:pointer;text-transform:uppercase;
+    letter-spacing:.05em;width:100%;margin-top:8px}
+  .btn:hover{filter:brightness(1.05)}
+  .btn:disabled{background:var(--panel2);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+
+  .out{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:18px;
+    background:var(--bg);display:none;white-space:pre-wrap;font-size:.9rem;color:var(--steel);
+    max-height:300px;overflow:auto}
+  .out.show{display:block}
+
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.8rem;text-align:center}
+  @media print{body::before,body::after{display:none}.doc{box-shadow:none;border-color:#000}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <img src="logo-svm.jpg" alt="СВМ (svm.ru) — Связь Старого и Нового">
+    <div><span class="name">СВМ</span><span class="sub">Связь Старого и Нового · svm.ru</span></div>
+  </div>
+
+  <span class="kicker">Договор-оферта · заполнить и отправить</span>
+  <h1>Индивидуальная программа тренировок</h1>
+
+  <div class="doc">
+    <h2>1. Стороны</h2>
+    <p><b>Исполнитель:</b> СВМ (svm.ru) — «Тренер».<br>
+    <b>Заказчик:</b> лицо, заполнившее эту форму и оплатившее один из 3 уровней — «Клиент».</p>
+
+    <h2>2. Три уровня — выбери один</h2>
+
+    <div class="tier">
+      <h4>Уровень 1 — «Программа»</h4>
+      <div class="price">500 ₽</div>
+      <div class="what"><b>Программа тренировок на неделю или месяц</b> — по данным Клиента. Без публикации на сайт. Без переписки.</div>
+      <div class="limit">Входит: план + 1 корректировка в неделю по отчётам в кабинете.</div>
+    </div>
+
+    <div class="tier">
+      <h4>Уровень 2 — «Программа + сайт + переписка»</h4>
+      <div class="price">1 000 ₽</div>
+      <div class="what"><b>Программа на месяц</b> + <b>публикация результатов на сайте svm.ru</b> (с чекбокса Клиента) + <b>переписка с Тренером</b>.</div>
+      <div class="limit">Переписка — <b>не чаще 3 раз в неделю</b> (1 вопрос = 1 сообщение, ответ текстом в течение 24 ч). Сверх — переносим.</div>
+    </div>
+
+    <div class="tier">
+      <h4>Уровень 3 — «Сопровождение»</h4>
+      <div class="price">5 000 ₽</div>
+      <div class="what"><b>Консультация</b> (разбор данных, что мешает) + <b>программа на месяц</b> + <b>сопровождение по переписке</b> (не физически, не очно, не звонок).</div>
+      <div class="limit">Сопровождение — переписка в кабинете, <b>не чаще 3 раз в неделю</b>. Не входит: очные встречи, звонки, видео, питание/добавки/фармакология, врачебные назначения, выезд.</div>
+    </div>
+
+    <h2>3. Данные Клиента (заполняешь — это и есть «заполнить договор»)</h2>
+    <div class="row">
+      <div class="field"><label>Имя (или ник) *</label><input id="f-name" placeholder="Как к тебе обращаться"></div>
+      <div class="field"><label>E-mail *</label><input id="f-email" type="email" placeholder="you@mail.ru"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Возраст *</label><input id="f-age" type="number" min="14" max="100" placeholder="22"></div>
+      <div class="field"><label>Пол *</label>
+        <select id="f-sex"><option value="">—</option><option value="м">м</option><option value="ж">ж</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Вес, кг *</label><input id="f-weight" type="number" min="30" max="200" placeholder="75"></div>
+      <div class="field"><label>Опыт тренировок *</label>
+        <select id="f-exp"><option value="">—</option><option value="0">не тренировался</option><option value="0.5">полгода-год</option><option value="1">1–3 года</option><option value="2">3+ лет</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Травмы / противопоказания (если нет — напиши «нет») *</label>
+      <textarea id="f-inj" rows="2" placeholder="спина, колени, плечо, давление… или «нет»"></textarea>
+    </div>
+    <div class="field"><label>Цель (что хочешь — сила, масса, жир, разряд, «просто в форме») *</label>
+      <textarea id="f-goal" rows="2" placeholder="жим 100 кг ×5, убрать живот, сдать на 3 разряд…"></textarea>
+    </div>
+    <div class="field"><label>Что есть (оборудование: гири/турник/штанга/зал/коврик/ничего) *</label>
+      <textarea id="f-equip" rows="2" placeholder="2 гири 16 и 24, турник, пол…"></textarea>
+    </div>
+    <div class="field"><label>Сколько дней в неделю можешь тренироваться *</label>
+      <select id="f-days"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+    </div>
+
+    <h2>4. Уровень и сумма</h2>
+    <div class="row">
+      <div class="field"><label>Уровень *</label>
+        <select id="f-tier">
+          <option value="">—</option>
+          <option value="500">500 ₽ — Программа</option>
+          <option value="1000">1 000 ₽ — Программа + сайт + переписка</option>
+          <option value="5000">5 000 ₽ — Сопровождение</option>
+        </select>
+      </div>
+      <div class="field"><label>Сумма, ₽ *</label><input id="f-sum" type="number" min="0" placeholder="500 / 1000 /5000"></div>
+    </div>
+    <div class="field"><label>Дата *</label><input id="f-date" type="date"></div>
+
+    <h2>5. Чего НЕ входит ни на одном уровне — результат не магический</h2>
+    <div class="warn"><b>Важно.</b> Не гарантируется: конкретный вес, разряд, сантиметр, срок, место на соревнованиях. Не гарантируется отсутствие травм, боли, отката, плато. Не входит ни на одном уровне: питание, добавки, фармакология, врачебные назначения, очные встречи, звонки, видео, выезд, страховка. Результат зависит от <b>сна, еды, восстановления, честности отчётов и генетики</b> Клиента. Тренер отвечает за <b>качество плана</b>, а не за цифру на штанге.</div>
+
+    <h2>6. Как передаётся Программа</h2>
+    <p>Тренер выкладывает Программу в <b>Личный кабинет</b> Клиента (room.html). Клиент отмечает процесс: «сделал / не сделал / частично», вес, повторения. Тренер видит отметки и раз в неделю корректирует. У Клиента нет кнопок публикации и нет доступа к сайту — только открытая версия комнаты. Публикацию на svm.ru ведёт Тренер вручную (results.html).</p>
+
+    <h2>7. Подпись — как это работает (честно)</h2>
+    <p>Это <b>не</b> подпись ручкой на бумаге. Для суда её недостаточно. Это <b>согласие</b> — ты ставишь галочку, вводишь e-mail и дату. Этого хватает, чтобы:</p>
+    <ul>
+      <li>Тренер знал, кто ты и что ты выбрал;</li>
+      <li>в мессенджере было видно, что ты заполнил форму сам (а не «я не знал»);</li>
+      <li>при споре — дата + e-mail + текст формы = доказательство, что условия были показаны.</li>
+    </ul>
+    <p>Если нужна <b>бумажная</b> подпись (для юрлица, для суда, для возврата через банк) — скажи Тренеру, он вышлет PDF с местом для подписи. Эту форму не заменяет.</p>
+
+    <label class="agree">
+      <input type="checkbox" id="f-ok">
+      <div><b>С условиями согласен.</b> Данные верны. Оплату произвёл (или произведу в течение 24 ч). Разрешаю Тренеру использовать мои данные только для составления программы. Публикация на сайте — только с отдельного чекбокса в кабинете (уровень 2 и 3).</div>
+    </label>
+
+    <button class="btn" id="f-submit" disabled>Сформировать — скопировать и отправить Тренеру</button>
+
+    <div class="out" id="f-out"></div>
+  </div>
+
+  <footer>СВМ (svm.ru) · Связь Старого и Нового · договор примерный — перед реальным использованием показать юристу · не является публичной офертой в смысле ст.437 ГК РФ до момента оплаты</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$('f-date').value=today;
+
+// Включаем кнопку только когда галочка
+$('f-ok').addEventListener('change',()=>{
+  $('f-submit').disabled=!$('f-ok').checked;
+});
+
+// Собираем текст для мессенджера
+$('f-submit').addEventListener('click',()=>{
+  const name=$('f-name').value.trim();
+  const email=$('f-email').value.trim();
+  const age=$('f-age').value.trim();
+  const sex=$('f-sex').value;
+  const weight=$('f-weight').value.trim();
+  const exp=$('f-exp').value;
+  const inj=$('f-inj').value.trim();
+  const goal=$('f-goal').value.trim();
+  const equip=$('f-equip').value.trim();
+  const days=$('f-days').value;
+  const tier=$('f-tier').value;
+  const sum=$('f-sum').value.trim();
+  const date=$('f-date').value;
+
+  if(!name||!email||!age||!sex||!weight||!exp||!inj||!goal||!equip||!days||!tier||!sum||!date){
+    alert('Заполни все поля со звёздочкой (*) — без них договор не собрать.');return;
+  }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('E-mail похож на ненастоящий — проверь.');return;}
+  if(+sum!==+tier){alert('Сумма не совпадает с уровнем: выбрано '+tier+' ₽, а в поле '+sum+' ₽. Поправь.');return;}
+
+  const tierText=tier==='5000'?'5 000 ₽ — Сопровождение':tier==='1000'?'1 000 ₽ — Программа + сайт + переписка':'500 ₽ — Программа';
+
+  const txt=`ДОГОВОР СВМ (svm.ru) — заполнен клиентом
+Дата: ${date}
+
+СТОРОНЫ
+Тренер: СВМ (svm.ru)
+Клиент: ${name} (${email})
+
+ДАННЫЕ КЛИЕНТА
+Возраст: ${age} · Пол: ${sex==='м'?'м':'ж'} · Вес: ${weight} кг
+Опыт: ${exp==='0'?'не тренировался':exp==='0.5'?'полгода-год':exp==='1'?'1–3 года':'3+ лет'}
+Травмы/противопоказания: ${inj}
+Цель: ${goal}
+Оборудование: ${equip}
+Дней в неделю: ${days}
+
+УРОВЕНЬ: ${tierText} · Сумма: ${sum} ₽
+
+ЧЕГО НЕ ВХОДИТ (результат не магический)
+Не гарантируется: вес, разряд, сантиметр, срок, место на соревнованиях. Не гарантируется отсутствие травм, боли, отката, плато. Не входит: питание, добавки, фармакология, врачебные назначения, очные встречи, звонки, видео, выезд, страховка. Результат зависит от сна/еды/восстановления/честности отчётов/генетики Клиента. Тренер отвечает за качество плана, а не за цифру на штанге.
+
+КАК ПЕРЕДАЁТСЯ ПРОГРАММА
+Тренер выкладывает в Личный кабинет (room.html). Клиент отмечает процесс. У Клиента нет кнопок публикации — на сайт ведёт Тренер вручную (results.html).
+
+ПОДПИСЬ (согласие, не бумажная подпись)
+Галочка «С условиями согласен» поставлена. E-mail: ${email}. Дата: ${date}.
+Для суда/банка/юрлица — не заменяет подпись ручкой. Тренер вышлет PDF при необходимости.
+
+— отправлено из формы contract-final.html (СВМ · svm.ru)`;
+
+  const out=$('f-out');
+  out.textContent=txt;
+  out.classList.add('show');
+
+  // Копируем в буфер — клиент вставляет в мессенджер
+  navigator.clipboard.writeText(txt).then(()=>{
+    $('f-submit').textContent='Скопировано — вставь в мессенджер Тренеру ✓';
+    setTimeout(()=>$('f-submit').textContent='Сформировать — скопировать и отправить Тренеру',2500);
+  }).catch(()=>{
+    $('f-submit').textContent='Не удалось скопировать — выдели текст выше и отправь вручную';
+  });
+});
+</script>
+</body>
+</html>
