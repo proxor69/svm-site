@@ -268,7 +268,7 @@ var sndOn=localStorage.getItem("filin_sound")!=="0";
 var _hoot=new Audio("sound/hoot.mp3"), _open=new Audio("sound/open.mp3");
 _hoot.preload="auto"; _open.preload="auto";
 function playHoot(){ if(!sndOn) return; try{ _hoot.currentTime=0; _hoot.play().catch(function(){});}catch(e){ } }
-function playOpen(){ if(!sndOn) return; try{ _open.currentTime=0; _open.play().catch(function(){});}catch(e){ } }
+function playOpen(){ return; } // звук входа отключён; звук только для сообщений (playHoot)
 document._snd=function(on){ sndOn=on; localStorage.setItem("filin_sound",on?"1":"0"); };
 
 function loadSupabase(){return new Promise(function(res,rej){
