@@ -463,34 +463,40 @@ var channel=null;
 function subscribeRealtime(){
   if(!sb||!me) return;
   channel=sb.channel("filin-live");
-  channel.subscribe(function(status){
-    if(status!=="SUBSCRIBED") return;
-    channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"dm_messages"},function(p){
-      if(p.new.sender && p.new.sender!==me.id) playHoot();
-      if(currentType==='dm' && p.new.conversation===currentConv) loadThread();
-      if(!docHidden()) renderMain();
-    });
-    channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"dm_group_messages"},function(p){
-      if(p.new.sender && p.new.sender!==me.id) playHoot();
-      if(currentType==='group' && p.new.group_id===currentConv) loadThread();
-      if(!docHidden()) renderMain();
-    });
+  channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"dm_messages"},function(p){
+    if(p.new.sender && p.new.sender!==me.id) playHoot();
+    if(currentType==='dm' && p.new.conversation===currentConv) loadThread();
+    if(!docHidden()) renderMain();
   });
+  channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"dm_group_messages"},function(p){
+    if(p.new.sender && p.new.sender!==me.id) playHoot();
+    if(currentType==='group' && p.new.group_id===currentConv) loadThread();
+    if(!docHidden()) renderMain();
+  });
+  channel.subscribe(function(status){});
 }
 
 function docHidden(){return document.hidden;}
 
 /* ---------- присутствие (online) ---------- */
+function heartbeat(){
+  try{
+    var p=sb.rpc("dm_heartbeat");
+    if(p&&typeof p.then==="function") p.catch(function(){});
+  }catch(e){ }
+}
 function startPresence(){
   clearInterval(presenceTimer);
   if(!sb||!me)return;
-  presenceTimer=setInterval(function(){ sb.rpc("dm_heartbeat").catch(function(){}); },20000);
-  sb.rpc("dm_heartbeat").catch(function(){});
-  sb.channel("presence").subscribe(function(s){
-    if(s==="SUBSCRIBED"){
-      setInterval(function(){ sb.from("dm_presence").select("user_id,online").eq("online",true).then(function(r){ if(!r.error){onlineIds={};(r.data||[]).forEach(function(x){onlineIds[x.user_id]=true;}); renderMain();}});},10000);
-    }
-  });
+  presenceTimer=setInterval(heartbeat,20000);
+  heartbeat();
+  try{
+    sb.channel("presence").subscribe(function(s){
+      if(s==="SUBSCRIBED"){
+        setInterval(function(){ sb.from("dm_presence").select("user_id,online").eq("online",true).then(function(r){ if(!r.error){onlineIds={};(r.data||[]).forEach(function(x){onlineIds[x.user_id]=true;}); try{renderMain();}catch(e){}}});},10000);
+      }
+    });
+  }catch(e){ }
 }
 
 /* =====================================================================
@@ -557,7 +563,8 @@ async function renderMe(){
         '<div class="tg-hline">Филин <code>v2.0</code> · закрытая сеть</div>'+
         '<button class="btn ghost" onclick="logout()" style="max-width:220px;margin:0 auto 26px">Выйти</button>'+
       '</div>'+
-    '</div>';
+    '</div>'+
+    '<input type="file" id="avaFile" accept="image/*" style="display:none">';
   $("avaFile").addEventListener("change",function(){ if(this.files[0]) pickAvatar(this.files[0]); });
   var cam=$("tgCam"); if(cam) cam.addEventListener("click",function(){ $("avaFile").click(); });
   $("tgEdit").addEventListener("click",editProfileSheet);
@@ -588,8 +595,7 @@ function editProfileSheet(){
     '<button class="btn" id="btnSaveProfile">Сохранить</button>'+
     '<button class="btn ghost" onclick="closeSheet()">Отмена</button>'
   );
-  $("btnSaveProfile").addEventListener("click",saveProfile);
-}
+$("btnSaveProfile").addEventListener("click",saveProfile);
 }
 
 function pickAvatar(file){
@@ -785,10 +791,10 @@ async function afterAuth(){
   await loadProfile();
   setTopAva();
   show("sMain"); tab="chats";
-  renderMain();
-  subscribeRealtime();
-  startPresence();
-  setTimeout(playOpen,600); // звук успешного входа/регистрации
+  setTimeout(playOpen,500); // звук успешного входа/регистрации — до возможных ошибок
+  try{ renderMain(); }catch(e){ }
+  try{ subscribeRealtime(); }catch(e){ }
+  try{ startPresence(); }catch(e){ }
 }
 async function logout(){
   await sb.auth.signOut(); window.location.reload();
