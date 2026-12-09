@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="logo-svm.jpg">
 <title>Рейтинг силы — СВМ</title>
 <style>
   :root{
@@ -86,9 +87,7 @@
   <h1>Калькуляторы и рейтинг силы</h1>
   <p class="lead">Три калькулятора, которые работают сразу, без сервера: телосложение (идеальный вес и пропорции), нормативы (сколько до разряда по ЕВСК) и процент жира (фото-метод ВМС США). Плюс общий рейтинг, когда владелец подключит таблицу.</p>
 
-  <div class="banner hidden" id="notReady">Рейтинг ещё не подключён — владельцу нужно создать таблицу records в Supabase (SQL-скрипт).</div>
-
-  <div class="grid2">
+<div class="grid2">
     <div class="card">
       <h2>Записать рекорд</h2>
       <label>Как тебя зовут</label>
@@ -380,8 +379,8 @@ $("calcGo").addEventListener("click",function(){
   box.innerHTML=html;
 });
 async function boot(){
-  if(!isConfigured()){ $("notReady").classList.remove("hidden"); return; }
-  try{ sb=await loadSupabase(); }catch(e){ $("notReady").classList.remove("hidden"); $("notReady").textContent="Ошибка Supabase: "+e.message; return; }
+  if(!isConfigured()){ $("rankTable").innerHTML='<div class="empty">Рейтинг недоступен: нет ключей Supabase в config.js.</div>'; return; }
+  try{ sb=await loadSupabase(); }catch(e){ $("rankTable").innerHTML='<div class="empty">Ошибка загрузки Supabase: '+esc(e.message)+'</div>'; return; }
   exercises=getExercises();
   renderRank(exercises[0]);
 }
