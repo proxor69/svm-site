@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Филин — мессенджер СВМ</title>
+<style>
+  :root{
+    --bg:#1c2420; --panel:#232f29; --panel2:#2b3a31; --line:#3a4b3f;
+    --ink:#eef0e6; --muted:#9aa690; --steel:#b3bca6; --khaki:#b9a463;
+    --accent:#c8a24b; --leaf:#b5713a; --green:#8aa75c; --red:#d97a6a; --blue:#7fa8c9;
+    --bubble-me:#3a4b32; --bubble-you:#2a3238;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+    linear-gradient(160deg,rgba(28,36,32,.6),rgba(30,35,28,.8)),
+    radial-gradient(circle at 12% 20%,rgba(157,120,50,.18),transparent 40%),
+    radial-gradient(circle at 88% 78%,rgba(90,110,60,.16),transparent 40%),
+    url("bg-gym.webp") center/cover no-repeat fixed;opacity:.5;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(28,36,32,.9),rgba(24,30,26,.95));}
+  a{color:var(--khaki);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(30,40,34,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.2rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.4);}
+  .brand .nm{color:var(--khaki);}
+  .brand .sub{display:block;font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--accent);border:1px solid var(--accent);}
+
+  h1{font-size:clamp(1.5rem,3vw,2rem);margin:26px 0 4px;}
+  h1 .fil{color:var(--khaki);}
+  .lead{color:var(--steel);max-width:700px;margin:0 0 22px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:560px;margin:0 auto 20px;box-shadow:0 8px 30px rgba(0,0,0,.35);}
+  .card h2{margin:0 0 14px;font-size:1.15rem;color:var(--ink);}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 5px;}
+  input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 13px;font-size:.92rem;margin-bottom:14px;outline:none;}
+  input:focus{border-color:var(--khaki);}
+  .btn{background:var(--accent);color:#1c2018;border:1px solid var(--accent);border-radius:10px;padding:11px 20px;font-weight:800;font-size:.92rem;cursor:pointer;width:100%;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;color:var(--khaki);border-color:var(--line);}
+  .btn.small{width:auto;padding:7px 14px;font-size:.85rem;}
+  .msg{font-size:.88rem;margin-top:10px;min-height:1.2em;}
+  .ok{color:var(--green);}.err{color:var(--red);}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:16px;}
+
+  /* --- интерфейс мессенджера --- */
+  .hidden{display:none!important;}
+  .app{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;}
+  @media(max-width:820px){.app{grid-template-columns:1fr;}}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:520px;box-shadow:0 8px 30px rgba(0,0,0,.3);}
+  .col h3{margin:0 0 12px;font-size:1rem;color:var(--ink);}
+  .row{display:flex;gap:8px;}
+  .row input{margin-bottom:0;}
+  .list{max-height:430px;overflow-y:auto;}
+  .item{padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--panel2);}
+  .item:hover{border-color:var(--khaki);}
+  .item.active{border-color:var(--accent);background:#31402f;}
+  .item .nick{font-weight:800;color:var(--ink);}
+  .item .prev{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:.9rem;}
+  .thread{display:flex;flex-direction:column;height:520px;}
+  .thread-head{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px;font-weight:800;color:var(--khaki);}
+  .msgs{flex:1;overflow-y:auto;padding-right:6px;display:flex;flex-direction:column;gap:8px;}
+  .bubble{max-width:72%;padding:9px 13px;border-radius:14px;font-size:.93rem;white-space:pre-wrap;word-wrap:break-word;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+  .bubble.you{background:var(--bubble-you);color:var(--ink);border:1px solid var(--line);}
+  .bubble.me{background:var(--bubble-me);color:#eef0e6;border:1px solid var(--line);align-self:flex-end;}
+  .bubble .who{font-size:.72rem;color:var(--khaki);font-weight:700;margin-bottom:2px;}
+  .bubble .tm{font-size:.68rem;color:var(--muted);margin-top:4px;text-align:right;}
+  .composer{display:flex;gap:8px;margin-top:12px;}
+  .composer input{flex:1;margin-bottom:0;}
+  .composer .btn.small{width:auto;white-space:nowrap;}
+
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="img/filyn-logo.webp" alt="Филин — мессенджер СВМ">
+      <span>Филин<span class="sub">мессенджер · СВМ</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="hockey.html">Хоккей</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html">Питание</a>
+      <a href="community.html">Сообщество</a>
+      <a href="results.html">Результаты</a>
+      <a href="messenger.html" class="now">Филин</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1><span class="fil">Филин</span> — свой мессенджер</h1>
+  <p class="lead">Личные переписки один на один в тёмно-хаки осеннем стиле. Регистрация открыта всем, но каждый видит только свой диалог — ни одно чужое сообщение тебе не покажется. Вход через email и пароль, телефон не нужен.</p>
+
+  <!-- Экран входа -->
+  <div id="authCard" class="card">
+    <h2>Вход / Регистрация</h2>
+    <label>Email</label>
+    <input id="aEmail" type="email" placeholder="you@example.com" autocomplete="email">
+    <label>Пароль</label>
+    <input id="aPass" type="password" placeholder="Минимум 6 символов" autocomplete="current-password">
+    <button class="btn" id="btnLogin">Войти</button>
+    <div class="msg" id="authMsg"></div>
+    <div class="hint">Нет аккаунта? Введи email и пароль, затем нажми «Зарегистрироваться».</div>
+    <button class="btn ghost" id="btnSignup" style="margin-top:8px">Зарегистрироваться</button>
+    <div class="msg" id="signupMsg"></div>
+  </div>
+
+  <!-- Экран приложения -->
+  <div id="appCard" class="app hidden">
+    <div class="col">
+      <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0">Диалоги</h3>
+        <button class="btn small ghost" id="btnLogout">Выйти</button>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <input id="newNick" type="text" placeholder="Ник собеседника">
+      </div>
+      <button class="btn" id="btnNewConv" style="margin-bottom:14px">Начать переписку</button>
+      <div class="msg" id="convMsg"></div>
+      <div class="list" id="convList"><div class="empty">Загрузка…</div></div>
+    </div>
+
+    <div class="col">
+      <div class="thread" id="thread">
+        <div class="thread-head" id="threadHead">Выберите диалог слева</div>
+        <div class="msgs" id="msgs"><div class="empty">…</div></div>
+        <div class="composer" id="composer">
+          <input id="msgBody" type="text" placeholder="Сообщение…" maxlength="2000">
+          <button class="btn small" id="btnSend">Отправить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · © 2026 proxor69</div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+var sb=null, me=null, activeConv=null, pollTimer=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function isConfigured(){ return !!(window.SUPABASE_URL && window.SUPABASE_ANON); }
+
+function loadSupabase(){ return new Promise(function(res,rej){
+  if(!isConfigured()){ rej(new Error("Нет ключей Supabase в config.js")); return; }
+  function mk(){ var C=window.supabaseCreateClient||(window.supabase&&window.supabase.createClient); return C?C(window.SUPABASE_URL,window.SUPABASE_ANON):null; }
+  var c=mk(); if(c){ res(c); return; }
+  var s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  s.onload=function(){ var v=mk(); if(v) res(v); else rej(new Error("supabase client not found")); };
+  s.onerror=rej; document.head.appendChild(s);
+});}
+
+function setMsg(id,t,ok){ var el=$(id); if(!el) return; el.textContent=t; el.className="msg "+(ok?"ok":"err"); }
+
+async function ensureProfile(){
+  if(!me) return;
+  var p=await sb.from("dm_profiles").select("id,nick").eq("id",me.id).maybeSingle();
+  if(!p.error && p.data && p.data.nick) return;
+  var nick=(me.user_metadata&&me.user_metadata.nick)||me.email.split("@")[0]||("user_"+me.id.slice(0,4));
+  var r=await sb.from("dm_profiles").upsert({id:me.id,nick:nick},{onConflict:"id"});
+  if(r.error){ throw new Error(r.error.message); }
+}
+
+function renderConversations(list){
+  var box=$("convList"); box.innerHTML="";
+  if(!list.length){ box.innerHTML='<div class="empty">Пока нет диалогов.<br>Начни переписку по нику собеседника.</div>'; return; }
+  list.forEach(function(c){
+    var otherId = c.user_a===me.id ? c.user_b : c.user_a;
+    var nick = (otherId.hint) ? null : null;
+    var el=document.createElement("div");
+    el.className="item"+(activeConv&&activeConv.id===c.id?" active":"");
+    var last = c.last ? (c.last.sender===me.id?"Вы: ":"")+c.last.body : "";
+    el.innerHTML='<div class="nick">'+esc(c.other_nick||"—")+'</div><div class="prev">'+esc(last)+'</div>';
+    el.onclick=function(){ openConv(c); };
+    box.appendChild(el);
+  });
+}
+
+async function listConversations(){
+  var both=[];
+  var a=await sb.from("dm_conversations").select("*,user_a:dm_profiles!dm_conversations_user_a_fkey(nick),user_b:dm_profiles!dm_conversations_user_b_fkey(nick)");
+  return a;
+}
+
+async function refreshConversations(selectFirst){
+  var r=await sb.from("dm_conversations")
+    .select("id,user_a,user_b,user_a:nick,user_b:nick,last:dm_messages(body,sender,created_at)")
+    .order("created_at",{ascending:false});
+  if(r.error){ $("convList").innerHTML='<div class="empty">Ошибка: '+esc(r.error.message)+'</div>'; return; }
+  var list=r.data||[];
+  // сортируем по последнему сообщению
+  list.sort(function(x,y){ var tx=new Date(x.last?x.last.created_at:0), ty=new Date(y.last?y.last.created_at:0); return ty-tx; });
+  list.forEach(function(c){
+    c.other_nick = c.user_a===me.id ? (c.user_b&&c.user_b.nick) : (c.user_a&&c.user_a.nick);
+    c.other_id = c.user_a===me.id ? c.user_b : c.user_a;
+  });
+  renderConversations(list);
+  if(selectFirst && list.length && !activeConv) openConv(list[0]);
+}
+
+async function openConv(c){
+  activeConv=c; $("threadHead").textContent=esc(c.other_nick||"Собеседник");
+  renderConversationsVisible();
+  await loadMessages();
+}
+
+function renderConversationsVisible(){
+  var items=Array.from($("convList").children);
+  items.forEach(function(it){
+    var isActive = activeConv && it.querySelector(".nick").textContent===esc(activeConv.other_nick||"");
+    it.classList.toggle("active", !!isActive);
+  });
+}
+
+async function loadMessages(){
+  var box=$("msgs");
+  if(!activeConv){ box.innerHTML='<div class="empty">Выберите диалог слева</div>'; return; }
+  box.innerHTML='<div class="empty">Загрузка…</div>';
+  var r=await sb.from("dm_messages")
+    .select("id,sender,body,created_at")
+    .eq("conversation",activeConv.id)
+    .order("created_at",{ascending:true});
+  if(r.error){ box.innerHTML='<div class="empty">Ошибка: '+esc(r.error.message)+'</div>'; return; }
+  box.innerHTML="";
+  (r.data||[]).forEach(function(m){
+    var d=document.createElement("div");
+    d.className="bubble "+(m.sender===me.id?"me":"you");
+    d.innerHTML='<div class="who">'+(m.sender===me.id?"Вы":esc(activeConv.other_nick||""))+'</div>'+
+      '<div>'+esc(m.body)+'</div>'+
+      '<div class="tm">'+new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+', '+new Date(m.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</div>';
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+
+async function sendMsg(){
+  var body=$("msgBody").value.trim();
+  if(!body) return;
+  if(!activeConv){ setMsg("convMsg","Сначала выбери диалог.",false); return; }
+  var r=await sb.from("dm_messages").insert([{conversation:activeConv.id,sender:me.id,body:body}]);
+  if(r.error){ setMsg("convMsg","Ошибка отправки: "+r.error.message,false); return; }
+  $("msgBody").value="";
+  await loadMessages();
+  refreshConversations(false);
+}
+
+async function startConversation(){
+  var nick=$("newNick").value.trim();
+  setMsg("convMsg","",true);
+  if(!nick){ setMsg("convMsg","Введи ник собеседника.",false); return; }
+  var u=await sb.from("dm_profiles").select("id,nick").eq("nick",nick).maybeSingle();
+  if(u.error || !u.data){ setMsg("convMsg","Пользователь с ником «"+esc(nick)+"» не найден.",false); return; }
+  var otherId=u.data.id;
+  if(otherId===me.id){ setMsg("convMsg","Это твой собственный ник.",false); return; }
+  var r=await sb.from("dm_conversations")
+    .select("id")
+    .or("and(user_a.eq."+me.id+",user_b.eq."+otherId+"),and(user_a.eq."+otherId+",user_b.eq."+me.id+")")
+    .maybeSingle();
+  var conv;
+  if(r.data){ conv=r.data; }
+  else {
+    var ins=await sb.from("dm_conversations").insert([{user_a:me.id,user_b:otherId}]).select().single();
+    if(ins.error){ setMsg("convMsg","Не удалось создать: "+ins.error.message,false); return; }
+    conv=ins.data;
+  }
+  conv.other_nick=nick; conv.other_id=otherId;
+  activeConv=conv; $("newNick").value="";
+  $("threadHead").textContent=esc(nick);
+  await refreshConversations(false);
+  await loadMessages();
+}
+
+function showAuth(show){
+  $("authCard").classList.toggle("hidden",!show);
+  $("appCard").classList.toggle("hidden",show);
+}
+
+async function boot(){
+  if(!isConfigured()){ setMsg("authMsg","Мессенджер недоступен: нет ключей Supabase в config.js.",false); return; }
+  try{ sb=await loadSupabase(); }catch(e){ setMsg("authMsg","Ошибка: "+e.message,false); return; }
+  var sess=sb.auth.getSession();
+  if(sess && sess.data && sess.data.session){
+    me=sess.data.session.user;
+    try{ await ensureProfile(); }catch(e){ setMsg("authMsg","Ошибка профиля: "+e.message,false); }
+    showAuth(false);
+    await refreshConversations(true);
+    startPolling();
+  } else {
+    showAuth(true);
+  }
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(async function(){
+    if(!sb || !me) return;
+    await refreshConversations(false);
+    if(activeConv) await loadMessages();
+  },4000);
+}
+
+$("btnLogin").addEventListener("click",async function(){
+  var email=$("aEmail").value.trim(), pass=$("aPass").value;
+  setMsg("authMsg","",true);
+  if(!email||!pass){ setMsg("authMsg","Введи email и пароль.",false); return; }
+  var r=await sb.auth.signInWithPassword({email:email,password:pass});
+  if(r.error){ setMsg("authMsg","Ошибка входа: "+r.error.message,false); return; }
+  me=r.data.user;
+  try{ await ensureProfile(); }catch(e){}
+  showAuth(false);
+  await refreshConversations(true);
+  startPolling();
+});
+
+$("btnSignup").addEventListener("click",async function(){
+  var email=$("aEmail").value.trim(), pass=$("aPass").value;
+  setMsg("signupMsg","",true);
+  if(!email||!pass){ setMsg("signupMsg","Введи email и пароль.",false); return; }
+  if(pass.length<6){ setMsg("signupMsg","Пароль минимум 6 символов.",false); return; }
+  var r=await sb.auth.signUp({email:email,password:pass});
+  if(r.error){ setMsg("signupMsg","Ошибка регистрации: "+r.error.message,false); return; }
+  if(r.data && r.data.session && r.data.session.user){ me=r.data.session.user; }
+  else {
+    setMsg("signupMsg","Регистрация принята. Если включено подтверждение — проверь почту и нажми «Войти».",true);
+    return;
+  }
+  try{ await ensureProfile(); }catch(e){}
+  showAuth(false);
+  await refreshConversations(true);
+  startPolling();
+});
+
+$("btnLogout").addEventListener("click",async function(){
+  clearInterval(pollTimer);
+  await sb.auth.signOut();
+  me=null; activeConv=null;
+  showAuth(true);
+  $("convList").innerHTML='<div class="empty">Загрузка…</div>';
+  $("msgs").innerHTML='<div class="empty">…</div>';
+  $("threadHead").textContent="Выберите диалог слева";
+});
+
+$("btnNewConv").addEventListener("click",startConversation);
+$("newNick").addEventListener("keydown",function(e){ if(e.key==="Enter") startConversation(); });
+$("btnSend").addEventListener("click",sendMsg);
+$("msgBody").addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); sendMsg();} });
+
+boot();
+</script>
+</body>
+</html>

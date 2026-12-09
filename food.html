@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="logo-svm.jpg">
+<title>Питание — СВМ (svm.ru)</title>
+<style>
+  :root{--bg:#0e1116;--panel:#161a21;--panel2:#1d222b;--line:#2a2f38;--ink:#e8eaee;--muted:#8b93a0;--steel:#9aa4b5;--gold:#f2c832;--green:#5bd06f;--red:#ff6b6b;--blue:#5b9bd0;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("bg-gym.webp") center/cover no-repeat fixed;opacity:.28;}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,17,22,.85),rgba(14,17,22,.93));}
+  a{color:var(--steel);text-decoration:none}a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+  header.site{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);}
+  .headbar{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.02em;color:var(--ink);}
+  .brand img{height:44px;width:44px;object-fit:contain;border-radius:8px;}
+  .brand .sub{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;}
+  nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:.9rem;color:var(--ink);}
+  nav a:hover{background:var(--panel2);color:#fff}
+  nav a.now{color:var(--gold);border:1px solid var(--gold);}
+  h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:28px 0 6px;text-align:center;}
+  .lead{color:var(--steel);text-align:center;max-width:760px;margin:0 auto 26px;}
+  .subnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 28px;}
+  .subnav a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--steel);font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .subnav a:hover{border-color:var(--gold);color:var(--gold);}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;}
+  .card h2{margin:0 0 8px;font-size:1.3rem;border-left:3px solid var(--gold);padding-left:12px;}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 16px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .hero-note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;margin:16px 0;}
+  .hero-note b{color:var(--gold);}
+  .why{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0;}
+  .why-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .why-item .v{font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
+  .why-item .k{color:var(--steel);font-size:.85rem;margin-top:8px;}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;background:var(--panel2);}
+  td.cat{font-weight:800;color:var(--gold);}
+  tr:hover td{background:var(--panel2);}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+  input[type="search"]{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.92rem;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--steel);font-size:.78rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;}
+  .chip.on{background:var(--gold);color:#111;border-color:var(--gold);}
+  .myth{background:rgba(255,107,107,.06);border:1px solid var(--red);border-left:4px solid var(--red);border-radius:10px;padding:16px 20px;margin:12px 0;}
+  .counter{background:rgba(91,208,111,.06);border:1px solid var(--green);border-left:4px solid var(--green);border-radius:10px;padding:16px 20px;margin:12px 0;}
+  .rule{background:linear-gradient(135deg,rgba(242,200,50,.14),rgba(242,200,50,.05));border:1px solid var(--gold);border-radius:14px;padding:20px 22px;text-align:center;font-size:1.15rem;margin:12px 0;}
+  .rule b{color:var(--gold);}
+  .verdict{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:.92rem;line-height:1.7;}
+  .verdict b{color:var(--green);}
+  details.faq{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;}
+  details.faq summary{padding:13px 16px;cursor:pointer;color:#fff;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+  details.faq summary::after{content:"+";color:var(--gold);font-size:1.2rem;}
+  details.faq[open] summary::after{content:"–";}
+  details.faq .faq-body{padding:0 16px 14px;color:var(--steel);font-size:.9rem;line-height:1.6;}
+  footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
+  @media(max-width:640px){nav{margin-left:0;width:100%}}
+  .tablescroll{overflow-x:auto;}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="Логотип СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html#manifesto">О движении</a>
+      <a href="index.html#articles">Статьи</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="aliom.html">Видео</a>
+      <a href="chat.html">Чат</a>
+      <a href="sy11.html">Рейтинг</a>
+      <a href="geroi.html">Герои</a>
+      <a href="hockey.html">Хоккей</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html" class="now">Питание</a>
+      <a href="legends.html">Зал Легенд</a>
+      <a href="results.html">Результаты</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Питание: ешь, тренируйся, не парься</h1>
+  <p class="lead">Я — Прохор Закс. Здесь я разложил всё, что узнал про еду и тренировки: в каком продукте сколько чего, что есть до и после, что говорит наука. И сразу главное: забыть про «строгую диету». Я сам ем абсолютно всё подряд, что захочу. Главное правило простое — если съел побольше, потренируйся подольше.</p>
+  <div class="subnav">
+    <a href="#macro">Белки·жиры·угли</a>
+    <a href="#products">Продукты и состав</a>
+    <a href="#research">Что говорит наука</a>
+    <a href="#timing">До и после</a>
+    <a href="#myth">Миф о диете</a>
+    <a href="#faq">Вопрос — ответ</a>
+  </div>
+
+  <div class="hero-note"><b>Моё правило:</b> ешь всё, что хочешь. Никаких запретов и «минус 400 ккал». Единственное, что я контролирую — если наелся чуть больше, чем нужно, я просто тренируюсь подольше или потяжелее. Тело само не прощает — оно либо тратит, либо запасает. А я решаю, чему оно отдаст.</div>
+
+  <section class="card" id="macro">
+    <h2>Белки, жиры и углеводы</h2>
+    <p class="sub">Три кита любого рациона. Ни один не враг. Враг — невежество.</p>
+    <div class="grid2">
+      <div class="why-item">
+        <div class="v">Белок</div>
+        <div class="k">Строит мышцы. Курица, яйца, рыба, творог, говядина. Ориентир — примерно 1,5–2 г на кг веса в день. Больше — не значит «сразу стать большим», но без него не восстановишься.</div>
+      </div>
+      <div class="why-item">
+        <div class="v">Жиры</div>
+        <div class="k">Гормоны, энергия, мозг. Орехи, авокадо, рыба, масло. Не бойся жиров — бойся трансжиров из «фастфудной химии» и жареного каждый день.</div>
+      </div>
+      <div class="why-item">
+        <div class="v">Углеводы</div>
+        <div class="k">Топливо для тяжёлых тренировок. Крупы, картошка, макароны, фрукты, хлеб. Это не враг фигуры — это педаль газа. Без них не «выложишься» на жиме и не дотянешь становую.</div>
+      </div>
+      <div class="why-item">
+        <div class="v">Вода</div>
+        <div class="k">Человек на 60% — вода. Без неё нет ни силы, ни ясной головы. Пей просто так, в течение дня, не считая «стаканы». Жажда — уже опоздание.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="products">
+    <h2>Продукты: сколько чего</h2>
+    <p class="sub">Значения на 100 граммов продукта: калории, белок, жиры, углеводы. Ориентировочно, реальные цифры чуть пляшут в обе стороны.</p>
+    <div class="toolbar">
+      <input type="search" id="pSearch" placeholder="Поиск: крупа, яйца, гречка…">
+      <div class="chips" id="pChips">
+        <button class="chip on" data-f="all">Все</button>
+        <button class="chip" data-f="protein">Белок</button>
+        <button class="chip" data-f="grain">Крупы</button>
+        <button class="chip" data-f="veg">Овощи·фрукты</button>
+        <button class="chip" data-f="dairy">Молочка</button>
+        <button class="chip" data-f="fat">Жиры·орехи</button>
+        <button class="chip" data-f="cond">Прочее</button>
+      </div>
+    </div>
+    <div class="tablescroll">
+    <table id="pTable">
+      <thead>
+        <tr><th>Продукт</th><th>Группа</th><th>Ккал</th><th>Белки г</th><th>Жиры г</th><th>Углеводы г</th></tr>
+      </thead>
+      <tbody id="pBody"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="card" id="research">
+    <h2>Что говорит наука</h2>
+    <p class="sub">Не выдумки, а вещи, что подтверждаются исследованиями. Коротко и по делу.</p>
+    <div class="why">
+      <div class="why-item"><div class="v">Общий объём</div><div class="k">Для формы важнее общее число калорий за день + сколько белка. «Чистые» и «грязные» продукты можно менять местами, не срывая результат.</div></div>
+      <div class="why-item"><div class="v">Белок</div><div class="k">Исследования сходятся: 1,6–2,2 г/кг в день у тренирующихся даёт хороший рост мышц. Выше 1,8–2 г сверх нужды уже не усиливает результат.</div></div>
+      <div class="why-item"><div class="v">Анабол. окно</div><div class="k">Знаменитое «окно 30 минут» сильно раздуто. На практике имеет значение сумма белка за сутки, а не пять минут после бургера или коктейля.</div></div>
+      <div class="why-item"><div class="v">Угли до/после</div><div class="k">Углеводы вокруг тренировки помогают выложиться и восполнить запасы. Но главный фактор — общее их количество за день, а не точный момент.</div></div>
+      <div class="why-item"><div class="v">Частота еды</div><div class="k">Есть 3 раза или 6 раз — почти не важно для жиросжигания. «Разгон метаболизма» мелкими порциями — миф. Важна сумма и состав.</div></div>
+      <div class="why-item"><div class="v">Диета ≠ фигура</div><div class="k">Набор веса и «красивость» в первую очередь из тренировок, восстановления и общего баланса, а не из идеально чистого меню. Строгий режим почти всем не нужен.</div></div>
+    </div>
+  </section>
+
+  <section class="card" id="timing">
+    <h2>Когда есть: до или после тренировки</h2>
+    <p class="sub">Короткий ответ — и до, и после, если хочется есть. Никакой магии.</p>
+    <div class="grid2">
+      <div class="why-item">
+        <div class="v">До тренировки</div>
+        <div class="k">Лёгкая еда за 1–2 часа: банан, рис, немного белка. Это топливо. Тяжёлый сытный обед прямо перед залом — плохо: кровь уйдёт в живот, а не в мышцы. На голодный желудок тренироваться можно, но выложиться сложнее.</div>
+      </div>
+      <div class="why-item">
+        <div class="v">После тренировки</div>
+        <div class="k">Просто поешь в ближайшие пару часов: белок для восстановления + углеводы для запасов. Это не «обязательное окно», а банальный здравый смысл — тело голодное после работы.</div>
+      </div>
+    </div>
+    <div class="verdict"><b>Вывод:</b> не заставляй себя есть насильно по секундомеру. Съел перед залом — ок. Не съел — поешь после. Общая картина дня важнее, чем один момент. Мои слова: еда — это топливо и удовольствие, а не тайный ритуал.</div>
+  </section>
+
+  <section class="card" id="myth">
+    <h2>Миф: без строгой диеты красивой фигуры не видать</h2>
+    <p class="sub">Самый живучий вредный миф. Разбираю по косточкам.</p>
+    <div class="myth"><b>Миф:</b> «Чтобы иметь красивую фигуру, нужна жёсткая диета, считать каждую калорию, отказаться от всего вкусного, иначе ничего не выйдет.»</div>
+    <p style="color:var(--steel)">Реальность — я ем абсолютно всё подряд, что захочу. Бургеры, пицца, сладкое, что угодно. И при этом в форме. Как? Не потому что у меня «генетика» или «секретная диета». А потому что тело решает по балансу за день: съел больше — работай дольше. Всё остальное — «чистота» и «запреты» — это про чувство вины, а не про результат.</p>
+    <div class="counter"><b>Как это работает на практике:</b> у меня нет запретных продуктов. Если я объелся — проблема не в еде, а в том, что я не потратил. Значит, на следующий день или в тот же вечер — тренировка подольше, пока не отработаешь. Тело спокойно: оно получило топливо, а я распорядился им. Ни вины, ни срывов, ни «понедельника».</div>
+    <div class="rule">Моё правило, и я его повторяю везде:<br><b>«Съел побольше — тренируйся подольше».</b><br>Ешь всё, что хочешь. Только не забывай потом работать.</div>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Вопрос — ответ</h2>
+    <p class="sub">Короткие ответы на то, что спрашивают чаще всего.</p>
+    <details class="faq">
+      <summary>Сколько белка нужно в день?</summary>
+      <div class="faq-body">Тренирующемуся ориентир — 1,6–2 г на кг веса в день. Не обязательно считать в приложении: горсть белка (курица, яйца, творог, рыба) в каждый приём уже закрывает почти всё.</div>
+    </details>
+    <details class="faq">
+      <summary>Можно ли есть сладкое и фастфуд, если качаешься?</summary>
+      <div class="faq-body">Можно, и я так делаю. Слабое место не в конкретной еде, а в общем переборе без отработки. Сладкое — нормально как топливо, если потом тренируешься дольше и тяжелее.</div>
+    </details>
+    <details class="faq">
+      <summary>Правда ли «анаболическое окно» после тренировки — 30 минут?</summary>
+      <div class="faq-body">Сильно раздуто. Наука говорит: важна сумма белка за сутки, а не пять минут после подхода. Ешь ли ты сразу или через два часа — итог почти одинаковый.</div>
+    </details>
+    <details class="faq">
+      <summary>Надо ли пить протеин, если я просто хочу подтянуться?</summary>
+      <div class="faq-body">Не обязательно. Обычная еда закрывает нужды почти любого. Протеин — удобный способ добрать белок, если не наедается обычным. Но он не «волшебный порошок».</div>
+    </details>
+    <details class="faq">
+      <summary>С чего начать, если совсем не разбираешься в питании?</summary>
+      <div class="faq-body">Ешь разную настоящую еду, не пропускай приёмы, следи, чтобы был белок, и — главное — двигайся. А когда поймёшь, что хочешь точнее — посмотри на таблицу продуктов сверху. Без фанатизма.</div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">СВМ — Связь Старого и Нового · Прохор Закс · Питание<br>©2026 proxor69 · Цифры по продуктам ориентировочные, из открытых таблиц БЖУ. Это не лечебная диета.</div>
+</footer>
+
+<script>
+var PRODUCTS=[
+  {n:"Куриная грудка",f:"protein",c:110,p:23,j:1.2,u:0},
+  {n:"Куриное яйцо (1 шт)",f:"protein",c:70,p:6.3,j:4.8,u:0.6},
+  {n:"Говядина",f:"protein",c:250,p:26,j:15,u:0},
+  {n:"Свинина постная",f:"protein",c:242,p:27,j:14,u:0},
+  {n:"Индейка",f:"protein",c:145,p:21,j:6,u:0},
+  {n:"Рыба (треска/судак)",f:"protein",c:82,p:18,j:0.7,u:0},
+  {n:"Лосось",f:"fat",c:208,p:20,j:13,u:0},
+  {n:"Тунец",f:"protein",c:110,p:25,j:1,u:0},
+  {n:"Креветки",f:"protein",c:99,p:24,j:1,u:0},
+  {n:"Творог 5%",f:"dairy",c:121,p:17,j:5,u:3},
+  {n:"Кефир/молоко 2.5%",f:"dairy",c:53,p:3,j:2.5,u:4.7},
+  {n:"Сыр",f:"dairy",c:352,p:25,j:27,u:0.5},
+  {n:"Йогурт",f:"dairy",c:68,p:5,j:3.2,u:5},
+  {n:"Гречка",f:"grain",c:313,p:12.6,j:3.3,u:62},
+  {n:"Рис белый",f:"grain",c:344,p:6.7,j:0.7,u:78},
+  {n:"Овсянка",f:"grain",c:350,p:12,j:6,u:60},
+  {n:"Макароны",f:"grain",c:350,p:12,j:1.5,u:71},
+  {n:"Картофель",f:"veg",c:77,p:2,j:0.1,u:17},
+  {n:"Хлеб",f:"grain",c:265,p:9,j:3,u:49},
+  {n:"Бобовые (фасоль/чечевица)",f:"protein",c:116,p:9,j:0.5,u:20},
+  {n:"Огурец",f:"veg",c:15,p:0.7,j:0.1,u:3},
+  {n:"Помидор",f:"veg",c:18,p:0.9,j:0.2,u:3.9},
+  {n:"Перец болгарский",f:"veg",c:26,p:1,j:0.1,u:5},
+  {n:"Капуста брокколи",f:"veg",c:34,p:2.8,j:0.4,u:6.6},
+  {n:"Морковь",f:"veg",c:32,p:1.4,j:0.1,u:7},
+  {n:"Лук",f:"veg",c:40,p:1.1,j:0.1,u:9},
+  {n:"Грибы",f:"veg",c:22,p:3,j:0.3,u:3},
+  {n:"Яблоко",f:"veg",c:47,p:0.3,j:0.2,u:11},
+  {n:"Банан",f:"veg",c:89,p:1.1,j:0.3,u:23},
+  {n:"Апельсин",f:"veg",c:43,p:0.9,j:0.1,u:9},
+  {n:"Груша",f:"veg",c:47,p:0.4,j:0.1,u:12},
+  {n:"Арбуз",f:"veg",c:30,p:0.6,j:0.2,u:7.5},
+  {n:"Орехи грецкие",f:"fat",c:654,p:15,j:65,u:14},
+  {n:"Арахис",f:"fat",c:567,p:26,j:49,u:16},
+  {n:"Миндаль",f:"fat",c:579,p:21,j:50,u:22},
+  {n:"Авокадо",f:"fat",c:160,p:2,j:15,u:9},
+  {n:"Оливковое масло",f:"fat",c:884,p:0,j:100,u:0},
+  {n:"Мёд",f:"cond",c:304,p:0.3,j:0,u:82},
+  {n:"Сахар",f:"cond",c:387,p:0,j:0,u:100},
+  {n:"Горький шоколад",f:"cond",c:546,p:7,j:36,u:45},
+  {n:"Творог обезжир",f:"dairy",c:70,p:14,j:0.2,u:2}
+];
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+var curFilter="all", curSearch="";
+
+function render(){
+  var body=document.getElementById("pBody"); if(!body) return;
+  body.innerHTML="";
+  PRODUCTS.forEach(function(p){
+    if(curFilter!=="all" && p.f!==curFilter) return;
+    if(curSearch && p.n.toLowerCase().indexOf(curSearch)===-1) return;
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td><b>"+esc(p.n)+"</b></td><td class='cat'>"+esc(p.f)+"</td><td>"+p.c+"</td><td>"+p.p+"</td><td>"+p.j+"</td><td>"+p.u+"</td>";
+    body.appendChild(tr);
+  });
+  if(body.children.length===0){ body.innerHTML="<tr><td colspan='6' style='color:var(--muted);text-align:center'>Ничего не найдено. Ешь мясо, кашу и не парься.</td></tr>"; }
+}
+
+document.getElementById("pSearch").addEventListener("input",function(){ curSearch=this.value.toLowerCase().trim(); render(); });
+document.querySelectorAll("#pChips .chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    document.querySelectorAll("#pChips .chip").forEach(function(x){ x.classList.remove("on"); });
+    ch.classList.add("on"); curFilter=ch.getAttribute("data-f"); render();
+  });
+});
+render();
+</script>
+</body>
+</html>
