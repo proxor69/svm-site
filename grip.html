@@ -47,6 +47,23 @@
   .legend i{width:12px;height:12px;border-radius:50%;display:inline-block;}
   .hero-note{background:rgba(242,200,50,.07);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:.9rem;margin:16px 0;}
   .hero-note b{color:var(--gold);}
+  .type{display:flex;gap:12px;align-items:flex-start;}
+  .type .t-ico{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+  .type .t-body b{color:#fff;}
+  .type .t-body p{margin:2px 0 0;color:var(--steel);font-size:.88rem;line-height:1.5;}
+  .plan-step{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2);margin-bottom:10px;}
+  .plan-step .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#111;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .plan-step .b b{color:#fff;}
+  .plan-step .b p{margin:2px 0 0;color:var(--steel);font-size:.86rem;line-height:1.5;}
+  .why{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:10px 0;}
+  .why-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .why-item .v{font-family:"Arial Black","Impact",system-ui,Arial,sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
+  .why-item .k{color:var(--steel);font-size:.85rem;margin-top:8px;}
+  details.faq{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;}
+  details.faq summary{padding:13px 16px;cursor:pointer;color:#fff;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+  details.faq summary::after{content:"+";color:var(--gold);font-size:1.2rem;}
+  details.faq[open] summary::after{content:"–";}
+  details.faq .faq-body{padding:0 16px 14px;color:var(--steel);font-size:.9rem;line-height:1.6;}
   footer{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center;}
   @media(max-width:640px){nav{margin-left:0;width:100%}}
 </style>
@@ -78,13 +95,28 @@
   <h1>Сила хвата — школа Блуда</h1>
   <p class="lead">Трюки с железом, которые делают «руки из стали»: гвозди, трубы, эспандеры, полотенце и вис. Плюс калькулятор — сколько держать, чтобы догнать Юрковца и не сорвать кисть.</p>
   <div class="subnav">
+    <a href="#types">Виды хвата</a>
     <a href="#tricks">Трюки</a>
     <a href="#prog">Прогрессия</a>
+    <a href="#plan">План</a>
     <a href="#calc">Калькулятор</a>
+    <a href="#why">Почему хват</a>
     <a href="#blud">Блуд</a>
+    <a href="#faq">FAQ</a>
   </div>
 
   <div class="hero-note"><b>СВМ-принцип:</b> хват — это не дар. Виктор Блуд гнул гвозди и ключи не «от природы», а систематической работой с простым железом. Юрковец прошёл CoC 3.5 обеими руками — тем же путём. Любой трюк ниже — это прогрессия, а не фокус.</div>
+
+  <section class="card" id="types">
+    <h2>Виды хвата</h2>
+    <p class="sub">Сила рук — это не одно движение, а четыре разных «хвата». Тренируя только один, ты прокачиваешь лишь часть силы. Разбери их — и поймёшь, чего именно не хватает.</p>
+    <div class="grid2">
+      <div class="type"><div class="t-ico">🖐️</div><div class="t-body"><b>Силовой хват</b><p>Пальцы смыкаются вокруг снаряда (эспандер, гриф, рукопожатие). Самый известный и самый «спортивный» — им жимают и подтягиваются. Качается общим сжиманием и закрытием эспандера.</p></div></div>
+      <div class="type"><div class="t-ico">🤏</div><div class="t-body"><b>Щипковый (пинчер)</b><p>Держишь диск/пластину между большим пальцем и остальными — без смыкания пальцев вокруг. Большой палец работает отдельно. Классика — щипки «блинов» 20–25 кг на время.</p></div></div>
+      <div class="type"><div class="t-ico">🧱</div><div class="t-body"><b>Удерживающий (поддержек)</b><p>Статика: вис, фермерская прогулка, удержание веса. Хватка «на канте», которая включает предплечье как трос. Развивается висами, прогулками, удержаниями на время.</p></div></div>
+      <div class="type"><div class="t-ico">🥫</div><div class="t-body"><b>Толстый (открытый) хват</b><p>Охват грифов большого диаметра (труба, утолщённая рукоять, гриф 50–60 мм). Нельзя «спрятаться» за ладонь — работает всё предплечье. Качается толстыми грифами и полотенцем.</p></div></div>
+    </div>
+  </section>
 
   <section class="card" id="tricks">
     <h2>Трюки с железом</h2>
@@ -96,6 +128,16 @@
     <h2>Прогрессия: как дойти до CoC 3.5</h2>
     <p class="sub">Путь Юрковца в6 ступеней. Сроки — ориентир при 2–3 тренировках хвата в неделю, после основной работы.</p>
     <div id="progSteps"></div>
+  </section>
+
+  <section class="card" id="plan">
+    <h2>План тренировки хвата для новичка</h2>
+    <p class="sub">Простая стартовая неделя — без фанатизма и травм. Хват растёт медленно, сухожилиям нужно время. Дважды в неделю, по 15–20 минут — этого достаточно.</p>
+    <div class="plan-step"><div class="n">1</div><div class="b"><b>Вис на турнике — 3 × 30–60 сек</b><p>Статический хват. Отдых между подходами — до полного восстановления предплечий (1–2 минуты).</p></div></div>
+    <div class="plan-step"><div class="n">2</div><div class="b"><b>Эспандер — 3 × 5–8 закрытий</b><p>Силовой хват. Начинай с самого лёгкого, добивайся чистых повторений без рывка.</p></div></div>
+    <div class="plan-step"><div class="n">3</div><div class="b"><b>Вис на полотенце — 3 × 20–30 сек</b><p>Толстый хват. Полотенце поверх турника — и предплечья работают совсем иначе.</p></div></div>
+    <div class="plan-step"><div class="n">4</div><div class="b"><b>Щипок блина — 2 × держать 10 сек</b><p>Пинчер. Диск 10–15 кг на время, потом увеличивай. Большой палец — отдельная группа мышц.</p></div></div>
+    <div class="plan-step"><div class="n">5</div><div class="b"><b>Растяжка предплечий — 2–3 мин</b><p>После всего. Разгибание и сгибание кисти, растяжка пальцев. Снимает перегрузку, бережёт от «теннисного локтя».</p></div></div>
   </section>
 
   <section class="card" id="calc">
@@ -124,6 +166,42 @@
       <li><b style="color:#fff">Динамометр GM150 — мировой рекорд</b> — то же предплечье, но в чистом сжатии. Юрковец держит абсолют.</li>
       <li><b style="color:#fff">Crushed-to-Dust! Plus</b> — редчайшее испытание, прошли единицы. Вершина пирамиды хвата.</li>
     </ul>
+  </section>
+
+  <section class="card" id="why">
+    <h2>Почему хват — фундамент всей силы</h2>
+    <p class="sub">Хват — не «мелочь на закуску». Это самая практичная сила из всех: она нужна каждый день и включает весь мышечный корсет связкой «кисть — предплечье — плечо — спина».</p>
+    <div class="why">
+      <div class="why-item"><div class="v">90%</div><div class="k">силовых движений так или иначе проходят через хват: тяга, жим, подтягивания, становая</div></div>
+      <div class="why-item"><div class="v">1-я</div><div class="k">статья износа у новичков — именно кисть и предплечье «не тянут» вес, а не грудь или ноги</div></div>
+      <div class="why-item"><div class="v">2×</div><div class="k">дольше тянет кисть, чем «впечатление» о силе — хват читается по рукопожатию мгновенно</div></div>
+      <div class="why-item"><div class="v">Ж/к</div><div class="k">«железо и характер»: слабый хват не спрятать — он виден и в спорте, и в быту</div></div>
+    </div>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Вопрос — ответ</h2>
+    <p class="sub">Коротко о главном: можно ли раздавить кисть, хватит ли турника, когда ждать результата.</p>
+    <details class="faq">
+      <summary>Можно ли травмировать кисть, тренируя хват?</summary>
+      <div class="faq-body">Да, если гнаться за весом с ходу. Главное правило — плавная прогрессия и растяжка. Хват строится на сухожилиях, а они растут медленнее мышц. При боли в запястье — неделя отдыха, ледяной компресс, никакой «работы через боль».</div>
+    </details>
+    <details class="faq">
+      <summary>Мне негде тяжёлые эспандеры. Хватит турника и полотенца?</summary>
+      <div class="faq-body">Вполне. Вис, вис на полотенце, фермерская прогулка и щипки блинов закрывают 80% потребностей без единого эспандера. Дорогое железо ускоряет путь к CoC, но не заменяет базовую работу с собственным весом.</div>
+    </details>
+    <details class="faq">
+      <summary>Через сколько я смогу согнуть первый гвоздь?</summary>
+      <div class="faq-body">При регулярных тренировках (2–3 раза в неделю) первые мягкие гвозди 20×3 начинают поддаваться через 1–2 месяца. Чёрные и калёные — значительно позже, это уже уровень продвинутого хвата. Главное — не результат, а регулярность.</div>
+    </details>
+    <details class="faq">
+      <summary>Хват мешает основной тренировке. Как совмещать?</summary>
+      <div class="faq-body">Делай хват в конце тренировки, после основных упражнений, и оставляй предплечья «свежими» к тяговым дням. Если тянешь тяжёлую становую — планируй хват на день до неё. Тогда хват не будет лимитирующим фактором в тяге.</div>
+    </details>
+    <details class="faq">
+      <summary>Это про Блуда, а как же «старая школа» и Засс?</summary>
+      <div class="faq-body">Засс держал цепь и канаты, Блуд гнёт гвозди и ключи — это одна и та же идея: сила руки через простое железо и систему. СВМ соединяет прошлое и настоящее: принцип Засса («тяни и удерживай») живой и в трюках Блуда.</div>
+    </details>
   </section>
 </main>
 
