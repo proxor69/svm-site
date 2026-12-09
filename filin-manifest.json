@@ -1,0 +1,26 @@
+{
+  "name": "Филин",
+  "short_name": "Филин",
+  "description": "Личный мессенджер закрытого сообщества.",
+  "lang": "ru",
+  "start_url": "./filin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c2420",
+  "theme_color": "#1c2420",
+  "icons": [
+    {
+      "src": "img/filyn-logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "img/filyn-logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
+}
