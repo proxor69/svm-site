@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест СВМ — насколько ты спортивный?</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161a21; --panel2:#1d222b; --line:#2a2f38;
+    --ink:#e8eaee; --muted:#8b93a0; --steel:#9aa4b5; --accent:#c9d1de;
+    --metal:#d0d6df; --burn:#b7bfca; --gold:#f2c832;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55; min-height:100vh;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2;
+    background:url("bg-gym.webp") center/cover no-repeat fixed; opacity:.28;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(180deg, rgba(14,17,22,.85), rgba(14,17,22,.93));
+  }
+  a{color:var(--steel); text-decoration:none}
+  a:hover{color:#fff}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px;}
+
+  header.site{
+    position:sticky; top:0; z-index:50; background:rgba(14,17,22,.9);
+    border-bottom:1px solid var(--line); backdrop-filter:blur(6px);
+  }
+  .headbar{display:flex; align-items:center; gap:16px; padding:12px 0; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.15rem; letter-spacing:.02em; color:var(--ink);}
+  .brand img{height:44px; width:44px; object-fit:contain; border-radius:8px;}
+  .brand .sub{display:block; font-size:.72rem; font-weight:600; color:var(--muted); letter-spacing:.12em; text-transform:uppercase;}
+  nav{display:flex; gap:4px; flex-wrap:wrap; margin-left:auto;}
+  nav a{padding:8px 12px; border-radius:8px; font-weight:600; font-size:.9rem; color:var(--steel);}
+  nav a:hover{color:#fff; background:var(--panel2);}
+  nav a.cta{border:1px solid var(--gold); color:var(--gold); padding:8px 14px; margin-left:4px;}
+
+  main{padding:34px 0 70px;}
+
+  .quiz{max-width:720px; margin:0 auto;}
+  .qhead{text-align:center; margin-bottom:22px;}
+  .qhead .kicker{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); background:rgba(242,200,50,.08); border:1px solid rgba(242,200,50,.25); padding:6px 14px; border-radius:999px;}
+  .qhead h1{margin:14px 0 8px; font-size:clamp(1.6rem,4vw,2.4rem); font-weight:900; line-height:1.1;}
+  .qhead p{margin:0; color:var(--steel); font-size:.95rem;}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:26px; box-shadow:0 18px 50px rgba(0,0,0,.45); position:relative; overflow:hidden;
+  }
+  .card::before{content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--gold),transparent 70%);}
+
+  .progress{height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-bottom:8px;}
+  .progress b{display:block; height:100%; width:0; background:linear-gradient(90deg,#f2c832,#ffd94d); border-radius:99px; transition:width .35s ease;}
+  .counter{display:flex; justify-content:space-between; font-size:.78rem; color:var(--muted); margin-bottom:20px; letter-spacing:.06em;}
+
+  .qtext{font-size:1.22rem; font-weight:800; margin:0 0 20px; line-height:1.3;}
+
+  .answers{display:grid; gap:10px;}
+  .ans{
+    text-align:left; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+    border-radius:12px; padding:15px 18px; font-size:1rem; font-weight:600; cursor:pointer;
+    transition:transform .12s ease, border-color .15s ease, background .15s ease;
+    display:flex; align-items:center; gap:14px;
+  }
+  .ans .dot{width:22px; height:22px; border-radius:50%; border:2px solid var(--steel); flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:800; color:var(--steel);}
+  .ans:hover{border-color:var(--gold); background:#20262f; transform:translateX(3px);}
+  .ans:hover .dot{border-color:var(--gold); color:var(--gold);}
+  .ans.picked{border-color:var(--gold); background:rgba(242,200,50,.12);}
+
+  .backrow{display:flex; justify-content:space-between; margin-top:18px; min-height:20px;}
+  .lnk{background:none; border:none; color:var(--muted); font-size:.82rem; cursor:pointer; font-weight:600;}
+  .lnk:hover{color:var(--gold);}
+
+  /* result */
+  #result{display:none;}
+  .rcard{text-align:center;}
+  .rbadge{font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); font-weight:800;}
+  .remoji{font-size:64px; line-height:1; margin:8px 0 4px;}
+  .rtitle{font-size:clamp(1.5rem,4vw,2.1rem); font-weight:900; margin:4px 0; color:#fff;}
+  .rscore{color:var(--muted); font-size:.9rem; margin-bottom:16px;}
+  .rtext{color:var(--steel); max-width:540px; margin:0 auto 16px;}
+  .rquote{
+    font-style:italic; font-size:1.05rem; color:#fff; background:var(--panel2);
+    border-left:3px solid var(--gold); border-radius:10px; padding:16px 20px; margin:18px auto; max-width:560px; text-align:left;
+  }
+  .ractions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;}
+  .btn{background:var(--gold); color:#111; border:none; border-radius:10px; padding:12px 22px; font-weight:800; font-size:.9rem; cursor:pointer; letter-spacing:.03em;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent; color:var(--steel); border:1px solid var(--line);}
+  .btn.ghost:hover{color:var(--gold); border-color:var(--gold);}
+  .share-note{font-size:.78rem; color:var(--muted); margin-top:10px; min-height:16px;}
+
+  @media(max-width:560px){ nav{display:none} .card{padding:20px 16px} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap headbar">
+    <a class="brand" href="index.html">
+      <img src="logo-svm.jpg" alt="СВМ">
+      <span>СВМ<span class="sub">Связь Старого и Нового</span></span>
+    </a>
+    <nav aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="normativy.html">Нормативы</a>
+      <a href="grip.html">Сила хвата</a>
+      <a href="food.html">Питание</a>
+      <a href="about.html">Об авторе</a>
+      <a class="cta" href="room.html">Кабинет</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="quiz">
+    <div class="qhead">
+      <span class="kicker">СВМ · Тест</span>
+      <h1>Насколько ты спортивный?</h1>
+      <p>10 честных вопросов. Без скромности — отвечай как есть.</p>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="progress"><b id="bar"></b></div>
+      <div class="counter"><span id="qnum">Вопрос 1 из 10</span><span id="qprocent">0%</span></div>
+      <h2 class="qtext" id="qtext">…</h2>
+      <div class="answers" id="answers"></div>
+      <div class="backrow"><button class="lnk" id="backBtn" style="visibility:hidden">← Назад</button><span></span></div>
+    </div>
+
+    <div class="card rcard" id="result">
+      <div class="rbadge">Твой уровень</div>
+      <div class="remoji" id="rEmoji">🏆</div>
+      <div class="rtitle" id="rTitle">…</div>
+      <div class="rscore" id="rScore">…</div>
+      <div class="rtext" id="rText">…</div>
+      <div class="rquote" id="rQuote">…</div>
+      <div class="ractions">
+        <button class="btn" id="restartBtn">Пройти заново</button>
+        <button class="btn ghost" id="shareBtn">Поделиться</button>
+      </div>
+      <div class="share-note" id="shareNote"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* =========================================================================
+   РЕДАКТИРУЙ ЗДЕСЬ
+   1) QUESTIONS — вопросы и варианты (текст + баллы).
+   2) RESULTS   — уровни результата: от min до max баллов.
+      Поля: title (название), emoji (значок), text (описание),
+            quote (цитата/девиз), advice (совет — опционально).
+   Можешь менять тексты, баллы, добавлять уровни — код сам всё пересчитает.
+   ========================================================================= */
+
+var QUESTIONS = [
+  { q:"Сколько раз в неделю тренируешься?",
+    a:[ ["Не тренируюсь / изредка",0], ["1–2 раза",1], ["3–4 раза",2], ["5+ раз",3] ] },
+  { q:"Сколько подтягиваний сделаешь?",
+    a:[ ["0",0], ["1–5",1], ["6–12",2], ["13+",3] ] },
+  { q:"Отжимания от пола за подход?",
+    a:[ ["0–5",0], ["6–15",1], ["16–30",2], ["30+",3] ] },
+  { q:"Планка — сколько держишь?",
+    a:[ ["меньше 30 сек",0], ["30–60 сек",1], ["1–2 мин",2], ["2+ мин",3] ] },
+  { q:"Работал со свободными весами (гиря/штанга)?",
+    a:[ ["Никогда",0], ["Пробовал",1], ["Регулярно",2], ["Уверенно, с техникой",3] ] },
+  { q:"Кардио без остановки (бег/бой/плавание)?",
+    a:[ ["до 10 мин",0], ["10–20 мин",1], ["20–40 мин",2], ["40+ мин",3] ] },
+  { q:"Сколько спишь?",
+    a:[ ["меньше 6 ч",0], ["6–7 ч",1], ["7–8 ч",2], ["8+ ч",3] ] },
+  { q:"Как часто фастфуд / сладкое?",
+    a:[ ["каждый день",0], ["3–4 раза в неделю",1], ["1–2 раза",2], ["почти не ем",3] ] },
+  { q:"Сколько воды в день?",
+    a:[ ["меньше 1 л",0], ["1–1,5 л",1], ["1,5–2 л",2], ["2+ л",3] ] },
+  { q:"Про дисциплину:",
+    a:[ ["бросаю через неделю",0], ["держусь месяц-два",1], ["тренируюсь стабильно полгода+",2], ["это образ жизни",3] ] }
+];
+
+var RESULTS = [
+  { min:0, max:7, title:"Тёплый диван", emoji:"🛋️",
+    text:"Пока ты читаешь — другие уже тренируются. Но всё начинается с первого шага.",
+    quote:"Самое тяжёлое упражнение — встать с дивана. Начни с него.",
+    advice:"Совет: 2 тренировки в неделю по 20 минут + прогулка. Всё." },
+  { min:8, max:15, title:"Парень с турника во дворе", emoji:"💪",
+    text:"Основа есть. Ты не новичок, но и не в пике — самое время подтянуть форму.",
+    quote:"Пока другие ищут мотивацию — ты уже висишь на перекладине.",
+    advice:"Совет: добавь гирю и план на 3 дня в неделю." },
+  { min:16, max:23, title:"Крепкий боец", emoji:"🥊",
+    text:"Сильная база, хорошая дисциплина. Ты уже в СВМ по духу.",
+    quote:"Форма — это не картинка. Это то, что остаётся, когда силы кончились.",
+    advice:"Совет: специализируйся — хват, гиря или нормативы." },
+  { min:24, max:30, title:"Джейсон Стэтхэм в идеальной форме", emoji:"🥇",
+    text:"Ты — дисциплина, а не мотивация. Осталось только выбрать направление.",
+    quote:"Сила — это не то, что ты показываешь. Это то, что ты делаешь, когда никто не смотрит.",
+    advice:"Дальше — только специализация: гиря, хват, нормативы." }
+];
+
+/* ===================== дальше код, менять не обязательно ===================== */
+
+(function(){
+  var idx=0, score=0, pickedHistory=[];
+  var quizCard=document.getElementById('quizCard'), result=document.getElementById('result');
+  var qtext=document.getElementById('qtext'), answers=document.getElementById('answers');
+  var qnum=document.getElementById('qnum'), qprocent=document.getElementById('qprocent'), bar=document.getElementById('bar');
+  var backBtn=document.getElementById('backBtn');
+
+  function render(){
+    var Q=QUESTIONS[idx];
+    qtext.textContent=Q.q;
+    qnum.textContent='Вопрос '+(idx+1)+' из '+QUESTIONS.length;
+    var pct=Math.round(idx/QUESTIONS.length*100);
+    qprocent.textContent=pct+'%'; bar.style.width=pct+'%';
+    answers.innerHTML='';
+    Q.a.forEach(function(opt,i){
+      var b=document.createElement('button');
+      b.className='ans';
+      b.innerHTML='<span class="dot">'+(i+1)+'</span><span>'+opt[0]+'</span>';
+      b.onclick=function(){
+        document.querySelectorAll('.ans').forEach(function(x){x.classList.remove('picked');});
+        b.classList.add('picked');
+        setTimeout(function(){ pick(opt[1], opt[0]); }, 140);
+      };
+      answers.appendChild(b);
+    });
+    backBtn.style.visibility = idx>0 ? 'visible' : 'hidden';
+  }
+
+  function pick(points, label){
+    score+=points; pickedHistory.push({idx:idx, points:points});
+    idx++;
+    if(idx>=QUESTIONS.length){ finish(); } else { render(); }
+  }
+
+  backBtn.onclick=function(){
+    if(idx===0) return;
+    idx--;
+    var last=pickedHistory.pop();
+    if(last){ score-=last.points; }
+    render();
+  };
+
+  function finish(){
+    bar.style.width='100%'; qprocent.textContent='100%';
+    var res=RESULTS[RESULTS.length-1];
+    for(var i=0;i<RESULTS.length;i++){ if(score>=RESULTS[i].min && score<=RESULTS[i].max){ res=RESULTS[i]; break; } }
+    document.getElementById('rEmoji').textContent=res.emoji||'🏆';
+    document.getElementById('rTitle').textContent=res.title;
+    document.getElementById('rScore').textContent='Результат: '+score+' из '+QUESTIONS.length*3+' баллов';
+    document.getElementById('rText').textContent=(res.text||'')+(res.advice?' '+res.advice:'');
+    document.getElementById('rQuote').textContent='«'+(res.quote||'')+'»';
+    result.dataset.share=res.title+' — '+score+'/'+(QUESTIONS.length*3)+' баллов. Тест СВМ.';
+    quizCard.style.display='none'; result.style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  document.getElementById('restartBtn').onclick=function(){ idx=0; score=0; pickedHistory=[]; result.style.display='none'; quizCard.style.display='block'; render(); };
+  document.getElementById('shareBtn').onclick=function(){
+    var txt=result.dataset.share||'Тест СВМ';
+    var note=document.getElementById('shareNote');
+    if(navigator.share){ navigator.share({title:'Тест СВМ',text:txt,url:location.href}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(txt+' '+location.href).then(function(){ note.textContent='Скопировано в буфер ✓'; setTimeout(function(){note.textContent='';},2000); }); }
+    else{ note.textContent=txt; }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
