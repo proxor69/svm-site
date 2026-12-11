@@ -65,12 +65,12 @@
   .hero-text{flex:1 1 auto; min-width:0;}
   .hero .kicker{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.22em;
     text-transform:uppercase; color:var(--gold); margin-bottom:14px;}
-  .hero-logo-wrap{width:min(190px, 30vw); flex:0 0 auto; display:flex; flex-direction:column; gap:12px; align-items:center;}
+  .hero-logo-wrap{width:min(300px, 42vw); flex:0 0 auto; display:flex; flex-direction:column; gap:12px; align-items:center;}
   .hero-logo{width:100%; height:auto; object-fit:contain; border-radius:14px; border:1px solid var(--line); box-shadow:0 12px 40px rgba(0,0,0,.45);}
   .hero-slogan{font-size:.8rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
     color:var(--gold); border:1px solid var(--gold); padding:6px 14px; border-radius:4px;
     transform:rotate(-2deg); background:rgba(242,200,50,.06);}
-  .mascot-stage{position:relative; width:100%; height:290px; border-radius:16px; overflow:hidden;
+  .mascot-stage{position:relative; width:100%; height:390px; border-radius:16px; overflow:hidden;
     border:1px solid var(--line); background:radial-gradient(circle at 50% 30%, rgba(242,200,50,.10), transparent 60%);
     box-shadow:0 12px 40px rgba(0,0,0,.45);}
   .mascot-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
@@ -78,7 +78,7 @@
     font-size:.68rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase;
     color:var(--gold); background:rgba(14,17,22,.7); border:1px solid var(--gold);
     padding:4px 12px; border-radius:999px; pointer-events:none;}
-  @media (max-width:560px){ .hero{flex-direction:column; text-align:center;} .hero-logo-wrap{width:180px;} .mascot-stage{height:230px;} }
+  @media (max-width:560px){ .hero{flex-direction:column; text-align:center;} .hero-logo-wrap{width:240px;} .mascot-stage{height:320px;} }
   .hero h1{margin:0 0 12px; font-size:clamp(1.9rem,5vw,3.2rem); line-height:1.02; letter-spacing:.00em; font-weight:900;
     font-family:"Arial Black","Impact",system-ui,Arial,sans-serif; text-transform:uppercase;}
 
@@ -611,8 +611,8 @@ function imgToTexture(img){
   var camera=new THREE.PerspectiveCamera(45,(wrap.clientWidth||200)/(wrap.clientHeight||290),0.1,20);
   camera.position.set(0,0,5);
   var mascot=null;
-  var img=new Image(); img.onload=function(){ var tex=imgToTexture(img); var mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,rotation:0,alphaTest:0.05}); var sprite=new THREE.Sprite(mat); sprite.scale.set(3.4,3.4,1); scene.add(sprite); mascot=sprite; };
-  img.onerror=function(){ /* фон не прозрачный, но картинка есть */ var tex=new THREE.TextureLoader().load('img/mascot-girl.jpg'); var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false})); sprite.scale.set(3.4,3.4,1); scene.add(sprite); mascot=sprite; };
+  var img=new Image(); img.onload=function(){ var tex=imgToTexture(img); var mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,rotation:0,alphaTest:0.05}); var sprite=new THREE.Sprite(mat); var asp=(img.naturalWidth||702)/(img.naturalHeight||912); var H=3.9; sprite.scale.set(H*asp,H,1); scene.add(sprite); mascot=sprite; };
+  img.onerror=function(){ /* фон не прозрачный, но картинка есть */ var tex=new THREE.TextureLoader().load('img/mascot-girl.jpg'); var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false})); var asp=702/912; var H=3.9; sprite.scale.set(H*asp,H,1); scene.add(sprite); mascot=sprite; };
   img.src='img/mascot-girl.jpg';
   var starGeo=new THREE.BufferGeometry();
   var N=70, pos=new Float32Array(N*3), colors=new Float32Array(N*3);
