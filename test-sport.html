@@ -97,6 +97,10 @@
   .btn.ghost:hover{color:var(--gold); border-color:var(--gold);}
   .share-note{font-size:.78rem; color:var(--muted); margin-top:10px; min-height:16px;}
 
+  .meme{display:none; margin:18px auto 0; max-width:520px;}
+  .meme img{width:100%; height:auto; border-radius:12px; border:1px solid var(--line); display:block; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .meme span{display:block; margin-top:12px; font-weight:900; font-size:1.12rem; color:#fff; text-align:center; line-height:1.3;}
+
   @media(max-width:560px){ nav{display:none} .card{padding:20px 16px} }
 </style>
 </head>
@@ -142,6 +146,12 @@
       <div class="rscore" id="rScore">…</div>
       <div class="rtext" id="rText">…</div>
       <div class="rquote" id="rQuote">…</div>
+      <div class="meme" id="rMeme">
+        <img id="rMemeImg" alt="мем">
+        <span id="rMemeCap"></span>
+        <button class="btn ghost" id="memePlay" style="display:none; margin-top:14px;">▶ Включить мем</button>
+        <audio id="memeAudio" preload="none"></audio>
+      </div>
       <div class="ractions">
         <button class="btn" id="restartBtn">Пройти заново</button>
         <button class="btn ghost" id="shareBtn">Поделиться</button>
@@ -157,8 +167,12 @@
    1) QUESTIONS — вопросы и варианты (текст + баллы).
    2) RESULTS   — уровни результата: от min до max баллов.
       Поля: title (название), emoji (значок), text (описание),
-            quote (цитата/девиз), advice (совет — опционально).
-   Можешь менять тексты, баллы, добавлять уровни — код сам всё пересчитает.
+            quote (цитата/девиз), advice (совет — опционально),
+            meme  (путь к картинке-мему, напр. "img/meme-1.jpg" — опционально),
+            memeText (крупная подпись под мемом — опционально),
+            memeAudio (путь к mp3-мему, напр. "img/meme-scary.mp3" — опционально).
+      Можешь менять тексты, баллы, добавлять уровни — код сам всё пересчитает.
+      Мем показывается, только если заполнено Поле meme и/или memeText.
    ========================================================================= */
 
 var QUESTIONS = [
@@ -188,19 +202,24 @@ var RESULTS = [
   { min:0, max:7, title:"Тёплый диван", emoji:"🛋️",
     text:"Пока ты читаешь — другие уже тренируются. Но всё начинается с первого шага.",
     quote:"Самое тяжёлое упражнение — встать с дивана. Начни с него.",
-    advice:"Совет: 2 тренировки в неделю по 20 минут + прогулка. Всё." },
+    advice:"Совет: 2 тренировки в неделю по 20 минут + прогулка. Всё.",
+    meme:"", memeText:"Страшно, очень страшно. Мы даже не знаем, что это такое.",
+    memeAudio:"img/meme-scary.mp3" },
   { min:8, max:15, title:"Парень с турника во дворе", emoji:"💪",
     text:"Основа есть. Ты не новичок, но и не в пике — самое время подтянуть форму.",
     quote:"Пока другие ищут мотивацию — ты уже висишь на перекладине.",
-    advice:"Совет: добавь гирю и план на 3 дня в неделю." },
+    advice:"Совет: добавь гирю и план на 3 дня в неделю.",
+    meme:"", memeText:"" },
   { min:16, max:23, title:"Крепкий боец", emoji:"🥊",
     text:"Сильная база, хорошая дисциплина. Ты уже в СВМ по духу.",
     quote:"Форма — это не картинка. Это то, что остаётся, когда силы кончились.",
-    advice:"Совет: специализируйся — хват, гиря или нормативы." },
+    advice:"Совет: специализируйся — хват, гиря или нормативы.",
+    meme:"", memeText:"" },
   { min:24, max:30, title:"Джейсон Стэтхэм в идеальной форме", emoji:"🥇",
     text:"Ты — дисциплина, а не мотивация. Осталось только выбрать направление.",
     quote:"Сила — это не то, что ты показываешь. Это то, что ты делаешь, когда никто не смотрит.",
-    advice:"Дальше — только специализация: гиря, хват, нормативы." }
+    advice:"Дальше — только специализация: гиря, хват, нормативы.",
+    meme:"", memeText:"" }
 ];
 
 /* ===================== дальше код, менять не обязательно ===================== */
@@ -256,12 +275,24 @@ var RESULTS = [
     document.getElementById('rScore').textContent='Результат: '+score+' из '+QUESTIONS.length*3+' баллов';
     document.getElementById('rText').textContent=(res.text||'')+(res.advice?' '+res.advice:'');
     document.getElementById('rQuote').textContent='«'+(res.quote||'')+'»';
+    var memeBox=document.getElementById('rMeme'), memeImg=document.getElementById('rMemeImg'), memeCap=document.getElementById('rMemeCap');
+    var memePlay=document.getElementById('memePlay'), memeAudio=document.getElementById('memeAudio');
+    if(res.meme){ memeImg.src=res.meme; memeImg.style.display='block'; } else { memeImg.removeAttribute('src'); memeImg.style.display='none'; }
+    if(res.memeText){ memeCap.textContent=res.memeText; memeCap.style.display='block'; } else { memeCap.textContent=''; memeCap.style.display='none'; }
+    try{ memeAudio.pause(); }catch(e){}
+    if(res.memeAudio){
+      memeAudio.src=res.memeAudio; memePlay.style.display='inline-block';
+      memePlay.textContent='▶ Включить мем';
+      memePlay.onclick=function(){ try{ memeAudio.currentTime=0; memeAudio.play(); memePlay.textContent='🔊 Играет…'; }catch(e){} };
+      memeAudio.onended=function(){ memePlay.textContent='▶ Включить мем'; };
+    } else { memePlay.style.display='none'; memePlay.onclick=null; memeAudio.removeAttribute('src'); }
+    memeBox.style.display=(res.meme||res.memeText||res.memeAudio)?'block':'none';
     result.dataset.share=res.title+' — '+score+'/'+(QUESTIONS.length*3)+' баллов. Тест СВМ.';
     quizCard.style.display='none'; result.style.display='block';
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  document.getElementById('restartBtn').onclick=function(){ idx=0; score=0; pickedHistory=[]; result.style.display='none'; quizCard.style.display='block'; render(); };
+  document.getElementById('restartBtn').onclick=function(){ try{document.getElementById('memeAudio').pause();}catch(e){} idx=0; score=0; pickedHistory=[]; result.style.display='none'; quizCard.style.display='block'; render(); };
   document.getElementById('shareBtn').onclick=function(){
     var txt=result.dataset.share||'Тест СВМ';
     var note=document.getElementById('shareNote');
