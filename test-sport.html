@@ -179,6 +179,7 @@
             meme  (путь к картинке-мему, напр. "img/meme-1.jpg" — опционально),
             memeText (крупная подпись под мемом — опционально),
             memeAudio (путь к mp3-мему, напр. "img/meme-scary.mp3" — опционально),
+            memeAuto (true — мем-звук включается сам, без кнопки),
             video (путь к видео-мему, напр. "img/res-ohmygod.mp4" — опционально,
                    включается автоматически при показе результата).
       Можешь менять тексты, баллы, добавлять уровни — код сам всё пересчитает.
@@ -213,8 +214,8 @@ var RESULTS = [
     text:"Пока ты читаешь — другие уже тренируются. Но всё начинается с первого шага.",
     quote:"Самое тяжёлое упражнение — встать с дивана. Начни с него.",
     advice:"Совет: 2 тренировки в неделю по 20 минут + прогулка. Всё.",
-    meme:"", memeText:"Страшно, очень страшно. Мы даже не знаем, что это такое.",
-    memeAudio:"img/meme-scary.mp3" },
+    meme:"img/meme-divan.jpg", memeText:"Водка, сишка, турничок. Через месяц я качок.",
+    memeAudio:"img/meme-jock.mp3", memeAuto:true },
   { min:8, max:15, title:"Парень с турника во дворе", emoji:"💪",
     text:"Основа есть. Ты не новичок, но и не в пике — самое время подтянуть форму.",
     quote:"Пока другие ищут мотивацию — ты уже висишь на перекладине.",
@@ -291,10 +292,17 @@ var RESULTS = [
     if(res.memeText){ memeCap.textContent=res.memeText; memeCap.style.display='block'; } else { memeCap.textContent=''; memeCap.style.display='none'; }
     try{ memeAudio.pause(); }catch(e){}
     if(res.memeAudio){
-      memeAudio.src=res.memeAudio; memePlay.style.display='inline-block';
-      memePlay.textContent='▶ Включить мем';
-      memePlay.onclick=function(){ try{ memeAudio.currentTime=0; memeAudio.play(); memePlay.textContent='🔊 Играет…'; }catch(e){} };
-      memeAudio.onended=function(){ memePlay.textContent='▶ Включить мем'; };
+      memeAudio.src=res.memeAudio;
+      if(res.memeAuto){
+        memePlay.style.display='none'; memePlay.onclick=null;
+        var tryMeme=function(){ try{ memeAudio.currentTime=0; var pp=memeAudio.play(); if(pp&&pp.catch){ pp.catch(function(){}); } }catch(e){} };
+        tryMeme(); setTimeout(tryMeme,300); document.addEventListener('click', tryMeme, {once:true});
+      } else {
+        memePlay.style.display='inline-block';
+        memePlay.textContent='▶ Включить мем';
+        memePlay.onclick=function(){ try{ memeAudio.currentTime=0; memeAudio.play(); memePlay.textContent='🔊 Играет…'; }catch(e){} };
+        memeAudio.onended=function(){ memePlay.textContent='▶ Включить мем'; };
+      }
     } else { memePlay.style.display='none'; memePlay.onclick=null; memeAudio.removeAttribute('src'); }
     memeBox.style.display=(res.meme||res.memeText||res.memeAudio)?'block':'none';
     var vidBox=document.getElementById('rVideoBox'), vidEl=document.getElementById('rVideoEl'), vidSound=document.getElementById('vidSound');
