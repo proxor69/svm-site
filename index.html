@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -30,17 +30,20 @@
   }
   body::before{
     content:""; position:fixed; inset:0; z-index:-2;
-    background:url("img/bg-brick.jpg") center/cover no-repeat fixed;
-    opacity:1;
+    background:url("bg-gym.webp") center/cover no-repeat fixed;
+    opacity:.28;
   }
-  body::after{content:none;}
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(180deg, rgba(14,17,22,.85), rgba(14,17,22,.93));
+  }
   a{color:var(--steel); text-decoration:none}
   a:hover{color:#fff}
 
   .wrap{max-width:1080px; margin:0 auto; padding:0 20px;}
 
   header.site{
-    position:sticky; top:0; z-index:50; background:#0e1116;
+    position:sticky; top:0; z-index:50; background:rgba(14,17,22,.9);
     border-bottom:1px solid var(--line); backdrop-filter:blur(6px);
   }
   .headbar{display:flex; align-items:center; gap:16px; padding:12px 0; flex-wrap:wrap;}
@@ -54,7 +57,7 @@
   .hero{margin:34px 0 8px; padding:40px 30px; border:1px solid var(--line);
     background:
       radial-gradient(120% 140% at 0% 0%, rgba(242,200,50,.10), transparent 45%),
-      #161a21;
+      linear-gradient(120deg, rgba(29,34,43,.85), rgba(22,26,33,.55));
     border-radius:18px; position:relative; overflow:hidden;
     display:flex; gap:28px; align-items:center;}
   .hero::before{content:""; position:absolute; top:0; left:0; right:0; height:3px;
@@ -73,7 +76,7 @@
   .mascot-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
   .mascot-badge{position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
     font-size:.68rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase;
-    color:var(--gold); background:#0e1116; border:1px solid var(--gold);
+    color:var(--gold); background:rgba(14,17,22,.7); border:1px solid var(--gold);
     padding:4px 12px; border-radius:999px; pointer-events:none;}
   @media (max-width:560px){ .hero{flex-direction:column; text-align:center;} .hero-logo-wrap{width:240px;} .mascot-stage{height:320px;} }
   .hero h1{margin:0 0 12px; font-size:clamp(1.9rem,5vw,3.2rem); line-height:1.02; letter-spacing:.00em; font-weight:900;
@@ -85,7 +88,7 @@
   .rules .rn{font-size:1.5rem; font-weight:900; color:var(--gold); opacity:.85; line-height:1; font-variant-numeric:tabular-nums; min-width:44px;}
 
   .streak{margin:26px 0 8px; padding:26px; border:1px solid var(--line); border-radius:14px;
-    background:linear-gradient(120deg, rgba(242,200,50,.10), rgba(29,34,43,.5)), #161a21;
+    background:linear-gradient(120deg, rgba(242,200,50,.10), rgba(29,34,43,.5));
     display:flex; gap:26px; align-items:center; flex-wrap:wrap;}
   .streak-left{text-align:center;}
   .streak-kicker{font-size:.7rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--gold);}
@@ -205,7 +208,7 @@
 
   footer{margin-top:48px; padding:24px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; text-align:center;}
 
-  .testbanner{display:flex; align-items:center; gap:20px; justify-content:space-between; flex-wrap:wrap; margin:26px 0 0; padding:22px 24px; border:1px solid var(--gold); border-radius:16px; background:linear-gradient(135deg, rgba(242,200,50,.16), rgba(242,200,50,.02)), #14171d; box-shadow:0 10px 30px rgba(0,0,0,.45);}
+  .testbanner{display:flex; align-items:center; gap:20px; justify-content:space-between; flex-wrap:wrap; margin:26px 0 0; padding:22px 24px; border:1px solid var(--gold); border-radius:16px; background:linear-gradient(135deg, rgba(242,200,50,.14), rgba(242,200,50,.02));}
   .testbanner .tb-txt{flex:1 1 260px; min-width:0;}
   .testbanner .tb-kick{display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;}
   .testbanner h2{margin:0 0 6px; font-size:1.3rem; color:#fff;}
