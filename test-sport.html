@@ -18,18 +18,15 @@
   }
   body::before{
     content:""; position:fixed; inset:0; z-index:-2;
-    background:url("bg-gym.webp") center/cover no-repeat fixed; opacity:.28;
+    background:url("img/bg-gym2.jpg") center/cover no-repeat fixed; opacity:1;
   }
-  body::after{
-    content:""; position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(14,17,22,.85), rgba(14,17,22,.93));
-  }
+  body::after{content:none;}
   a{color:var(--steel); text-decoration:none}
   a:hover{color:#fff}
   .wrap{max-width:1080px; margin:0 auto; padding:0 20px;}
 
   header.site{
-    position:sticky; top:0; z-index:50; background:rgba(14,17,22,.9);
+    position:sticky; top:0; z-index:50; background:#0e1116;
     border-bottom:1px solid var(--line); backdrop-filter:blur(6px);
   }
   .headbar{display:flex; align-items:center; gap:16px; padding:12px 0; flex-wrap:wrap;}
@@ -44,7 +41,7 @@
   main{padding:34px 0 70px;}
 
   .quiz{max-width:720px; margin:0 auto;}
-  .qhead{text-align:center; margin-bottom:22px;}
+  .qhead{text-align:center; margin:0 0 22px; background:#0e1116; border:1px solid var(--line); border-radius:16px; padding:22px 20px; box-shadow:0 16px 40px rgba(0,0,0,.35);}
   .qhead .kicker{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); background:rgba(242,200,50,.08); border:1px solid rgba(242,200,50,.25); padding:6px 14px; border-radius:999px;}
   .qhead h1{margin:14px 0 8px; font-size:clamp(1.6rem,4vw,2.4rem); font-weight:900; line-height:1.1;}
   .qhead p{margin:0; color:var(--steel); font-size:.95rem;}
