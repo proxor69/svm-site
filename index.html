@@ -208,6 +208,14 @@
 
   footer{margin-top:48px; padding:24px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; text-align:center;}
 
+  .testbanner{display:flex; align-items:center; gap:20px; justify-content:space-between; flex-wrap:wrap; margin:26px 0 0; padding:22px 24px; border:1px solid var(--gold); border-radius:16px; background:linear-gradient(135deg, rgba(242,200,50,.14), rgba(242,200,50,.02));}
+  .testbanner .tb-txt{flex:1 1 260px; min-width:0;}
+  .testbanner .tb-kick{display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;}
+  .testbanner h2{margin:0 0 6px; font-size:1.3rem; color:#fff;}
+  .testbanner p{margin:0; color:var(--steel); font-size:.92rem;}
+  .testbanner .tb-btn{flex:0 0 auto; display:inline-block; padding:13px 26px; border-radius:10px; background:var(--gold); color:#111; font-weight:900; letter-spacing:.04em; text-transform:uppercase; font-size:.85rem;}
+  .testbanner .tb-btn:hover{background:#fff; color:#111;}
+
   @media (max-width:640px){
     nav{margin-left:0; width:100%}
     .reader{padding:16px 12px}
@@ -226,6 +234,7 @@
 <nav aria-label="Разделы">
       <a href="#manifesto">О движении</a>
       <a href="#articles">Статьи</a>
+      <a href="test-sport.html">Тест</a>
       <a href="normativy.html">Нормативы</a>
       <a href="sy11.html">Рейтинг</a>
       <a href="grip.html">Сила хвата</a>
@@ -244,7 +253,8 @@
       <h1>СВМ (svm.ru) — <span style="color:var(--gold)">сила</span> — это дисциплина</h1>
       <p>СВМ (svm.ru) — движение за возвращение настоящей силы: физической и силы характера. Берём лучшее из классики и современности. Гири, турник, собственный вес, современные подходы — без догм и без мишуры. Делаем дело.</p>
       <div class="hero-actions">
-        <a class="tag" href="#articles">Статьи</a>
+        <a class="tag" href="test-sport.html">Пройти тест</a>
+        <a class="tag ghost" href="#articles">Статьи</a>
         <a class="tag ghost" href="aliom.html">Смотреть видео</a>
       </div>
     </div>
@@ -256,6 +266,15 @@
       <div class="hero-slogan">Сила без догм</div>
     </div>
   </section>
+
+  <a class="testbanner" href="test-sport.html">
+    <div class="tb-txt">
+      <span class="tb-kick">СВМ · Тест</span>
+      <h2>Насколько ты спортивный?</h2>
+      <p>10 вопросов · баллы · мем-видео в конце. Пройди и узнай свой уровень.</p>
+    </div>
+    <span class="tb-btn">Пройти тест →</span>
+  </a>
 
   <section class="manifesto" id="manifesto">
     <h2>Правила СВМ</h2>
@@ -273,6 +292,7 @@
     <span class="count">выбери своё</span>
   </div>
   <div class="sections">
+    <a class="section-card" href="test-sport.html"><span class="ico">🎯</span><span class="nm">Тест</span><span class="ds">Насколько ты спортивный?</span><span class="go">Пройти →</span></a>
     <a class="section-card" href="normativy.html"><span class="ico">📊</span><span class="nm">Нормативы</span><span class="ds">Разряды и нормативы силы</span><span class="go">Открыть →</span></a>
     <a class="section-card" href="sy11.html"><span class="ico">🏆</span><span class="nm">Рейтинг</span><span class="ds">Сила и результаты участников</span><span class="go">Открыть →</span></a>
     <a class="section-card" href="grip.html"><span class="ico">✊</span><span class="nm">Сила хвата</span><span class="ds">Трюки, прогрессии, калькулятор</span><span class="go">Открыть →</span></a>
