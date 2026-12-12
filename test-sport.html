@@ -301,7 +301,7 @@ var RESULTS = [
     try{ vidEl.pause(); }catch(e){}
     vidSound.style.display='none';
     if(res.video){
-      vidEl.src=res.video; vidEl.controls=false; vidEl.muted=false; vidEl.loop=true; vidEl.currentTime=0;
+      vidEl.src=res.video; vidEl.controls=false; vidEl.muted=false; vidEl.loop=false; vidEl.currentTime=0;
       vidBox.style.display='block';
       var pr=vidEl.play();
       if(pr&&pr.catch){ pr.catch(function(){ vidEl.muted=true; vidEl.play().catch(function(){}); vidSound.style.display='inline-block'; }); }
